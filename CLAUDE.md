@@ -85,6 +85,10 @@ src/
       PestanaHistoria.tsx    personalidad, monedas, equipo, notas con guardado automático
       PestanaConjuros.tsx    CD, ataque, espacios, lista de conjuros
       EditorAtaque.tsx, EditorConjuro.tsx
+      SubidaNivel.tsx    guía al subir de nivel (un nivel cada vez): vida (tirar o promedio),
+                         competencia, mejora de característica (+2 / +1+1), novedades de clase
+                         y de magia; guarda details.nivel_visto. Se abre sola si
+                         level > nivel_visto; "Más tarde" deja un aviso en la hoja
     useMontado.ts        true solo en el navegador (evita diferencias con el HTML del servidor)
     Boton.tsx            variante oro | piedra | magia | peligro; con href es enlace; prop cargando
     Tarjeta.tsx          titulo, extra, lista (filas sin relleno), href u onClick
@@ -119,6 +123,8 @@ src/
     combate.ts           ARMAS SRD (33), tipo Ataque, ataqueDesdeArma(), CONDICIONES, AGOTAMIENTO
     hojaLocal.ts         hoja temporal en localStorage ("dicehall:hoja-temporal"): leer, crear,
                          actualizar, borrar, filaDesdeLocal() para importarla a la cuenta
+    niveles.ts           SUBCLASE (nivel y nombre por clase), nivelesMejora(), novedadesClase()
+                         (rasgos SRD de niveles 2–5 explicados; luego aviso genérico)
     apariencia.ts        COLORES (7) y EMBLEMAS (inicial + 12 runas) guardados en details
     instalar.ts          guarda el evento beforeinstallprompt para el botón "Instalar app"
 public/
@@ -171,6 +177,7 @@ La hoja calcula modificadores, bono de competencia, salvaciones, 18 habilidades,
 - `spells` = { lista: Conjuro[], usados: { "1": 2 } } (espacios gastados por nivel).
 - `overrides` = valores fijados a mano: claves "competencia", "iniciativa", "pasiva", "salv:<attr>", "hab:<habilidad>", "cd_conjuros", "ataque_conjuros". Se marcan con ✎ (clase CSS `.manual`). Las puntuaciones de atributo se cambian directamente en `abilities`.
 - `details.dados_golpe_usados` cuenta los dados de golpe gastados.
+- `details.nivel_visto` = último nivel cuya guía de subida repasó el jugador (si falta, cuenta como 1).
 - Borrar un personaje que está en una sala deja `campaign_members.character_id` en null (el jugador sigue en la sala).
 - **`supabase/nivel_y_xp.sql`** (paso 5.1, ejecutado y verificado con 15 comprobaciones el 28-nov-2026): trigger `proteger_nivel_xp` (el dueño no cambia nivel/XP; al crear, nivel 1 y 0 XP; se permite si auth.uid() es null = SQL Editor), `nivel_por_xp()`, `xp_de_nivel()`, `dm_dar_xp(sala, pj, xp)` y `dm_cambiar_nivel(sala, pj, ±n)` (security definer; comprueban que quien llama es el DM y el personaje está en la sala; activan `dicehall.dm_ok` solo dentro de su transacción), y `campaign_roster` con `character_experience`.
 - `supabase/limpiar_pruebas.sql` (opcional) borra las cuentas `prueba.*@example.com` usadas en pruebas.

@@ -143,6 +143,7 @@ export function filaPersonaje(b: Borrador, k: Calculo) {
     details: {
       raza: k.raza?.clave, subraza: k.subraza?.clave ?? null, clase: k.clase?.clave,
       trasfondo: k.trasfondo?.clave ?? null, metodo_atributos: b.metodo, atributos_base: k.base,
+      nivel_visto: 1,
     },
   };
 }

@@ -269,6 +269,17 @@ button:not(:disabled), select { cursor: pointer; }
   background: rgba(207, 167, 79, 0.1); border: 1px dashed var(--gold); border-radius: 3px;
 }
 
+/* Aviso de subida de nivel pendiente */
+.aviso-nivel {
+  display: flex; align-items: center; gap: 12px; margin-top: -8px; padding: 12px 14px;
+  background: linear-gradient(90deg, rgba(134, 224, 212, 0.18), rgba(207, 167, 79, 0.12));
+  border: 1px solid var(--teal); color: var(--text); font-weight: 700;
+  clip-path: var(--corte); animation: latido 2s ease-in-out infinite;
+}
+.aviso-nivel .runa { color: var(--teal); }
+@keyframes latido { 50% { box-shadow: 0 0 18px rgba(134, 224, 212, 0.35); } }
+@media (prefers-reduced-motion: reduce) { .aviso-nivel { animation: none; } }
+
 /* ===== Pestañas de la hoja (fijas arriba al bajar) ===== */
 .pestanas {
   position: sticky; top: 0; z-index: 30;

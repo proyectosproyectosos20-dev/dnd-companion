@@ -32,6 +32,8 @@ export type Detalles = {
   color?: string; emblema?: string; notas?: string; combate?: EstadoCombate;
   /** Dados de golpe gastados (se recuperan la mitad con un descanso largo). */
   dados_golpe_usados?: number;
+  /** Último nivel cuya guía de subida ya repasó el jugador. */
+  nivel_visto?: number;
 } & Record<string, unknown>;
 
 export const COLUMNAS_PJ =

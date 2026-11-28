@@ -62,7 +62,7 @@ Datos útiles ya comprobados: `equipment` es texto (no JSON); `coins` usa las cl
 - [x] **5.1 Seguridad de nivel y XP**
   > Corrige la seguridad: el dueño no debe poder cambiar su propio nivel ni XP; solo el DM de una sala donde esté ese personaje (escribe el SQL en `supabase/`). En la sala, el DM da XP o sube niveles según el modo (XP o hitos) y el nivel sube solo con la tabla oficial.
 
-- [ ] **5.2 Subida de nivel para el jugador**
+- [x] **5.2 Subida de nivel para el jugador**
   > Cuando un personaje sube de nivel, muéstrale al jugador un aviso y una guía corta: tirar o tomar el promedio de vida, nuevo bono de competencia y pendientes según su clase.
 
 - [ ] **5.3 Panel del DM**

@@ -16,6 +16,7 @@ import PestanaPrincipal from "./PestanaPrincipal";
 import PestanaCombate from "./PestanaCombate";
 import PestanaHistoria from "./PestanaHistoria";
 import PestanaConjuros from "./PestanaConjuros";
+import SubidaNivel, { hayNivelPendiente } from "./SubidaNivel";
 
 const PESTANAS = [
   { clave: "principal", nombre: "Principal", runa: "ᚨ" },
@@ -57,6 +58,9 @@ function Hoja({ pj, guardar, volver, enlaceEditar, salas = [], compartir, aviso 
   const [ultima, setUltima] = useState<Resultado | null>(null);
   const [bandeja, setBandeja] = useState(false);
   const [sala, setSala] = useState(salas[0]?.campaign_id ?? "");
+  // La guía de subida de nivel se abre sola si el DM subió de nivel al personaje.
+  const [verSubida, setVerSubida] = useState(() => hayNivelPendiente(pj));
+  const pendiente = hayNivelPendiente(pj);
 
   /** Muestra la tirada abajo, la guarda en el historial y la comparte en la sala elegida. */
   function anunciar(r: Resultado, yaRegistrada = false) {
@@ -107,6 +111,13 @@ function Hoja({ pj, guardar, volver, enlaceEditar, salas = [], compartir, aviso 
 
       {aviso}
 
+      {pendiente && !verSubida && (
+        <button type="button" className="aviso-nivel" onClick={() => setVerSubida(true)}>
+          <span className="runa text-xl" aria-hidden>ᛏ</span>
+          <span className="flex-1 text-left">¡Subiste a nivel {pj.level}! Toca para repasar los cambios.</span>
+        </button>
+      )}
+
       <nav className="pestanas" role="tablist" aria-label="Secciones de la hoja">
         {PESTANAS.map((p) => (
           <button key={p.clave} type="button" role="tab" id={`tab-${p.clave}`} aria-controls="panel-hoja"
@@ -143,6 +154,14 @@ function Hoja({ pj, guardar, volver, enlaceEditar, salas = [], compartir, aviso 
           </button>
         </div>
       </div>
+
+      {pendiente && verSubida && (
+        <div className="ayuda-fondo" onClick={() => setVerSubida(false)}>
+          <div className="hoja-inferior" role="dialog" aria-modal="true" aria-label="Subida de nivel" onClick={(e) => e.stopPropagation()}>
+            <SubidaNivel pj={pj} guardar={guardar} onCerrar={() => setVerSubida(false)} />
+          </div>
+        </div>
+      )}
 
       {bandeja && (
         <div className="ayuda-fondo" onClick={() => setBandeja(false)}>
