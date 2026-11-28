@@ -97,7 +97,10 @@ function SalaJuego() {
   useEffect(() => {
     const canal = supabase
       .channel(`sala-${id}`, { config: { presence: { key: yo } } })
-      .on("presence", { event: "sync" }, () => setConectados(new Set(Object.keys(canal.presenceState()))))
+      .on("presence", { event: "sync" }, () => {
+        setConectados(new Set(Object.keys(canal.presenceState())));
+        cargarMiembros(); // alguien entró o salió: la lista de jugadores puede haber cambiado
+      })
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "rolls", filter: `campaign_id=eq.${id}` },
         (p) => {
           const t = p.new as TiradaSala;
@@ -194,7 +197,7 @@ function SalaJuego() {
       <NotasSesion key={soyDm ? "dm" : "jugador"} salaId={id} soyDm={soyDm} notas={sala.notas} />
 
       <Tarjeta lista titulo={`Jugadores (${jugadores.length})`}
-        extra={<span className="apagado">{jugadores.filter((j) => conectados.has(j.user_id)).length} conectados</span>}>
+        extra={(() => { const n = jugadores.filter((j) => conectados.has(j.user_id)).length; return <span className="apagado">{n} conectado{n === 1 ? "" : "s"}</span>; })()}>
         {jugadores.length === 0 && (
           <p className="fila fila-texto apagado italic">Comparte el código para que entren.</p>
         )}

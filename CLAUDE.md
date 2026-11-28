@@ -80,7 +80,8 @@ src/
       salas/[id]/NotasSesion.tsx   notas de sesión: el DM escribe (se guardan solas), todos leen
                                    en vivo (campaigns.notas)
                                    Presencia: el canal de la sala usa Realtime presence (clave =
-                                   user id) para el rombo "conectado" de cada jugador y del DM
+                                   user id) para el rombo "conectado" de cada jugador y del DM;
+                                   cada cambio de presencia recarga la lista de jugadores
       salas/[id]/jugador/[pj]/     hoja de un jugador para el DM (HojaPersonaje soloLectura, en vivo)
                                    La sala tiene interruptor "Tirada secreta" (rolls.secret)
       dados/page.tsx               BandejaDados con historial (privado, funciona sin internet)
@@ -199,7 +200,7 @@ La hoja calcula modificadores, bono de competencia, salvaciones, 18 habilidades,
 - **`supabase/nivel_y_xp.sql`** (paso 5.1, ejecutado y verificado con 15 comprobaciones el 28-nov-2026): trigger `proteger_nivel_xp` (el dueño no cambia nivel/XP; al crear, nivel 1 y 0 XP; se permite si auth.uid() es null = SQL Editor), `nivel_por_xp()`, `xp_de_nivel()`, `dm_dar_xp(sala, pj, xp)` y `dm_cambiar_nivel(sala, pj, ±n)` (security definer; comprueban que quien llama es el DM y el personaje está en la sala; activan `dicehall.dm_ok` solo dentro de su transacción), y `campaign_roster` con `character_experience`.
 - **`supabase/panel_dm.sql`** (paso 5.3, ejecutado y verificado con 17 comprobaciones el 28-nov-2026): `es_dm_de_sala()`, `es_dm_del_personaje()`; política SELECT `dm_ve_personajes_de_su_sala` en characters (el DM solo ve, no edita); characters añadida a la publicación de Realtime; `rolls.secret` + política RESTRICTIVE `tiradas_secretas` (secreta = solo quien tiró y el DM); `dm_regenerar_codigo(sala)` y `dm_expulsar(sala, usuario)`.
 - **`supabase/iniciativa.sql`** (paso 5.4, ejecutado y verificado con 17 comprobaciones el 28-nov-2026): columna `campaigns.iniciativa` jsonb { ronda, turno (id), entradas ordenadas }; campaigns en Realtime; funciones `ini_entrar`, `ini_monstruo`, `ini_quitar`, `ini_cambiar_total`, `ini_avanzar(±1)`, `ini_terminar` (security definer, bloquean la fila con FOR UPDATE; internas `ini_cargar`, `ini_escribir`, `ini_ordenar`).
-- **`supabase/chat_y_notas.sql`** (paso 5.5, PENDIENTE de ejecutar): tabla `messages` (campaign_id, user_id, author_name, body ≤500, created_at) con RLS (`esta_en_sala()`: ver y escribir solo DM y miembros; borrar el autor o el DM) y en Realtime; columna `campaigns.notas` (≤10.000) con grant de select/update (la política de la tabla ya limita la edición al DM).
+- **`supabase/chat_y_notas.sql`** (paso 5.5, ejecutado y verificado con 13 comprobaciones el 28-nov-2026): tabla `messages` (campaign_id, user_id, author_name, body ≤500, created_at) con RLS (`esta_en_sala()`: ver y escribir solo DM y miembros; borrar el autor o el DM) y en Realtime; columna `campaigns.notas` (≤10.000) con grant de select/update (la política de la tabla ya limita la edición al DM).
 - **Ojo:** desde 5.3 el DM puede leer hojas ajenas, así que las listas de "mis personajes" filtran por `owner_id`.
 - `supabase/limpiar_pruebas.sql` (opcional) borra las cuentas `prueba.*@example.com` usadas en pruebas.
 

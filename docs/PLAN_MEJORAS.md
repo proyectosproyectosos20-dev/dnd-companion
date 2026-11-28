@@ -71,7 +71,7 @@ Datos útiles ya comprobados: `equipment` es texto (no JSON); `coins` usa las cl
 - [x] **5.4 Iniciativa en tiempo real**
   > Agrega un tracker de iniciativa compartido: cada jugador tira iniciativa con un botón, el DM agrega monstruos, ordena, marca el turno actual y la ronda; todos lo ven en tiempo real.
 
-- [ ] **5.5 Presencia, chat y notas**
+- [x] **5.5 Presencia, chat y notas**
   > En la sala muestra quién está conectado ahora, agrega un chat simple con las tiradas intercaladas y notas de sesión que escribe el DM y todos pueden leer.
 
 ## Fase 6 · Calidad y lanzamiento
