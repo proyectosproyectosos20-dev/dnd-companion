@@ -73,7 +73,10 @@ src/
         PestanaHistoria.tsx        trasfondo, alineamiento, personalidad, monedas, equipo, notas;
                                    guardado automático 0,7 s tras escribir (y al salir) con
                                    indicador "Guardado"; botón de equipo del Acólito
-        PestanaConjuros.tsx        CD y ataque de conjuros o mensaje si no lanza (3.4)
+        PestanaConjuros.tsx        CD y ataque, espacios por nivel (gemas; pacto del brujo),
+                                   lista por nivel con Lanzar (gasta espacio), ataque y fórmula,
+                                   preparados vs conocidos; mensaje amable si no lanza
+        EditorConjuro.tsx          crear/cambiar conjuro; rellena desde el catálogo de su clase
       personajes/[id]/editar/      nombre, color, emblema, raza, clase, trasfondo, alineamiento;
                                    borrar con confirmación escribiendo el nombre
       salas/page.tsx               crear sala, unirse con código, mis salas
@@ -102,6 +105,8 @@ src/
   lib/
     dados.ts             dado(caras), tirarFormula("1d8+3", crítico), compartirTirada(), hora()
     errores.ts           traducirError(): errores de Supabase en español claro
+    conjuros.ts          espacios() (completo/medio/pacto), cuantosConjuros(), tipo Conjuro,
+                         formulaConNivel() (MOD y trucos ×2/×3/×4), CATALOGO (42 trucos y nv 1)
     combate.ts           ARMAS SRD (33), tipo Ataque, ataqueDesdeArma(), CONDICIONES, AGOTAMIENTO
     apariencia.ts        COLORES (7) y EMBLEMAS (inicial + 12 runas) guardados en details
     instalar.ts          guarda el evento beforeinstallprompt para el botón "Instalar app"
@@ -152,6 +157,7 @@ La hoja calcula modificadores, bono de competencia, salvaciones, 18 habilidades,
 - En `rolls`, las tiradas de daño van con `natural_roll` null.
 - `personality` = { traits, ideals, bonds, flaws }; `equipment` es texto libre; `coins` = { pc, pp, pe, po, ppt }; las notas van en `details.notas`.
 - `guardar()` de la hoja devuelve Promise<boolean> (true si se guardó).
+- `spells` = { lista: Conjuro[], usados: { "1": 2 } } (espacios gastados por nivel).
 - Borrar un personaje que está en una sala deja `campaign_members.character_id` en null (el jugador sigue en la sala).
 - `supabase/limpiar_pruebas.sql` (opcional) borra las cuentas `prueba.*@example.com` usadas en pruebas.
 

@@ -1,6 +1,7 @@
 // Tipos y textos compartidos por las pestañas de la hoja de personaje.
 import { HABILIDADES, bonoCompetencia, modificador, type ClaveAtributo } from "@/lib/reglas";
 import type { Ataque } from "@/lib/combate";
+import type { DatosConjuros } from "@/lib/conjuros";
 import type { Monedas } from "@/lib/reglas";
 
 export type Pj = {
@@ -12,6 +13,7 @@ export type Pj = {
   personality: { traits?: string; ideals?: string; bonds?: string; flaws?: string } | null;
   equipment: string | null;
   coins: Partial<Monedas> | null;
+  spells: DatosConjuros | null;
   inspiration: boolean;
   attacks: Ataque[] | null;
   details: Detalles | null;
@@ -27,7 +29,7 @@ export type EstadoCombate = {
 export type Detalles = { color?: string; emblema?: string; notas?: string; combate?: EstadoCombate } & Record<string, unknown>;
 
 export const COLUMNAS_PJ =
-  "id, name, race, class, level, background, alignment, abilities, proficiencies, hp_max, hp_current, hp_temp, armor_class, speed_m, inspiration, attacks, personality, equipment, coins, details";
+  "id, name, race, class, level, background, alignment, abilities, proficiencies, hp_max, hp_current, hp_temp, armor_class, speed_m, inspiration, attacks, personality, equipment, coins, spells, details";
 
 /** Lo que cada pestaña recibe: el personaje, cómo guardarlo y cómo tirar. */
 export type PropsPestana = {

@@ -321,6 +321,11 @@ button:not(:disabled), select { cursor: pointer; }
   box-shadow: inset -2px -2px 0 rgba(0, 0, 0, 0.25), 0 0 6px rgba(255, 255, 255, 0.15);
 }
 
+/* ===== Pestaña Conjuros: gemas de espacios ===== */
+.gema { width: 36px; height: 40px; background: none; border: 0; display: flex; align-items: center; justify-content: center; }
+.gema i { width: 16px; height: 16px; transform: rotate(45deg); border: 1.5px solid rgba(134, 224, 212, 0.45); background: transparent; }
+.gema.on i { background: linear-gradient(135deg, #c8fff6, var(--teal) 45%, #3e8f85); border-color: var(--teal); box-shadow: 0 0 8px rgba(134, 224, 212, 0.7); }
+
 /* ===== Barra inferior de dados y selector segmentado ===== */
 .barra {
   position: fixed; left: 0; right: 0; bottom: 0;

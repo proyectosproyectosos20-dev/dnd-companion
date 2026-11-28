@@ -43,7 +43,7 @@ Datos útiles ya comprobados: `equipment` es texto (no JSON); `coins` usa las cl
 - [x] **3.3 Pestaña Historia y equipo**
   > Crea la pestaña Historia: rasgos, ideales, vínculos y defectos (`personality`), trasfondo, alineamiento, notas, equipo (`equipment`, texto) y monedas (`coins`) con botones + y −. Guardado automático con indicador "Guardado".
 
-- [ ] **3.4 Pestaña Conjuros**
+- [x] **3.4 Pestaña Conjuros**
   > Crea la pestaña Conjuros (guardada en `spells`): CD de salvación y bono de ataque calculados según la clase, espacios de conjuro por nivel para marcar usados, y lista de conjuros conocidos/preparados con nivel y descripción corta. Si la clase no lanza conjuros, muestra un mensaje amable.
 
 - [ ] **3.5 Descansos y ajustes manuales**
