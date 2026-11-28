@@ -3,82 +3,82 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
-import { ATRIBUTOS, CLASES, RAZAS } from "@/lib/reglas";
+import { useAviso } from "@/components/Avisos";
 import Boton from "@/components/Boton";
-import { Campo, Selector } from "@/components/Campo";
 import Encabezado from "@/components/Encabezado";
 import Pantalla from "@/components/Pantalla";
+import { borradorInicial, calcular, faltaEnPaso, filaPersonaje, type Borrador } from "./creador";
+import PasoRaza from "./PasoRaza";
+import PasoClase from "./PasoClase";
+import PasoAtributos from "./PasoAtributos";
+import PasoHabilidades from "./PasoHabilidades";
+import PasoResumen from "./PasoResumen";
+
+const PASOS = [
+  { nombre: "Nombre y raza", Componente: PasoRaza },
+  { nombre: "Clase", Componente: PasoClase },
+  { nombre: "Atributos", Componente: PasoAtributos },
+  { nombre: "Habilidades", Componente: PasoHabilidades },
+  { nombre: "Resumen", Componente: PasoResumen },
+];
 
 export default function NuevoPersonaje() {
   const router = useRouter();
-  const supabase = createClient();
-  const [nombre, setNombre] = useState("");
-  const [raza, setRaza] = useState("");
-  const [clase, setClase] = useState("");
-  const [trasfondo, setTrasfondo] = useState("");
-  const [atributos, setAtributos] = useState<Record<string, number>>({
-    str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10,
-  });
-  const [error, setError] = useState("");
+  const avisar = useAviso();
+  const [b, setB] = useState<Borrador>(borradorInicial);
+  const [paso, setPaso] = useState(0);
+  const [intento, setIntento] = useState(false);
   const [guardando, setGuardando] = useState(false);
 
-  async function guardar(e: React.FormEvent) {
-    e.preventDefault();
+  const k = calcular(b);
+  const falta = faltaEnPaso(paso, b, k);
+  const { Componente } = PASOS[paso];
+  const ultimo = paso === PASOS.length - 1;
+
+  const cambiar = (c: Partial<Borrador>) => setB((x) => ({ ...x, ...c }));
+
+  function ir(n: number) {
+    setPaso(n);
+    setIntento(false);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  async function siguiente() {
+    if (falta) { setIntento(true); return; }
+    if (!ultimo) { ir(paso + 1); return; }
     setGuardando(true);
-    setError("");
-    const { error } = await supabase.from("characters").insert({
-      name: nombre.trim(),
-      race: raza,
-      class: clase,
-      background: trasfondo.trim(),
-      level: 1,
-      abilities: atributos,
-    });
+    const { data, error } = await createClient().from("characters").insert(filaPersonaje(b, k)).select("id").single();
     if (error) {
-      setError("No se pudo guardar: " + error.message);
       setGuardando(false);
-    } else {
-      router.push("/personajes");
+      avisar(error.message.includes("integer")
+        ? "Falta ejecutar supabase/velocidad_decimal.sql en Supabase (velocidad de 7,5 m)."
+        : "No se pudo guardar: " + error.message, "error");
+      return;
     }
+    avisar(`¡${b.nombre.trim()} está listo para la aventura!`, "exito");
+    router.push(`/personajes/${data.id}`);
   }
 
   return (
     <Pantalla>
-      <form onSubmit={guardar} className="flex flex-col gap-4">
-        <Encabezado volver={{ href: "/personajes", texto: "Mis personajes" }} titulo="Nuevo personaje" />
+      <Encabezado volver={{ href: "/personajes", texto: "Mis personajes" }}
+        sobretitulo={`Paso ${paso + 1} de ${PASOS.length} · ${PASOS[paso].nombre}`} titulo="Nuevo personaje" />
 
-        <Campo etiqueta="Nombre" required maxLength={60} value={nombre}
-          onChange={(e) => setNombre(e.target.value)} placeholder="Ej. Kaelen Brightforge" />
+      <div className="progreso" aria-hidden>
+        <ol style={{ "--pasos": PASOS.length } as React.CSSProperties}>
+          {PASOS.map((p, i) => <li key={p.nombre} className={i < paso ? "hecho" : i === paso ? "actual" : ""} />)}
+        </ol>
+      </div>
 
-        <Selector etiqueta="Raza" required value={raza} onChange={(e) => setRaza(e.target.value)}>
-          <option value="">Elige una raza</option>
-          {RAZAS.map((r) => <option key={r.clave}>{r.nombre}</option>)}
-        </Selector>
+      <Componente b={b} k={k} cambiar={cambiar} />
 
-        <Selector etiqueta="Clase" required value={clase} onChange={(e) => setClase(e.target.value)}>
-          <option value="">Elige una clase</option>
-          {CLASES.map((c) => <option key={c.clave}>{c.nombre}</option>)}
-        </Selector>
-
-        <Campo etiqueta="Trasfondo (opcional)" maxLength={60} value={trasfondo}
-          onChange={(e) => setTrasfondo(e.target.value)} placeholder="Ej. Sabio, Soldado, Criminal" />
-
-        <div className="etiqueta mt-2">Atributos · nivel 1</div>
-        <div className="grid grid-cols-2 gap-3">
-          {ATRIBUTOS.map((a) => (
-            <div key={a.clave} className="flex flex-col gap-1">
-              <label htmlFor={`attr-${a.clave}`} className="apagado text-sm">{a.nombre}</label>
-              <Campo id={`attr-${a.clave}`} type="number" min={1} max={20} value={atributos[a.clave]}
-                onChange={(e) => setAtributos({ ...atributos, [a.clave]: Number(e.target.value) })} />
-            </div>
-          ))}
-        </div>
-
-        {error && <p className="resaltado text-center" role="alert">{error}</p>}
-
-        <Boton type="submit" cargando={guardando}>Crear personaje</Boton>
-        <Boton href="/personajes" variante="magia">Cancelar</Boton>
-      </form>
+      <div className="flex flex-col gap-3">
+        {intento && falta && <p className="peligro text-center" role="alert">{falta}</p>}
+        <Boton onClick={siguiente} cargando={guardando}>{ultimo ? "Crear personaje" : "Siguiente"}</Boton>
+        {paso > 0
+          ? <Boton variante="magia" onClick={() => ir(paso - 1)}>Atrás</Boton>
+          : <Boton variante="magia" href="/personajes">Cancelar</Boton>}
+      </div>
     </Pantalla>
   );
 }

@@ -8,13 +8,13 @@
 
 export type ClaveAtributo = "str" | "dex" | "con" | "int" | "wis" | "cha";
 
-export const ATRIBUTOS: { clave: ClaveAtributo; nombre: string; corto: string; runa: string }[] = [
-  { clave: "str", nombre: "Fuerza", corto: "FUE", runa: "ᚢ" },
-  { clave: "dex", nombre: "Destreza", corto: "DES", runa: "ᚱ" },
-  { clave: "con", nombre: "Constitución", corto: "CON", runa: "ᛁ" },
-  { clave: "int", nombre: "Inteligencia", corto: "INT", runa: "ᚨ" },
-  { clave: "wis", nombre: "Sabiduría", corto: "SAB", runa: "ᛞ" },
-  { clave: "cha", nombre: "Carisma", corto: "CAR", runa: "ᚠ" },
+export const ATRIBUTOS: { clave: ClaveAtributo; nombre: string; corto: string; runa: string; descripcion: string }[] = [
+  { clave: "str", nombre: "Fuerza", corto: "FUE", runa: "ᚢ", descripcion: "Golpear fuerte, cargar peso, trepar y empujar." },
+  { clave: "dex", nombre: "Destreza", corto: "DES", runa: "ᚱ", descripcion: "Agilidad, puntería, reflejos y moverse en silencio." },
+  { clave: "con", nombre: "Constitución", corto: "CON", runa: "ᛁ", descripcion: "Aguante y salud: da más puntos de golpe." },
+  { clave: "int", nombre: "Inteligencia", corto: "INT", runa: "ᚨ", descripcion: "Memoria, estudio y razonamiento." },
+  { clave: "wis", nombre: "Sabiduría", corto: "SAB", runa: "ᛞ", descripcion: "Intuición, percepción y fuerza de voluntad." },
+  { clave: "cha", nombre: "Carisma", corto: "CAR", runa: "ᚠ", descripcion: "Personalidad, convencer, engañar e inspirar." },
 ];
 
 export type ClaveHabilidad =
@@ -22,25 +22,25 @@ export type ClaveHabilidad =
   | "intimidacion" | "investigacion" | "juego_manos" | "medicina" | "naturaleza" | "percepcion"
   | "perspicacia" | "persuasion" | "religion" | "sigilo" | "supervivencia" | "trato_animales";
 
-export const HABILIDADES: { clave: ClaveHabilidad; nombre: string; attr: ClaveAtributo }[] = [
-  { clave: "acrobacias", nombre: "Acrobacias", attr: "dex" },
-  { clave: "atletismo", nombre: "Atletismo", attr: "str" },
-  { clave: "arcano", nombre: "C. Arcano", attr: "int" },
-  { clave: "engano", nombre: "Engaño", attr: "cha" },
-  { clave: "historia", nombre: "Historia", attr: "int" },
-  { clave: "interpretacion", nombre: "Interpretación", attr: "cha" },
-  { clave: "intimidacion", nombre: "Intimidación", attr: "cha" },
-  { clave: "investigacion", nombre: "Investigación", attr: "int" },
-  { clave: "juego_manos", nombre: "Juego de Manos", attr: "dex" },
-  { clave: "medicina", nombre: "Medicina", attr: "wis" },
-  { clave: "naturaleza", nombre: "Naturaleza", attr: "int" },
-  { clave: "percepcion", nombre: "Percepción", attr: "wis" },
-  { clave: "perspicacia", nombre: "Perspicacia", attr: "wis" },
-  { clave: "persuasion", nombre: "Persuasión", attr: "cha" },
-  { clave: "religion", nombre: "Religión", attr: "int" },
-  { clave: "sigilo", nombre: "Sigilo", attr: "dex" },
-  { clave: "supervivencia", nombre: "Supervivencia", attr: "wis" },
-  { clave: "trato_animales", nombre: "T. con Animales", attr: "wis" },
+export const HABILIDADES: { clave: ClaveHabilidad; nombre: string; attr: ClaveAtributo; descripcion: string }[] = [
+  { clave: "acrobacias", nombre: "Acrobacias", attr: "dex", descripcion: "Mantener el equilibrio, dar volteretas y caer bien." },
+  { clave: "atletismo", nombre: "Atletismo", attr: "str", descripcion: "Trepar, saltar, nadar y forcejear." },
+  { clave: "arcano", nombre: "C. Arcano", attr: "int", descripcion: "Saber sobre magia, conjuros y objetos mágicos." },
+  { clave: "engano", nombre: "Engaño", attr: "cha", descripcion: "Mentir de forma convincente y disfrazar intenciones." },
+  { clave: "historia", nombre: "Historia", attr: "int", descripcion: "Recordar hechos del pasado, reinos y leyendas." },
+  { clave: "interpretacion", nombre: "Interpretación", attr: "cha", descripcion: "Actuar, cantar, tocar música o contar historias." },
+  { clave: "intimidacion", nombre: "Intimidación", attr: "cha", descripcion: "Asustar o presionar a otros para que obedezcan." },
+  { clave: "investigacion", nombre: "Investigación", attr: "int", descripcion: "Buscar pistas y deducir a partir de ellas." },
+  { clave: "juego_manos", nombre: "Juego de Manos", attr: "dex", descripcion: "Robar bolsillos, hacer trucos de manos y esconder objetos." },
+  { clave: "medicina", nombre: "Medicina", attr: "wis", descripcion: "Estabilizar heridos y reconocer enfermedades." },
+  { clave: "naturaleza", nombre: "Naturaleza", attr: "int", descripcion: "Saber sobre plantas, animales, clima y terreno." },
+  { clave: "percepcion", nombre: "Percepción", attr: "wis", descripcion: "Notar cosas: oír, ver u oler lo que pasa alrededor." },
+  { clave: "perspicacia", nombre: "Perspicacia", attr: "wis", descripcion: "Darte cuenta de si alguien miente o qué siente." },
+  { clave: "persuasion", nombre: "Persuasión", attr: "cha", descripcion: "Convencer con amabilidad y buenos argumentos." },
+  { clave: "religion", nombre: "Religión", attr: "int", descripcion: "Saber sobre dioses, ritos y criaturas sagradas." },
+  { clave: "sigilo", nombre: "Sigilo", attr: "dex", descripcion: "Esconderte y moverte sin que te vean ni oigan." },
+  { clave: "supervivencia", nombre: "Supervivencia", attr: "wis", descripcion: "Rastrear, orientarte, cazar y evitar peligros naturales." },
+  { clave: "trato_animales", nombre: "T. con Animales", attr: "wis", descripcion: "Calmar, entrenar y montar animales." },
 ];
 
 const TODAS_LAS_HABILIDADES = HABILIDADES.map((h) => h.clave);

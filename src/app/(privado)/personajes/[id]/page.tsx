@@ -173,7 +173,7 @@ function Hoja() {
         <Dato etiqueta="Competencia" valor={texto(prof)} />
       </div>
       <p className="apagado -mt-2 text-center">
-        Percepción pasiva: {10 + bonoHab(percepcion)} · Velocidad: {pj.speed_m} m
+        Percepción pasiva: {10 + bonoHab(percepcion)} · Velocidad: {Number(pj.speed_m).toLocaleString("es")} m
       </p>
 
       <Tarjeta>

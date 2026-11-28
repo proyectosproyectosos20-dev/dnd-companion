@@ -26,7 +26,7 @@ Datos útiles ya comprobados: `equipment` es texto (no JSON); `coins` usa las cl
 - [x] **2.1 Datos de reglas SRD**
   > Amplía `src/lib/reglas.ts` con datos SRD 5.1 en español: razas y subrazas (bonos de atributo, velocidad, rasgos cortos), clases (dado de golpe, salvaciones, cuántas y cuáles habilidades elige, si lanza conjuros y con qué atributo), el trasfondo Acólito, la tabla de XP por nivel y la matriz estándar. Solo contenido SRD.
 
-- [ ] **2.2 Creador guiado paso a paso**
+- [x] **2.2 Creador guiado paso a paso**
   > Reemplaza el formulario de nuevo personaje por un asistente de 5 pasos con barra de progreso: 1) nombre y raza, 2) clase, 3) atributos (matriz estándar, compra por puntos o tirar 4d6 quitando el menor), 4) habilidades según la clase, 5) resumen. Calcula sola la vida inicial, salvaciones, velocidad y bonos raciales. Explica cada opción con una frase simple para principiantes.
 
 - [ ] **2.3 Editar, borrar y personalizar**

@@ -53,7 +53,13 @@ src/
     (privado)/           grupo de rutas con sesión obligatoria (la URL no lleva "(privado)")
       layout.tsx         <Guardian> (protege todo el grupo) + barra de navegación inferior
       personajes/page.tsx          lista de personajes
-      personajes/nuevo/page.tsx    formulario de creación (nivel 1)
+      personajes/nuevo/            asistente de creación en 5 pasos (nivel 1):
+        page.tsx                   pasos, barra de progreso, validación y guardado
+        creador.ts                 Borrador, calcular() (bonos, vida, CA sin armadura,
+                                   velocidad, salvaciones, habilidades), faltaEnPaso(),
+                                   filaPersonaje() (guarda claves SRD en details)
+        Paso*.tsx, comun.tsx       Raza, Clase, Atributos (matriz/puntos/4d6), Habilidades
+                                   (con trasfondo), Resumen
       personajes/[id]/page.tsx     hoja con dados (Suspense; comparte tiradas en la sala)
       salas/page.tsx               crear sala, unirse con código, mis salas
       salas/[id]/page.tsx          sala: código, jugadores, personaje, dados, tiradas en vivo
@@ -73,6 +79,7 @@ src/
                          AvisoSinConexion (franja arriba cuando se pierde la red)
     BarraNavegacion.tsx  Personajes, Salas, Dados, Perfil con iconos rúnicos SVG
     DadosRapidos.tsx     botonera d4…d100 (usada en Dados y en la sala)
+    Opcion.tsx           tarjeta elegible (radio o checkbox; prop compacta)
     Avisos.tsx           ProveedorAvisos (en layout) y useAviso(): avisar(texto, "info"|"exito"|"error")
   lib/
     dados.ts             dado(caras), compartirTirada(), hora()
@@ -118,12 +125,14 @@ La hoja actual calcula modificadores, bono de competencia por nivel, salvaciones
 **Parte 2 de salas: `supabase/salas_parte2.sql`** (ejecutada y verificada el 28-nov-2026)
 - `campaign_roster(p_campaign)`: lista de la sala con nombre visible y personaje de cada jugador (solo para DM y miembros).
 - Trigger `member_character_owner`: en una sala solo se puede elegir un personaje propio.
+- `supabase/velocidad_decimal.sql`: `speed_m` pasa a numeric(4,1) para 7,5 m (pendiente de ejecutar; sin él, crear enanos, medianos o gnomos falla con un aviso claro).
+- `characters.details` guarda `{ raza, subraza, clase, trasfondo, metodo_atributos, atributos_base }` con claves SRD.
 - `supabase/limpiar_pruebas.sql` (opcional) borra las cuentas `prueba.*@example.com` usadas en pruebas.
 
 ## 6. Decisiones de producto
 
 - **Versión 1 (alfa):** cuentas, hoja de personaje, dados virtuales, salas con código, modo presencial y remoto, panel básico del DM, diseño responsivo/PWA.
-- **Fuera por ahora:** creador guiado paso a paso, guía de reglas interactiva, mapas con fichas, bestiario/SRD completo, voz y video, otros idiomas.
+- **Fuera por ahora:** guía de reglas interactiva, mapas con fichas, bestiario/SRD completo, voz y video, otros idiomas.
 - **Cálculo automático con ajuste manual** (campo `overrides`).
 - **Niveles:** personaje nuevo en nivel 1; opción "Avanzado" para crear de nivel superior con aprobación del DM.
 - **Experiencia:** solo la da el DM. Dos modos por campaña: por XP (sube solo con la tabla oficial: 300, 900, 2700...) o por hitos (el DM sube el nivel directo). Al subir de nivel se recalculan competencia, salvaciones, habilidades y CD de conjuros, y se avisa al jugador de sus pendientes.

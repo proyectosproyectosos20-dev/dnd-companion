@@ -106,6 +106,7 @@ button:not(:disabled), select { cursor: pointer; }
   font-size: 22px;
 }
 .mini:active { background: #2a2440; }
+.mini.brillo-on { background: var(--teal); color: var(--bg); border-color: var(--teal); }
 
 /* ===== Campos ===== */
 .campo {
@@ -164,6 +165,38 @@ button:not(:disabled), select { cursor: pointer; }
 .rombo { width: 44px; height: 44px; background: none; border: 0; display: flex; align-items: center; justify-content: center; }
 .rombo i { width: 10px; height: 10px; transform: rotate(45deg); border: 1.5px solid var(--gold); }
 .rombo.on i { background: var(--gold); }
+
+/* ===== Opciones elegibles (asistente) ===== */
+.opcion { gap: 6px; transition: border-color 0.15s, background 0.15s; }
+.opcion:disabled { opacity: 0.45; }
+.opcion.compacta { padding: 8px 14px; gap: 2px; }
+.opcion.elegida {
+  border-color: var(--teal);
+  background: #1f2433;
+  box-shadow: inset 0 0 0 3px #1f2433, inset 0 0 0 4px rgba(134, 224, 212, 0.35), 0 0 16px rgba(134, 224, 212, 0.15);
+}
+.opcion .marca {
+  flex: none; width: 14px; height: 14px; transform: rotate(45deg);
+  border: 1.5px solid var(--gold);
+}
+.opcion .marca.cuadrada { transform: none; border-radius: 2px; }
+.opcion.elegida .marca { background: var(--teal); border-color: var(--teal); box-shadow: 0 0 8px rgba(134, 224, 212, 0.7); }
+
+/* ===== Barra de progreso por pasos ===== */
+.progreso { display: grid; gap: 6px; }
+.progreso ol { display: grid; grid-template-columns: repeat(var(--pasos), 1fr); gap: 4px; list-style: none; padding: 0; margin: 0; }
+.progreso li { height: 6px; background: var(--panel); border: 1px solid var(--borde-suave); clip-path: polygon(3px 0, 100% 0, calc(100% - 3px) 100%, 0 100%); }
+.progreso li.hecho { background: var(--gold); border-color: var(--gold); }
+.progreso li.actual { background: var(--teal); border-color: var(--teal); box-shadow: 0 0 8px rgba(134, 224, 212, 0.6); }
+
+/* Piezas pequeñas tipo "chip" para datos (bonos, competencias…) */
+.chip {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 2px 8px; margin: 2px 4px 2px 0;
+  font-family: var(--font-numeros), serif; font-size: 12px; font-weight: 700; letter-spacing: 0.06em;
+  color: var(--gold); border: 1px solid var(--borde); border-radius: 2px;
+}
+.chip.magia { color: var(--teal); border-color: rgba(134, 224, 212, 0.45); }
 
 /* ===== Hoja: anillo de piedras ===== */
 .piedra {
