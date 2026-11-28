@@ -177,7 +177,7 @@ function SalaJuego() {
           <p className="fila fila-texto apagado italic">Comparte el código para que entren.</p>
         )}
         {jugadores.map((m) => (
-          <div key={m.user_id} className="fila fila-texto flex-col items-start">
+          <div key={m.user_id} className="fila fila-texto flex-col items-start!">
             <div className="text-lg">{m.character_name ?? <i className="apagado">Sin personaje</i>}</div>
             <div className="apagado text-sm">
               {m.display_name}{m.user_id === yo ? " (tú)" : ""}

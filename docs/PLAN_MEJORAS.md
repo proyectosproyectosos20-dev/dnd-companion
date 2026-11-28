@@ -59,7 +59,7 @@ Datos útiles ya comprobados: `equipment` es texto (no JSON); `coins` usa las cl
 
 ## Fase 5 · Salas y panel del DM
 
-- [ ] **5.1 Seguridad de nivel y XP**
+- [x] **5.1 Seguridad de nivel y XP**
   > Corrige la seguridad: el dueño no debe poder cambiar su propio nivel ni XP; solo el DM de una sala donde esté ese personaje (escribe el SQL en `supabase/`). En la sala, el DM da XP o sube niveles según el modo (XP o hitos) y el nivel sube solo con la tabla oficial.
 
 - [ ] **5.2 Subida de nivel para el jugador**
