@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import Boton from "@/components/Boton";
 import Cargando from "@/components/Cargando";
@@ -12,7 +11,6 @@ import Tarjeta from "@/components/Tarjeta";
 type Personaje = { id: string; name: string; race: string; class: string; level: number };
 
 export default function Personajes() {
-  const router = useRouter();
   const supabase = createClient();
   const [lista, setLista] = useState<Personaje[]>([]);
   const [cargando, setCargando] = useState(true);
@@ -20,11 +18,6 @@ export default function Personajes() {
 
   useEffect(() => {
     async function cargar() {
-      const { data: u } = await supabase.auth.getUser();
-      if (!u.user) {
-        router.push("/login");
-        return;
-      }
       const { data, error } = await supabase
         .from("characters")
         .select("id, name, race, class, level")
@@ -35,11 +28,6 @@ export default function Personajes() {
     }
     cargar();
   }, []);
-
-  async function salir() {
-    await supabase.auth.signOut();
-    router.push("/");
-  }
 
   if (cargando) return <Cargando />;
 
@@ -65,8 +53,6 @@ export default function Personajes() {
       ))}
 
       <Boton href="/personajes/nuevo">Crear personaje</Boton>
-      <Boton href="/salas" variante="piedra">Salas de juego</Boton>
-      <Boton variante="magia" onClick={salir}>Salir</Boton>
     </Pantalla>
   );
 }

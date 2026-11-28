@@ -2,8 +2,10 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import { useAviso } from "@/components/Avisos";
+import { useUsuario } from "@/components/Sesion";
 import Boton from "@/components/Boton";
 import { Campo } from "@/components/Campo";
 import Cargando from "@/components/Cargando";
@@ -17,9 +19,8 @@ export default function Salas() {
   const router = useRouter();
   const supabase = createClient();
   const avisar = useAviso();
-  const [yo, setYo] = useState("");
+  const yo = useUsuario().id;
   const [nombreVisible, setNombreVisible] = useState("");
-  const [nombreGuardado, setNombreGuardado] = useState("");
   const [salas, setSalas] = useState<Sala[]>([]);
   const [nombreSala, setNombreSala] = useState("");
   const [codigo, setCodigo] = useState("");
@@ -28,30 +29,17 @@ export default function Salas() {
 
   useEffect(() => {
     async function cargar() {
-      const { data: u } = await supabase.auth.getUser();
-      if (!u.user) { router.push("/login"); return; }
-      setYo(u.user.id);
       const [perfil, lista] = await Promise.all([
-        supabase.from("profiles").select("display_name").eq("id", u.user.id).single(),
+        supabase.from("profiles").select("display_name").eq("id", yo).single(),
         supabase.from("campaigns").select("id, name, code, dm_id").order("created_at", { ascending: false }),
       ]);
-      const n = perfil.data?.display_name ?? "";
-      setNombreVisible(n);
-      setNombreGuardado(n);
+      setNombreVisible(perfil.data?.display_name ?? "");
       if (lista.error) avisar("No se pudieron cargar tus salas: " + lista.error.message, "error");
       else setSalas(lista.data ?? []);
       setCargando(false);
     }
     cargar();
   }, []);
-
-  async function guardarNombre() {
-    const n = nombreVisible.trim();
-    if (!n) return;
-    const { error } = await supabase.from("profiles").update({ display_name: n }).eq("id", yo);
-    if (error) avisar("No se pudo guardar tu nombre: " + error.message, "error");
-    else { setNombreGuardado(n); avisar("Nombre guardado.", "exito"); }
-  }
 
   async function crear(e: React.FormEvent) {
     e.preventDefault();
@@ -112,13 +100,9 @@ export default function Salas() {
         ))}
       </section>
 
-      <Tarjeta titulo="Tu nombre en las salas">
-        <Campo maxLength={30} aria-label="Tu nombre visible" value={nombreVisible}
-          onChange={(e) => setNombreVisible(e.target.value)}
-          ayuda="Así te verán los demás. Usa un apodo, no tu nombre completo." />
-        <Boton variante="piedra" onClick={guardarNombre}
-          disabled={!nombreVisible.trim() || nombreVisible.trim() === nombreGuardado}>Guardar nombre</Boton>
-      </Tarjeta>
+      <p className="apagado text-center text-sm">
+        Los demás te ven como <b>{nombreVisible || "..."}</b>. Puedes cambiarlo en <Link href="/perfil" className="resaltado">Perfil</Link>.
+      </p>
     </Pantalla>
   );
 }

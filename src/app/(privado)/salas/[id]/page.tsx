@@ -6,9 +6,11 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import { compartirTirada, dado, hora, type TiradaSala } from "@/lib/dados";
 import { useAviso } from "@/components/Avisos";
+import { useUsuario } from "@/components/Sesion";
 import Boton from "@/components/Boton";
 import { Selector } from "@/components/Campo";
 import Cargando from "@/components/Cargando";
+import DadosRapidos from "@/components/DadosRapidos";
 import Encabezado from "@/components/Encabezado";
 import Pantalla from "@/components/Pantalla";
 import Tarjeta from "@/components/Tarjeta";
@@ -20,8 +22,6 @@ type Miembro = {
   character_race: string | null; character_class: string | null; character_level: number | null;
 };
 type MiPj = { id: string; name: string };
-
-const DADOS = [4, 6, 8, 10, 12, 20, 100];
 
 export default function Pagina() {
   return (
@@ -35,7 +35,7 @@ function SalaJuego() {
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
   const [supabase] = useState(createClient);
-  const [yo, setYo] = useState("");
+  const yo = useUsuario().id;
   const [sala, setSala] = useState<Sala | null>(null);
   const [miembros, setMiembros] = useState<Miembro[]>([]);
   const [misPjs, setMisPjs] = useState<MiPj[]>([]);
@@ -59,16 +59,13 @@ function SalaJuego() {
 
   useEffect(() => {
     async function cargar() {
-      const { data: u } = await supabase.auth.getUser();
-      if (!u.user) { router.push("/login"); return; }
-      setYo(u.user.id);
       const { data, error } = await supabase.from("campaigns").select("id, name, code, dm_id").eq("id", id).single();
       if (error || !data) { setError("No encontramos esta sala o no perteneces a ella."); return; }
       setSala(data);
       const pjs = await supabase.from("characters").select("id, name").order("created_at", { ascending: false });
       setMisPjs(pjs.data ?? []);
       const fila = await supabase.from("campaign_members").select("character_id")
-        .eq("campaign_id", id).eq("user_id", u.user.id).maybeSingle();
+        .eq("campaign_id", id).eq("user_id", yo).maybeSingle();
       setMiFila(fila.data);
       await Promise.all([cargarMiembros(), cargarTiradas()]);
     }
@@ -185,11 +182,7 @@ function SalaJuego() {
       </Tarjeta>
 
       <Tarjeta titulo="Dados rápidos · todos ven el resultado">
-        <div className="grid grid-cols-4 gap-2">
-          {DADOS.map((c) => (
-            <button key={c} className="mini numero w-full! text-base!" onClick={() => tirar(c)}>d{c}</button>
-          ))}
-        </div>
+        <DadosRapidos onTirar={tirar} />
       </Tarjeta>
 
       <Tarjeta lista titulo="Tiradas"

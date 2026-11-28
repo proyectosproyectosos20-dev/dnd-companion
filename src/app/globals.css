@@ -12,6 +12,7 @@
   --danger: #e58a8a;
   --borde: rgba(207, 167, 79, 0.4);
   --borde-suave: rgba(207, 167, 79, 0.2);
+  --alto-nav: calc(64px + env(safe-area-inset-bottom));
   --corte: polygon(0 5px, 7px 0, 100% 0, 100% calc(100% - 7px), calc(100% - 5px) 100%, 0 100%);
 }
 
@@ -194,6 +195,34 @@ button:not(:disabled), select { cursor: pointer; }
 .seg { display: flex; margin-top: 10px; background: var(--panel); border: 1px solid rgba(207, 167, 79, 0.35); border-radius: 3px; padding: 3px; }
 .seg button { flex: 1; min-height: 40px; border: 0; background: none; color: var(--muted); font-family: var(--font-numeros), serif; font-weight: 700; font-size: 12px; }
 .seg button.on { background: var(--gold); color: var(--bg); }
+
+/* ===== Navegación inferior (páginas privadas) ===== */
+.nav-inferior {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+  display: flex; justify-content: center;
+  height: var(--alto-nav);
+  padding-bottom: env(safe-area-inset-bottom);
+  background: var(--panel-oscuro);
+  border-top: 1px solid rgba(207, 167, 79, 0.5);
+}
+.nav-inferior a {
+  flex: 1; max-width: 6.5rem;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  color: var(--muted);
+  font-family: var(--font-numeros), serif; font-size: 11px; font-weight: 700;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  position: relative;
+}
+.nav-inferior a.activo { color: var(--teal); }
+.nav-inferior a.activo svg { filter: drop-shadow(0 0 6px rgba(134, 224, 212, 0.6)); }
+.nav-inferior a.activo::before {
+  content: ""; position: absolute; top: -1px; left: 25%; right: 25%;
+  height: 2px; background: var(--teal);
+}
+/* Con la barra de navegación: más espacio abajo y la barra de dados queda encima. */
+.con-nav .pantalla { padding-bottom: calc(var(--alto-nav) + 32px); }
+.con-nav .pantalla-con-barra { padding-bottom: calc(var(--alto-nav) + 18rem); }
+.con-nav .barra { bottom: var(--alto-nav); }
 
 /* ===== Avisos flotantes ===== */
 .avisos {

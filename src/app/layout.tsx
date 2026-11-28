@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Uncial_Antiqua, Cinzel, Alegreya, Noto_Sans_Runic } from "next/font/google";
 import { ProveedorAvisos } from "@/components/Avisos";
 import "./globals.css";
@@ -11,6 +11,11 @@ const runas = Noto_Sans_Runic({ weight: "400", subsets: ["runic"], variable: "--
 export const metadata: Metadata = {
   title: "Dicehall",
   description: "Tu mesa de D&D, en persona o a distancia.",
+};
+
+export const viewport: Viewport = {
+  themeColor: "#151120",
+  viewportFit: "cover", // deja usar el área de la muesca y la barra de gestos
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

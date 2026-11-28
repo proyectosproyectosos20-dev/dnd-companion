@@ -9,6 +9,12 @@ import { Campo } from "@/components/Campo";
 import Encabezado from "@/components/Encabezado";
 import Pantalla from "@/components/Pantalla";
 
+// Después de entrar, vuelve a la página que se quería abrir (solo rutas internas).
+function destino() {
+  const s = new URLSearchParams(window.location.search).get("siguiente");
+  return s && s.startsWith("/") && !s.startsWith("//") ? s : "/personajes";
+}
+
 export default function Login() {
   const router = useRouter();
   const supabase = createClient();
@@ -26,12 +32,12 @@ export default function Login() {
     if (modo === "registro") {
       const { data, error } = await supabase.auth.signUp({ email, password });
       if (error) setMensaje("No se pudo crear la cuenta: " + error.message);
-      else if (data.session) router.push("/personajes");
+      else if (data.session) router.push(destino());
       else setMensaje("Te enviamos un correo para confirmar tu cuenta.");
     } else {
       const { error } = await supabase.auth.signInWithPassword({ email, password });
       if (error) setMensaje("Correo o contraseña incorrectos.");
-      else router.push("/personajes");
+      else router.push(destino());
     }
     setCargando(false);
   }

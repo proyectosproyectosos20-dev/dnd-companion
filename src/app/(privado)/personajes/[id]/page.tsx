@@ -1,12 +1,13 @@
 "use client";
 
 import { Suspense, useEffect, useState } from "react";
-import { useParams, useRouter } from "next/navigation";
+import { useParams } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import { ATRIBUTOS, HABILIDADES, bonoCompetencia, modificador, texto } from "@/lib/reglas";
 import { compartirTirada, dado } from "@/lib/dados";
 import { useAviso } from "@/components/Avisos";
+import { useUsuario } from "@/components/Sesion";
 import Boton from "@/components/Boton";
 import Cargando from "@/components/Cargando";
 import Encabezado from "@/components/Encabezado";
@@ -58,24 +59,20 @@ export default function Pagina() {
 
 function Hoja() {
   const { id } = useParams<{ id: string }>();
-  const router = useRouter();
+  const yo = useUsuario().id;
   const supabase = createClient();
   const avisar = useAviso();
   const [pj, setPj] = useState<Pj | null>(null);
   const [noEncontrado, setNoEncontrado] = useState(false);
   const [modo, setModo] = useState<Modo>("normal");
   const [ultima, setUltima] = useState<Tirada | null>(null);
-  const [yo, setYo] = useState("");
   const [salas, setSalas] = useState<SalaPj[]>([]);
   const [sala, setSala] = useState("");
 
   useEffect(() => {
     async function cargar() {
-      const { data: u } = await supabase.auth.getUser();
-      if (!u.user) { router.push("/login"); return; }
-      setYo(u.user.id);
       const { data: m } = await supabase.from("campaign_members")
-        .select("campaign_id, campaigns(name)").eq("user_id", u.user.id).eq("character_id", id);
+        .select("campaign_id, campaigns(name)").eq("user_id", yo).eq("character_id", id);
       const lista = (m ?? []).map((x) => {
         const c = x.campaigns as unknown as { name: string } | { name: string }[] | null;
         return { campaign_id: x.campaign_id as string, nombre: (Array.isArray(c) ? c[0]?.name : c?.name) ?? "Sala" };

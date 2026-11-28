@@ -12,7 +12,7 @@ Datos útiles ya comprobados: `equipment` es texto (no JSON); `coins` usa las cl
 - [x] **1.1 Sistema de diseño**
   > Crea componentes reutilizables en `src/components/` (Boton, Tarjeta, Campo, Encabezado con botón volver, Cargando, Aviso tipo toast) siguiendo el estilo rúnico de CLAUDE.md, y agrega la fuente Noto Sans Runic. Cambia todas las páginas para usarlos sin cambiar lo que hacen. Quita estilos repetidos.
 
-- [ ] **1.2 Navegación y estructura**
+- [x] **1.2 Navegación y estructura**
   > Agrega una barra de navegación inferior fija para usuarios con sesión (Personajes, Salas, Dados, Perfil) con iconos rúnicos simples en SVG. Crea una página Perfil (nombre visible, correo, cerrar sesión). Protege las páginas privadas en un solo lugar en vez de repetir la comprobación en cada una.
 
 - [ ] **1.3 Inicio y entrada**

@@ -41,12 +41,16 @@ src/
                          Alegreya (--font-cuerpo),
                          Noto Sans Runic (--font-runas)
     page.tsx             inicio con sello rúnico y botones
-    login/page.tsx       entrar / crear cuenta (correo y contraseña)
-    personajes/page.tsx  lista de personajes del usuario
-    personajes/nuevo/page.tsx   formulario de creación (nivel 1)
-    personajes/[id]/page.tsx    hoja de personaje con dados (envuelta en Suspense; comparte tiradas en la sala)
-    salas/page.tsx       crear sala, unirse con código, mis salas, nombre visible
-    salas/[id]/page.tsx  sala: código, jugadores, elegir personaje, dados rápidos, tiradas en tiempo real
+    login/page.tsx       entrar / crear cuenta; vuelve a ?siguiente= tras entrar
+    (privado)/           grupo de rutas con sesión obligatoria (la URL no lleva "(privado)")
+      layout.tsx         <Guardian> (protege todo el grupo) + barra de navegación inferior
+      personajes/page.tsx          lista de personajes
+      personajes/nuevo/page.tsx    formulario de creación (nivel 1)
+      personajes/[id]/page.tsx     hoja con dados (Suspense; comparte tiradas en la sala)
+      salas/page.tsx               crear sala, unirse con código, mis salas
+      salas/[id]/page.tsx          sala: código, jugadores, personaje, dados, tiradas en vivo
+      dados/page.tsx               dados privados con historial (no se comparten)
+      perfil/page.tsx              nombre visible, correo, conteos, cerrar sesión
   components/            piezas visuales reutilizables (usar siempre en vez de repetir clases)
     Boton.tsx            variante oro | piedra | magia | peligro; con href es enlace; prop cargando
     Tarjeta.tsx          titulo, extra, lista (filas sin relleno), href u onClick
@@ -54,6 +58,9 @@ src/
     Encabezado.tsx       volver, sobretitulo, titulo, centrado (con adorno de runas)
     Pantalla.tsx         columna principal; centrada, espacioAbajo (para la barra de dados)
     Cargando.tsx         anillo de runas girando
+    Sesion.tsx           Guardian y useUsuario() (usuario con sesión; no llamar getUser en páginas)
+    BarraNavegacion.tsx  Personajes, Salas, Dados, Perfil con iconos rúnicos SVG
+    DadosRapidos.tsx     botonera d4…d100 (usada en Dados y en la sala)
     Avisos.tsx           ProveedorAvisos (en layout) y useAviso(): avisar(texto, "info"|"exito"|"error")
   lib/
     dados.ts             dado(caras), compartirTirada(), hora()
