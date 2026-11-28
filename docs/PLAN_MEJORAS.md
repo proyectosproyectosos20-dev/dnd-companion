@@ -68,7 +68,7 @@ Datos útiles ya comprobados: `equipment` es texto (no JSON); `coins` usa las cl
 - [x] **5.3 Panel del DM**
   > Crea el panel del DM dentro de la sala: ver las hojas de los jugadores (solo lectura, con el SQL necesario), vida y CA de todos de un vistazo, tiradas secretas visibles solo para el DM y ajustes de la sala (nombre, modo de progreso, regenerar código, expulsar jugador).
 
-- [ ] **5.4 Iniciativa en tiempo real**
+- [x] **5.4 Iniciativa en tiempo real**
   > Agrega un tracker de iniciativa compartido: cada jugador tira iniciativa con un botón, el DM agrega monstruos, ordena, marca el turno actual y la ronda; todos lo ven en tiempo real.
 
 - [ ] **5.5 Presencia, chat y notas**

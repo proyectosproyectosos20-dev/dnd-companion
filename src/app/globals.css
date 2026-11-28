@@ -347,6 +347,17 @@ button:not(:disabled), select { cursor: pointer; }
 .gema i { width: 16px; height: 16px; transform: rotate(45deg); border: 1.5px solid rgba(134, 224, 212, 0.45); background: transparent; }
 .gema.on i { background: linear-gradient(135deg, #c8fff6, var(--teal) 45%, #3e8f85); border-color: var(--teal); box-shadow: 0 0 8px rgba(134, 224, 212, 0.7); }
 
+/* ===== Iniciativa ===== */
+.turno-actual { gap: 10px; background: rgba(134, 224, 212, 0.08); color: var(--text); }
+.turno-actual .runa { color: var(--teal); }
+.turno-actual.mio {
+  background: linear-gradient(90deg, rgba(134, 224, 212, 0.25), rgba(207, 167, 79, 0.12));
+  font-size: 18px; animation: latido 2s ease-in-out infinite;
+}
+.en-turno { background: rgba(134, 224, 212, 0.1); box-shadow: inset 4px 0 0 var(--teal); }
+.en-turno .numero { color: var(--teal); }
+@media (prefers-reduced-motion: reduce) { .turno-actual.mio { animation: none; } }
+
 /* ===== Barra inferior de dados y selector segmentado ===== */
 .barra {
   position: fixed; left: 0; right: 0; bottom: 0;

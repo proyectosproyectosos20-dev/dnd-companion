@@ -142,7 +142,7 @@ export default function Iniciativa({ salaId, yo, soyDm, estado, miPj, alCambiar,
       <div className="fila fila-texto flex-col items-stretch! gap-2">
         {miPj && !soyDm && (
           <Boton variante={mia ? "piedra" : "oro"} cargando={ocupado} onClick={tirarMia}>
-            {mia ? "Volver a tirar iniciativa" : `Tirar iniciativa (${texto(miPj.bono)})`}
+            {mia ? "Volver a tirar" : `Tirar iniciativa (${texto(miPj.bono)})`}
           </Boton>
         )}
         {!miPj && !soyDm && <p className="apagado text-sm">Elige tu personaje en la sala para poder tirar iniciativa.</p>}
