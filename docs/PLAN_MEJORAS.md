@@ -29,7 +29,7 @@ Datos útiles ya comprobados: `equipment` es texto (no JSON); `coins` usa las cl
 - [x] **2.2 Creador guiado paso a paso**
   > Reemplaza el formulario de nuevo personaje por un asistente de 5 pasos con barra de progreso: 1) nombre y raza, 2) clase, 3) atributos (matriz estándar, compra por puntos o tirar 4d6 quitando el menor), 4) habilidades según la clase, 5) resumen. Calcula sola la vida inicial, salvaciones, velocidad y bonos raciales. Explica cada opción con una frase simple para principiantes.
 
-- [ ] **2.3 Editar, borrar y personalizar**
+- [x] **2.3 Editar, borrar y personalizar**
   > En la lista de personajes muestra una tarjeta más rica (inicial o emblema con color elegido, clase, nivel, vida). Agrega editar datos básicos y borrar personaje con confirmación.
 
 ## Fase 3 · Hoja de personaje

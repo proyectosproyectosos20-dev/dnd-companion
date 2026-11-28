@@ -52,7 +52,7 @@ src/
     icon.svg, apple-icon.png   favicon e icono de iOS (convención de archivos de Next.js)
     (privado)/           grupo de rutas con sesión obligatoria (la URL no lleva "(privado)")
       layout.tsx         <Guardian> (protege todo el grupo) + barra de navegación inferior
-      personajes/page.tsx          lista de personajes
+      personajes/page.tsx          lista: emblema, raza · clase, barra de vida, nivel
       personajes/nuevo/            asistente de creación en 5 pasos (nivel 1):
         page.tsx                   pasos, barra de progreso, validación y guardado
         creador.ts                 Borrador, calcular() (bonos, vida, CA sin armadura,
@@ -60,7 +60,10 @@ src/
                                    filaPersonaje() (guarda claves SRD en details)
         Paso*.tsx, comun.tsx       Raza, Clase, Atributos (matriz/puntos/4d6), Habilidades
                                    (con trasfondo), Resumen
-      personajes/[id]/page.tsx     hoja con dados (Suspense; comparte tiradas en la sala)
+      personajes/[id]/page.tsx     hoja con dados (Suspense; comparte tiradas en la sala);
+                                   emblema arriba a la derecha enlaza a editar
+      personajes/[id]/editar/      nombre, color, emblema, raza, clase, trasfondo, alineamiento;
+                                   borrar con confirmación escribiendo el nombre
       salas/page.tsx               crear sala, unirse con código, mis salas
       salas/[id]/page.tsx          sala: código, jugadores, personaje, dados, tiradas en vivo
       dados/page.tsx               dados privados con historial (no se comparten)
@@ -80,10 +83,12 @@ src/
     BarraNavegacion.tsx  Personajes, Salas, Dados, Perfil con iconos rúnicos SVG
     DadosRapidos.tsx     botonera d4…d100 (usada en Dados y en la sala)
     Opcion.tsx           tarjeta elegible (radio o checkbox; prop compacta)
+    Emblema.tsx          piedra de 10 lados con inicial o runa en el color del personaje
     Avisos.tsx           ProveedorAvisos (en layout) y useAviso(): avisar(texto, "info"|"exito"|"error")
   lib/
     dados.ts             dado(caras), compartirTirada(), hora()
     errores.ts           traducirError(): errores de Supabase en español claro
+    apariencia.ts        COLORES (7) y EMBLEMAS (inicial + 12 runas) guardados en details
     instalar.ts          guarda el evento beforeinstallprompt para el botón "Instalar app"
 public/
   sw.js                  service worker escrito a mano (páginas: red primero; /_next/static:
@@ -126,7 +131,8 @@ La hoja actual calcula modificadores, bono de competencia por nivel, salvaciones
 - `campaign_roster(p_campaign)`: lista de la sala con nombre visible y personaje de cada jugador (solo para DM y miembros).
 - Trigger `member_character_owner`: en una sala solo se puede elegir un personaje propio.
 - `supabase/velocidad_decimal.sql`: `speed_m` es numeric(4,1) para guardar 7,5 m (ejecutado y verificado el 28-nov-2026).
-- `characters.details` guarda `{ raza, subraza, clase, trasfondo, metodo_atributos, atributos_base }` con claves SRD.
+- `characters.details` guarda `{ raza, subraza, clase, trasfondo, metodo_atributos, atributos_base, color, emblema }` (claves SRD).
+- Borrar un personaje que está en una sala deja `campaign_members.character_id` en null (el jugador sigue en la sala).
 - `supabase/limpiar_pruebas.sql` (opcional) borra las cuentas `prueba.*@example.com` usadas en pruebas.
 
 ## 6. Decisiones de producto

@@ -166,6 +166,25 @@ button:not(:disabled), select { cursor: pointer; }
 .rombo i { width: 10px; height: 10px; transform: rotate(45deg); border: 1.5px solid var(--gold); }
 .rombo.on i { background: var(--gold); }
 
+/* ===== Emblema del personaje (piedra con inicial o runa) ===== */
+.emblema { position: relative; display: inline-block; flex: none; }
+.emblema > span {
+  position: absolute; inset: 2px; display: flex; align-items: center; justify-content: center;
+  background: radial-gradient(circle at 50% 30%, #2d2742, #1b1727); line-height: 1;
+}
+.emblema .titulo { text-shadow: none; }
+
+.muestra-color {
+  aspect-ratio: 1; width: 100%; min-height: 36px; border: 0;
+  clip-path: polygon(10% 8%, 40% 0, 72% 5%, 97% 20%, 100% 56%, 89% 90%, 58% 100%, 22% 95%, 2% 73%, 0 34%);
+  opacity: 0.55; transition: opacity 0.15s, transform 0.15s;
+}
+.muestra-color.on { opacity: 1; transform: scale(1.12); }
+
+/* Barra de vida pequeña */
+.barra-vida { height: 6px; background: #2a2440; border-radius: 1px; overflow: hidden; }
+.barra-vida > span { display: block; height: 100%; transition: width 0.3s; }
+
 /* ===== Opciones elegibles (asistente) ===== */
 .opcion { gap: 6px; transition: border-color 0.15s, background 0.15s; }
 .opcion:disabled { opacity: 0.45; }

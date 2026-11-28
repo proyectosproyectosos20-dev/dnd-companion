@@ -10,6 +10,7 @@ import { useAviso } from "@/components/Avisos";
 import { useUsuario } from "@/components/Sesion";
 import Boton from "@/components/Boton";
 import Cargando from "@/components/Cargando";
+import Emblema from "@/components/Emblema";
 import Encabezado from "@/components/Encabezado";
 import Pantalla from "@/components/Pantalla";
 import Tarjeta from "@/components/Tarjeta";
@@ -19,6 +20,7 @@ type Pj = {
   abilities: Record<string, number>;
   proficiencies: { saves: string[]; skills: string[] };
   hp_max: number; hp_current: number; armor_class: number; speed_m: number;
+  details: { color?: string; emblema?: string } | null;
 };
 type Tirada = { etiqueta: string; total: number; detalle: string; nat: number };
 type Modo = "desventaja" | "normal" | "ventaja";
@@ -81,7 +83,7 @@ function Hoja() {
       if (lista.length > 0) setSala(lista[0].campaign_id);
       const { data, error } = await supabase
         .from("characters")
-        .select("id, name, race, class, level, abilities, proficiencies, hp_max, hp_current, armor_class, speed_m")
+        .select("id, name, race, class, level, abilities, proficiencies, hp_max, hp_current, armor_class, speed_m, details")
         .eq("id", id)
         .single();
       if (error) setNoEncontrado(true);
@@ -141,11 +143,19 @@ function Hoja() {
 
   return (
     <Pantalla espacioAbajo>
-      <Encabezado
-        volver={{ href: "/personajes", texto: "Mis personajes" }}
-        sobretitulo={`${[pj.race, pj.class].filter(Boolean).join(" · ")} · Nivel ${pj.level}`}
-        titulo={pj.name}
-      />
+      <div className="flex items-end gap-3">
+        <div className="min-w-0 flex-1">
+          <Encabezado
+            volver={{ href: "/personajes", texto: "Mis personajes" }}
+            sobretitulo={`${[pj.race, pj.class].filter(Boolean).join(" · ")} · Nivel ${pj.level}`}
+            titulo={pj.name}
+          />
+        </div>
+        <Link href={`/personajes/${pj.id}/editar`} className="flex flex-col items-center gap-1" aria-label="Editar personaje">
+          <Emblema nombre={pj.name} colorClave={pj.details?.color} emblema={pj.details?.emblema} tam={60} />
+          <span className="etiqueta resaltado">Editar</span>
+        </Link>
+      </div>
 
       <div className="relative mx-auto h-[330px] w-[330px] flex-none">
         <div className="vida">
