@@ -125,7 +125,7 @@ La hoja actual calcula modificadores, bono de competencia por nivel, salvaciones
 **Parte 2 de salas: `supabase/salas_parte2.sql`** (ejecutada y verificada el 28-nov-2026)
 - `campaign_roster(p_campaign)`: lista de la sala con nombre visible y personaje de cada jugador (solo para DM y miembros).
 - Trigger `member_character_owner`: en una sala solo se puede elegir un personaje propio.
-- `supabase/velocidad_decimal.sql`: `speed_m` pasa a numeric(4,1) para 7,5 m (pendiente de ejecutar; sin él, crear enanos, medianos o gnomos falla con un aviso claro).
+- `supabase/velocidad_decimal.sql`: `speed_m` es numeric(4,1) para guardar 7,5 m (ejecutado y verificado el 28-nov-2026).
 - `characters.details` guarda `{ raza, subraza, clase, trasfondo, metodo_atributos, atributos_base }` con claves SRD.
 - `supabase/limpiar_pruebas.sql` (opcional) borra las cuentas `prueba.*@example.com` usadas en pruebas.
 
