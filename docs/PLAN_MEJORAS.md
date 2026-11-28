@@ -9,7 +9,7 @@ Datos útiles ya comprobados: `equipment` es texto (no JSON); `coins` usa las cl
 
 ## Fase 1 · Base visual y navegación
 
-- [ ] **1.1 Sistema de diseño**
+- [x] **1.1 Sistema de diseño**
   > Crea componentes reutilizables en `src/components/` (Boton, Tarjeta, Campo, Encabezado con botón volver, Cargando, Aviso tipo toast) siguiendo el estilo rúnico de CLAUDE.md, y agrega la fuente Noto Sans Runic. Cambia todas las páginas para usarlos sin cambiar lo que hacen. Quita estilos repetidos.
 
 - [ ] **1.2 Navegación y estructura**

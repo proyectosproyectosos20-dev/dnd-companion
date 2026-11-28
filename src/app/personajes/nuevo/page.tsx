@@ -2,19 +2,15 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
+import { ATRIBUTOS } from "@/lib/reglas";
+import Boton from "@/components/Boton";
+import { Campo, Selector } from "@/components/Campo";
+import Encabezado from "@/components/Encabezado";
+import Pantalla from "@/components/Pantalla";
 
 const RAZAS = ["Humano", "Elfo", "Enano", "Mediano", "Draconato", "Gnomo", "Semielfo", "Semiorco", "Tiefling"];
 const CLASES = ["Bárbaro", "Bardo", "Clérigo", "Druida", "Guerrero", "Monje", "Paladín", "Explorador", "Pícaro", "Hechicero", "Brujo", "Mago"];
-const ATRIBUTOS: { clave: string; nombre: string }[] = [
-  { clave: "str", nombre: "Fuerza" },
-  { clave: "dex", nombre: "Destreza" },
-  { clave: "con", nombre: "Constitución" },
-  { clave: "int", nombre: "Inteligencia" },
-  { clave: "wis", nombre: "Sabiduría" },
-  { clave: "cha", nombre: "Carisma" },
-];
 
 export default function NuevoPersonaje() {
   const router = useRouter();
@@ -50,48 +46,42 @@ export default function NuevoPersonaje() {
   }
 
   return (
-    <main className="mx-auto flex min-h-screen w-full max-w-sm flex-col px-6 py-10">
+    <Pantalla>
       <form onSubmit={guardar} className="flex flex-col gap-4">
-        <h1 className="titulo text-center text-4xl">Nuevo personaje</h1>
+        <Encabezado volver={{ href: "/personajes", texto: "Mis personajes" }} titulo="Nuevo personaje" />
 
-        <label className="etiqueta">Nombre</label>
-        <input className="campo" required maxLength={60} value={nombre}
+        <Campo etiqueta="Nombre" required maxLength={60} value={nombre}
           onChange={(e) => setNombre(e.target.value)} placeholder="Ej. Kaelen Brightforge" />
 
-        <label className="etiqueta">Raza</label>
-        <select className="campo" required value={raza} onChange={(e) => setRaza(e.target.value)}>
+        <Selector etiqueta="Raza" required value={raza} onChange={(e) => setRaza(e.target.value)}>
           <option value="">Elige una raza</option>
           {RAZAS.map((r) => <option key={r}>{r}</option>)}
-        </select>
+        </Selector>
 
-        <label className="etiqueta">Clase</label>
-        <select className="campo" required value={clase} onChange={(e) => setClase(e.target.value)}>
+        <Selector etiqueta="Clase" required value={clase} onChange={(e) => setClase(e.target.value)}>
           <option value="">Elige una clase</option>
           {CLASES.map((c) => <option key={c}>{c}</option>)}
-        </select>
+        </Selector>
 
-        <label className="etiqueta">Trasfondo (opcional)</label>
-        <input className="campo" maxLength={60} value={trasfondo}
+        <Campo etiqueta="Trasfondo (opcional)" maxLength={60} value={trasfondo}
           onChange={(e) => setTrasfondo(e.target.value)} placeholder="Ej. Sabio, Soldado, Criminal" />
 
-        <div className="etiqueta">Atributos · nivel 1</div>
+        <div className="etiqueta mt-2">Atributos · nivel 1</div>
         <div className="grid grid-cols-2 gap-3">
           {ATRIBUTOS.map((a) => (
             <div key={a.clave} className="flex flex-col gap-1">
-              <label className="text-sm" style={{ color: "var(--muted)" }}>{a.nombre}</label>
-              <input className="campo" type="number" min={1} max={20} value={atributos[a.clave]}
+              <label htmlFor={`attr-${a.clave}`} className="apagado text-sm">{a.nombre}</label>
+              <Campo id={`attr-${a.clave}`} type="number" min={1} max={20} value={atributos[a.clave]}
                 onChange={(e) => setAtributos({ ...atributos, [a.clave]: Number(e.target.value) })} />
             </div>
           ))}
         </div>
 
-        {error && <p className="text-center" style={{ color: "var(--teal)" }}>{error}</p>}
+        {error && <p className="resaltado text-center" role="alert">{error}</p>}
 
-        <button className="btn btn-oro" type="submit" disabled={guardando}>
-          {guardando ? "Guardando..." : "Crear personaje"}
-        </button>
-        <Link href="/personajes" className="text-center" style={{ color: "var(--muted)" }}>Cancelar</Link>
+        <Boton type="submit" cargando={guardando}>Crear personaje</Boton>
+        <Boton href="/personajes" variante="magia">Cancelar</Boton>
       </form>
-    </main>
+    </Pantalla>
   );
 }

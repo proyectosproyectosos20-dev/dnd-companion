@@ -4,6 +4,10 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
+import Boton from "@/components/Boton";
+import { Campo } from "@/components/Campo";
+import Encabezado from "@/components/Encabezado";
+import Pantalla from "@/components/Pantalla";
 
 export default function Login() {
   const router = useRouter();
@@ -33,25 +37,21 @@ export default function Login() {
   }
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center px-8">
-      <form onSubmit={enviar} className="flex w-full max-w-sm flex-col gap-4">
-        <h1 className="titulo text-center text-4xl">
-          {modo === "entrar" ? "Entrar" : "Crear cuenta"}
-        </h1>
-        <input className="campo" type="email" placeholder="Correo" required
+    <Pantalla centrada>
+      <form onSubmit={enviar} className="flex flex-col gap-4">
+        <Encabezado centrado titulo={modo === "entrar" ? "Entrar" : "Crear cuenta"} />
+        <Campo type="email" placeholder="Correo" aria-label="Correo" required autoComplete="email"
           value={email} onChange={(e) => setEmail(e.target.value)} />
-        <input className="campo" type="password" placeholder="Contraseña (mínimo 6)" required minLength={6}
+        <Campo type="password" placeholder="Contraseña (mínimo 6)" aria-label="Contraseña" required minLength={6}
+          autoComplete={modo === "entrar" ? "current-password" : "new-password"}
           value={password} onChange={(e) => setPassword(e.target.value)} />
-        <button className="btn btn-oro" type="submit" disabled={cargando}>
-          {cargando ? "Un momento..." : modo === "entrar" ? "Entrar" : "Crear cuenta"}
-        </button>
-        {mensaje && <p className="text-center" style={{ color: "var(--teal)" }}>{mensaje}</p>}
-        <button type="button" className="btn btn-magia"
-          onClick={() => setModo(modo === "entrar" ? "registro" : "entrar")}>
+        <Boton type="submit" cargando={cargando}>{modo === "entrar" ? "Entrar" : "Crear cuenta"}</Boton>
+        {mensaje && <p className="resaltado text-center" role="alert">{mensaje}</p>}
+        <Boton variante="magia" onClick={() => setModo(modo === "entrar" ? "registro" : "entrar")}>
           {modo === "entrar" ? "No tengo cuenta" : "Ya tengo cuenta"}
-        </button>
-        <Link href="/" className="text-center" style={{ color: "var(--muted)" }}>Volver al inicio</Link>
+        </Boton>
+        <Link href="/" className="apagado text-center">Volver al inicio</Link>
       </form>
-    </main>
+    </Pantalla>
   );
 }

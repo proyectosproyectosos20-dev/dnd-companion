@@ -2,8 +2,12 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
+import Boton from "@/components/Boton";
+import Cargando from "@/components/Cargando";
+import Encabezado from "@/components/Encabezado";
+import Pantalla from "@/components/Pantalla";
+import Tarjeta from "@/components/Tarjeta";
 
 type Personaje = { id: string; name: string; race: string; class: string; level: number };
 
@@ -37,31 +41,32 @@ export default function Personajes() {
     router.push("/");
   }
 
+  if (cargando) return <Cargando />;
+
   return (
-    <main className="mx-auto flex min-h-screen w-full max-w-sm flex-col gap-4 px-6 py-10">
-      <h1 className="titulo text-center text-4xl">Mis personajes</h1>
+    <Pantalla>
+      <Encabezado centrado titulo="Mis personajes" />
 
-      {cargando && <p className="text-center" style={{ color: "var(--muted)" }}>Cargando...</p>}
-      {error && <p className="text-center" style={{ color: "var(--teal)" }}>{error}</p>}
+      {error && <p className="resaltado text-center">{error}</p>}
 
-      {!cargando && !error && lista.length === 0 && (
-        <p className="text-center text-lg italic" style={{ color: "var(--muted)" }}>
-          Aún no tienes personajes. ¡Crea el primero!
-        </p>
+      {!error && lista.length === 0 && (
+        <p className="apagado text-center text-lg italic">Aún no tienes personajes. ¡Crea el primero!</p>
       )}
 
       {lista.map((p) => (
-        <Link key={p.id} href={`/personajes/${p.id}`} className="tarjeta">
-          <div className="titulo text-2xl">{p.name}</div>
-          <div style={{ color: "var(--muted)" }}>
-            {[p.race, p.class].filter(Boolean).join(" · ") || "Sin raza ni clase"} · Nivel {p.level}
+        <Tarjeta key={p.id} href={`/personajes/${p.id}`}>
+          <div>
+            <div className="titulo text-2xl">{p.name}</div>
+            <div className="apagado">
+              {[p.race, p.class].filter(Boolean).join(" · ") || "Sin raza ni clase"} · Nivel {p.level}
+            </div>
           </div>
-        </Link>
+        </Tarjeta>
       ))}
 
-      <Link href="/personajes/nuevo" className="btn btn-oro">Crear personaje</Link>
-      <Link href="/salas" className="btn btn-piedra">Salas de juego</Link>
-      <button className="btn btn-piedra" onClick={salir}>Salir</button>
-    </main>
+      <Boton href="/personajes/nuevo">Crear personaje</Boton>
+      <Boton href="/salas" variante="piedra">Salas de juego</Boton>
+      <Boton variante="magia" onClick={salir}>Salir</Boton>
+    </Pantalla>
   );
 }

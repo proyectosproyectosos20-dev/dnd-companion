@@ -5,6 +5,13 @@ import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import { compartirTirada, dado, hora, type TiradaSala } from "@/lib/dados";
+import { useAviso } from "@/components/Avisos";
+import Boton from "@/components/Boton";
+import { Selector } from "@/components/Campo";
+import Cargando from "@/components/Cargando";
+import Encabezado from "@/components/Encabezado";
+import Pantalla from "@/components/Pantalla";
+import Tarjeta from "@/components/Tarjeta";
 
 type Sala = { id: string; name: string; code: string; dm_id: string };
 type Miembro = {
@@ -18,7 +25,7 @@ const DADOS = [4, 6, 8, 10, 12, 20, 100];
 
 export default function Pagina() {
   return (
-    <Suspense fallback={<main className="flex min-h-screen items-center justify-center"><p style={{ color: "var(--muted)" }}>Cargando...</p></main>}>
+    <Suspense fallback={<Cargando />}>
       <SalaJuego />
     </Suspense>
   );
@@ -35,17 +42,14 @@ function SalaJuego() {
   const [miFila, setMiFila] = useState<{ character_id: string | null } | null>(null);
   const [tiradas, setTiradas] = useState<TiradaSala[]>([]);
   const [error, setError] = useState("");
-  const [aviso, setAviso] = useState("");
+  const avisar = useAviso();
   const [enVivo, setEnVivo] = useState(false);
-  const [copiado, setCopiado] = useState(false);
 
   const cargarMiembros = useCallback(async () => {
     const { data, error } = await supabase.rpc("campaign_roster", { p_campaign: id });
-    if (error) setAviso(error.message.includes("campaign_roster")
-      ? "Falta ejecutar el archivo supabase/salas_parte2.sql en Supabase para ver a los jugadores."
-      : "No se pudo cargar la lista de jugadores: " + error.message);
+    if (error) avisar("No se pudo cargar la lista de jugadores: " + error.message, "error");
     else setMiembros(data ?? []);
-  }, [id, supabase]);
+  }, [id, supabase, avisar]);
 
   const cargarTiradas = useCallback(async () => {
     const { data } = await supabase.from("rolls").select("*").eq("campaign_id", id)
@@ -89,12 +93,12 @@ function SalaJuego() {
   }, [id, supabase, cargarTiradas, cargarMiembros]);
 
   if (error) return (
-    <main className="flex min-h-screen flex-col items-center justify-center gap-4 px-8">
-      <p className="text-center" style={{ color: "var(--teal)" }}>{error}</p>
-      <Link href="/salas" className="btn btn-piedra max-w-sm">Volver a salas</Link>
-    </main>
+    <Pantalla centrada>
+      <p className="resaltado text-center">{error}</p>
+      <Boton href="/salas" variante="piedra">Volver a salas</Boton>
+    </Pantalla>
   );
-  if (!sala) return <main className="flex min-h-screen items-center justify-center"><p style={{ color: "var(--muted)" }}>Cargando...</p></main>;
+  if (!sala) return <Cargando />;
 
   const soyDm = sala.dm_id === yo;
   const yoMiembro = soyDm ? null : miFila;
@@ -109,117 +113,107 @@ function SalaJuego() {
       campaign_id: id, user_id: yo, character_name: miNombre,
       label: `d${caras}`, detail: `d${caras}: ${r}`, total: r, natural_roll: caras === 20 ? r : null,
     });
-    setAviso(e);
+    avisar(e, "error");
   }
 
   async function elegirPersonaje(characterId: string) {
     const { error } = await supabase.from("campaign_members")
       .update({ character_id: characterId || null })
       .eq("campaign_id", id).eq("user_id", yo);
-    if (error) setAviso("No se pudo elegir el personaje: " + error.message);
+    if (error) avisar("No se pudo elegir el personaje: " + error.message, "error");
     else { setMiFila({ character_id: characterId || null }); cargarMiembros(); }
   }
 
   async function copiarCodigo() {
-    try { await navigator.clipboard.writeText(sala!.code); setCopiado(true); setTimeout(() => setCopiado(false), 2000); }
-    catch { /* el portapapeles puede no estar disponible */ }
+    try { await navigator.clipboard.writeText(sala!.code); avisar("Código copiado. Compártelo con tus jugadores.", "exito"); }
+    catch { avisar("No se pudo copiar. Díctales el código: " + sala!.code); }
   }
 
   async function salir() {
     if (!confirm("¿Salir de esta sala? Podrás volver con el código.")) return;
     const { error } = await supabase.from("campaign_members").delete().eq("campaign_id", id).eq("user_id", yo);
-    if (error) setAviso("No se pudo salir: " + error.message);
+    if (error) avisar("No se pudo salir: " + error.message, "error");
     else router.push("/salas");
   }
 
   async function borrar() {
     if (!confirm("¿Borrar la sala para todos? Se perderá el historial de tiradas.")) return;
     const { error } = await supabase.from("campaigns").delete().eq("id", id);
-    if (error) setAviso("No se pudo borrar: " + error.message);
+    if (error) avisar("No se pudo borrar: " + error.message, "error");
     else router.push("/salas");
   }
 
   return (
-    <main className="mx-auto flex min-h-screen w-full max-w-sm flex-col gap-5 px-5 py-8">
-      <div>
-        <Link href="/salas" style={{ color: "var(--muted)" }}>← Salas</Link>
-        <div className="etiqueta mt-3">{soyDm ? "Eres el DM" : `DM: ${dm?.display_name ?? "..."}`}</div>
-        <h1 className="titulo text-3xl">{sala.name}</h1>
-      </div>
+    <Pantalla>
+      <Encabezado
+        volver={{ href: "/salas", texto: "Salas" }}
+        sobretitulo={soyDm ? "Eres el DM" : `DM: ${dm?.display_name ?? "..."}`}
+        titulo={sala.name}
+      />
 
-      <button className="tarjeta text-center" onClick={copiarCodigo}>
+      <Tarjeta onClick={copiarCodigo} className="items-center gap-1! text-center!">
         <div className="etiqueta">Código para invitar · toca para copiar</div>
-        <div className="numero text-4xl tracking-[0.3em]" style={{ color: "var(--teal)" }}>{sala.code}</div>
-        {copiado && <div className="text-sm" style={{ color: "var(--muted)" }}>¡Copiado!</div>}
-      </button>
-
-      {aviso && <p className="text-center" style={{ color: "var(--teal)" }}>{aviso}</p>}
+        <div className="numero resaltado text-4xl tracking-[0.3em]">{sala.code}</div>
+      </Tarjeta>
 
       {yoMiembro && (
-        <div className="tarjeta flex flex-col gap-3">
-          <div className="etiqueta">Tu personaje en esta sala</div>
-          <select className="campo" value={yoMiembro.character_id ?? ""} onChange={(e) => elegirPersonaje(e.target.value)}>
+        <Tarjeta titulo="Tu personaje en esta sala">
+          <Selector aria-label="Tu personaje en esta sala" value={yoMiembro.character_id ?? ""}
+            onChange={(e) => elegirPersonaje(e.target.value)}>
             <option value="">— Elige un personaje —</option>
             {misPjs.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
-          </select>
-          {misPjs.length === 0 && <Link href="/personajes/nuevo" style={{ color: "var(--teal)" }}>Crear un personaje</Link>}
-          {yoMiembro.character_id && (
-            <Link href={`/personajes/${yoMiembro.character_id}`} className="btn btn-oro">Abrir mi hoja</Link>
-          )}
-          <p className="text-sm" style={{ color: "var(--muted)" }}>Las tiradas que hagas en tu hoja se verán aquí.</p>
-        </div>
+          </Selector>
+          {misPjs.length === 0 && <Link href="/personajes/nuevo" className="resaltado">Crear un personaje</Link>}
+          {yoMiembro.character_id && <Boton href={`/personajes/${yoMiembro.character_id}`}>Abrir mi hoja</Boton>}
+          <p className="apagado text-sm">Las tiradas que hagas en tu hoja se verán aquí.</p>
+        </Tarjeta>
       )}
 
-      <div className="tarjeta" style={{ padding: 0 }}>
-        <div className="etiqueta" style={{ padding: "12px 18px 8px" }}>Jugadores ({jugadores.length})</div>
+      <Tarjeta lista titulo={`Jugadores (${jugadores.length})`}>
         {jugadores.length === 0 && (
-          <p className="fila italic" style={{ padding: "10px 18px", color: "var(--muted)" }}>Comparte el código para que entren.</p>
+          <p className="fila fila-texto apagado italic">Comparte el código para que entren.</p>
         )}
         {jugadores.map((m) => (
-          <div key={m.user_id} className="fila flex-col items-start" style={{ padding: "10px 18px" }}>
-            <div className="text-lg">{m.character_name ?? <i style={{ color: "var(--muted)" }}>Sin personaje</i>}</div>
-            <div className="text-sm" style={{ color: "var(--muted)" }}>
+          <div key={m.user_id} className="fila fila-texto flex-col items-start">
+            <div className="text-lg">{m.character_name ?? <i className="apagado">Sin personaje</i>}</div>
+            <div className="apagado text-sm">
               {m.display_name}{m.user_id === yo ? " (tú)" : ""}
               {m.character_name && ` · ${[m.character_race, m.character_class].filter(Boolean).join(" ")} · Nivel ${m.character_level}`}
             </div>
           </div>
         ))}
-      </div>
+      </Tarjeta>
 
-      <div className="tarjeta flex flex-col gap-3">
-        <div className="etiqueta">Dados rápidos · todos ven el resultado</div>
+      <Tarjeta titulo="Dados rápidos · todos ven el resultado">
         <div className="grid grid-cols-4 gap-2">
           {DADOS.map((c) => (
-            <button key={c} className="mini numero" style={{ width: "100%", fontSize: 16 }} onClick={() => tirar(c)}>d{c}</button>
+            <button key={c} className="mini numero w-full! text-base!" onClick={() => tirar(c)}>d{c}</button>
           ))}
         </div>
-      </div>
+      </Tarjeta>
 
-      <div className="tarjeta" style={{ padding: 0 }}>
-        <div className="etiqueta flex justify-between" style={{ padding: "12px 18px 8px" }}>
-          <span>Tiradas</span>
-          <span style={{ color: enVivo ? "var(--teal)" : "var(--muted)" }}>{enVivo ? "● En vivo" : "○ Conectando"}</span>
-        </div>
+      <Tarjeta lista titulo="Tiradas"
+        extra={<span className={enVivo ? "resaltado" : "apagado"}>{enVivo ? "● En vivo" : "○ Conectando"}</span>}>
         {tiradas.length === 0 && (
-          <p className="fila italic" style={{ padding: "10px 18px", color: "var(--muted)" }}>Nadie ha tirado todavía.</p>
+          <p className="fila fila-texto apagado italic">Nadie ha tirado todavía.</p>
         )}
         {tiradas.map((t) => (
-          <div key={t.id} className="fila justify-between gap-3" style={{ padding: "8px 18px" }}>
+          <div key={t.id} className="fila fila-texto justify-between gap-3 py-2!">
             <div className="min-w-0">
               <div><b>{t.character_name}</b> · {t.label}</div>
-              <div className="text-sm" style={{ color: "var(--muted)" }}>
+              <div className="apagado text-sm">
                 {t.detail} · {hora(t.created_at)}
-                {t.natural_roll === 20 && <span style={{ color: "var(--teal)" }}> · ¡20 natural!</span>}
-                {t.natural_roll === 1 && <span style={{ color: "#e58a8a" }}> · Pifia</span>}
+                {t.natural_roll === 20 && <span className="resaltado"> · ¡20 natural!</span>}
+                {t.natural_roll === 1 && <span className="peligro"> · Pifia</span>}
               </div>
             </div>
-            <div className="numero text-3xl" style={{ color: t.natural_roll === 20 ? "var(--teal)" : "var(--text)" }}>{t.total}</div>
+            <div className={`numero text-3xl ${t.natural_roll === 20 ? "resaltado" : ""}`}>{t.total}</div>
           </div>
         ))}
-      </div>
+      </Tarjeta>
 
-      {yoMiembro && <button className="btn btn-piedra" onClick={salir}>Salir de la sala</button>}
-      {soyDm && <button className="btn btn-magia" style={{ color: "#e58a8a" }} onClick={borrar}>Borrar sala</button>}
-    </main>
+      {yoMiembro && <Boton variante="piedra" onClick={salir}>Salir de la sala</Boton>}
+      {soyDm && <Boton variante="peligro" onClick={borrar}>Borrar sala</Boton>}
+    </Pantalla>
   );
 }

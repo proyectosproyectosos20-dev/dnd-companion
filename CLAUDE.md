@@ -33,11 +33,13 @@ El proyecto usa `src/`. En `tsconfig.json` el atajo es `"@/*": ["./src/*"]`. (Hu
 ```
 src/
   app/
-    globals.css          estilos globales y clases: .titulo .btn .btn-oro .btn-piedra
-                         .btn-magia .campo .tarjeta .etiqueta .piedra .vida .numero
-                         .fila .rombo .mini .barra .seg
+    globals.css          colores en :root y clases del estilo rúnico. Utilidades de color:
+                         .apagado .resaltado .peligro .runa. Nota: estas clases no están en
+                         una capa de Tailwind, así que ganan a utilidades como `flex` o
+                         `text-center`; para forzar una utilidad usar `!` al final (text-center!).
     layout.tsx           fuentes: Uncial Antiqua (--font-titulo), Cinzel (--font-numeros),
-                         Alegreya (--font-cuerpo)
+                         Alegreya (--font-cuerpo),
+                         Noto Sans Runic (--font-runas)
     page.tsx             inicio con sello rúnico y botones
     login/page.tsx       entrar / crear cuenta (correo y contraseña)
     personajes/page.tsx  lista de personajes del usuario
@@ -45,6 +47,14 @@ src/
     personajes/[id]/page.tsx    hoja de personaje con dados (envuelta en Suspense; comparte tiradas en la sala)
     salas/page.tsx       crear sala, unirse con código, mis salas, nombre visible
     salas/[id]/page.tsx  sala: código, jugadores, elegir personaje, dados rápidos, tiradas en tiempo real
+  components/            piezas visuales reutilizables (usar siempre en vez de repetir clases)
+    Boton.tsx            variante oro | piedra | magia | peligro; con href es enlace; prop cargando
+    Tarjeta.tsx          titulo, extra, lista (filas sin relleno), href u onClick
+    Campo.tsx            Campo (input) y Selector (select) con etiqueta y ayuda opcionales
+    Encabezado.tsx       volver, sobretitulo, titulo, centrado (con adorno de runas)
+    Pantalla.tsx         columna principal; centrada, espacioAbajo (para la barra de dados)
+    Cargando.tsx         anillo de runas girando
+    Avisos.tsx           ProveedorAvisos (en layout) y useAviso(): avisar(texto, "info"|"exito"|"error")
   lib/
     dados.ts             dado(caras), compartirTirada(), hora()
     reglas.ts            ATRIBUTOS, HABILIDADES, modificador(), bonoCompetencia(), texto()

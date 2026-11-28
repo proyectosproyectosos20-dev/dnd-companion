@@ -6,6 +6,12 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import { ATRIBUTOS, HABILIDADES, bonoCompetencia, modificador, texto } from "@/lib/reglas";
 import { compartirTirada, dado } from "@/lib/dados";
+import { useAviso } from "@/components/Avisos";
+import Boton from "@/components/Boton";
+import Cargando from "@/components/Cargando";
+import Encabezado from "@/components/Encabezado";
+import Pantalla from "@/components/Pantalla";
+import Tarjeta from "@/components/Tarjeta";
 
 type Pj = {
   id: string; name: string; race: string; class: string; level: number;
@@ -15,11 +21,10 @@ type Pj = {
 };
 type Tirada = { etiqueta: string; total: number; detalle: string; nat: number };
 type Modo = "desventaja" | "normal" | "ventaja";
+type SalaPj = { campaign_id: string; nombre: string };
 
 const POS = [[125, 0], [233, 62], [233, 187], [125, 250], [17, 187], [17, 62]];
-
 const d20 = () => dado(20);
-type SalaPj = { campaign_id: string; nombre: string };
 
 function Contador({ etiqueta, valor, onCambio }: { etiqueta: string; valor: number; onCambio: (d: number) => void }) {
   return (
@@ -34,9 +39,18 @@ function Contador({ etiqueta, valor, onCambio }: { etiqueta: string; valor: numb
   );
 }
 
+function Dato({ etiqueta, valor, onClick }: { etiqueta: string; valor: string | number; onClick?: () => void }) {
+  return (
+    <Tarjeta onClick={onClick} className="items-center gap-0! p-2.5! text-center!">
+      <div className="etiqueta">{etiqueta}</div>
+      <div className={`numero text-2xl ${onClick ? "resaltado" : ""}`}>{valor}</div>
+    </Tarjeta>
+  );
+}
+
 export default function Pagina() {
   return (
-    <Suspense fallback={<main className="flex min-h-screen items-center justify-center"><p style={{ color: "var(--muted)" }}>Cargando...</p></main>}>
+    <Suspense fallback={<Cargando />}>
       <Hoja />
     </Suspense>
   );
@@ -46,8 +60,9 @@ function Hoja() {
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
   const supabase = createClient();
+  const avisar = useAviso();
   const [pj, setPj] = useState<Pj | null>(null);
-  const [error, setError] = useState("");
+  const [noEncontrado, setNoEncontrado] = useState(false);
   const [modo, setModo] = useState<Modo>("normal");
   const [ultima, setUltima] = useState<Tirada | null>(null);
   const [yo, setYo] = useState("");
@@ -72,7 +87,7 @@ function Hoja() {
         .select("id, name, race, class, level, abilities, proficiencies, hp_max, hp_current, armor_class, speed_m")
         .eq("id", id)
         .single();
-      if (error) setError("No se encontró este personaje.");
+      if (error) setNoEncontrado(true);
       else setPj(data as Pj);
     }
     cargar();
@@ -82,16 +97,16 @@ function Hoja() {
     if (!pj) return;
     setPj({ ...pj, ...campos });
     const { error } = await supabase.from("characters").update(campos).eq("id", pj.id);
-    if (error) setError("No se pudo guardar: " + error.message);
+    if (error) avisar("No se pudo guardar: " + error.message, "error");
   }
 
-  if (error && !pj) return (
-    <main className="flex min-h-screen flex-col items-center justify-center gap-4 px-8">
-      <p style={{ color: "var(--teal)" }}>{error}</p>
-      <Link href="/personajes" className="btn btn-piedra max-w-sm">Volver</Link>
-    </main>
+  if (noEncontrado) return (
+    <Pantalla centrada>
+      <p className="resaltado text-center">No se encontró este personaje.</p>
+      <Boton href="/personajes" variante="piedra">Volver</Boton>
+    </Pantalla>
   );
-  if (!pj) return <main className="flex min-h-screen items-center justify-center"><p style={{ color: "var(--muted)" }}>Cargando...</p></main>;
+  if (!pj) return <Cargando />;
 
   const prof = bonoCompetencia(pj.level);
   const modAttr = (k: string) => modificador(pj.abilities[k] ?? 10);
@@ -111,7 +126,7 @@ function Hoja() {
       compartirTirada(supabase, {
         campaign_id: sala, user_id: yo, character_name: pj!.name, label: etiqueta,
         detail: modo === "normal" ? detalle : `${detalle} (${modo})`, total: t.total, natural_roll: usado,
-      }).then((e) => setError(e));
+      }).then((e) => avisar(e, "error"));
     }
   }
 
@@ -128,18 +143,18 @@ function Hoja() {
   }
 
   return (
-    <main className="mx-auto flex min-h-screen w-full max-w-sm flex-col gap-5 px-5 pb-72 pt-8">
-      <div>
-        <Link href="/personajes" style={{ color: "var(--muted)" }}>← Mis personajes</Link>
-        <div className="etiqueta mt-3">{[pj.race, pj.class].filter(Boolean).join(" · ")} · Nivel {pj.level}</div>
-        <h1 className="titulo text-3xl">{pj.name}</h1>
-      </div>
+    <Pantalla espacioAbajo>
+      <Encabezado
+        volver={{ href: "/personajes", texto: "Mis personajes" }}
+        sobretitulo={`${[pj.race, pj.class].filter(Boolean).join(" · ")} · Nivel ${pj.level}`}
+        titulo={pj.name}
+      />
 
       <div className="relative mx-auto h-[330px] w-[330px] flex-none">
         <div className="vida">
           <span>
-            <i className="etiqueta" style={{ color: "var(--teal)", fontStyle: "normal" }}>Vida</i>
-            <b className="numero text-3xl">{pj.hp_current}<small className="text-base" style={{ color: "var(--muted)" }}> / {pj.hp_max}</small></b>
+            <span className="etiqueta resaltado">Vida</span>
+            <b className="numero text-3xl">{pj.hp_current}<small className="apagado text-base"> / {pj.hp_max}</small></b>
           </span>
         </div>
         {ATRIBUTOS.map((a, i) => (
@@ -156,31 +171,23 @@ function Hoja() {
       </div>
 
       <div className="grid grid-cols-3 gap-2">
-        <div className="tarjeta text-center" style={{ padding: 10 }}>
-          <div className="etiqueta">CA</div><div className="numero text-2xl">{pj.armor_class}</div>
-        </div>
-        <button className="tarjeta text-center" style={{ padding: 10 }} onClick={() => tirar("Iniciativa", modAttr("dex"))}>
-          <div className="etiqueta">Iniciativa</div>
-          <div className="numero text-2xl" style={{ color: "var(--teal)" }}>{texto(modAttr("dex"))}</div>
-        </button>
-        <div className="tarjeta text-center" style={{ padding: 10 }}>
-          <div className="etiqueta">Competencia</div><div className="numero text-2xl">{texto(prof)}</div>
-        </div>
+        <Dato etiqueta="CA" valor={pj.armor_class} />
+        <Dato etiqueta="Iniciativa" valor={texto(modAttr("dex"))} onClick={() => tirar("Iniciativa", modAttr("dex"))} />
+        <Dato etiqueta="Competencia" valor={texto(prof)} />
       </div>
-      <p className="-mt-2 text-center" style={{ color: "var(--muted)" }}>
+      <p className="apagado -mt-2 text-center">
         Percepción pasiva: {10 + bonoHab(percepcion)} · Velocidad: {pj.speed_m} m
       </p>
 
-      <div className="tarjeta flex flex-col gap-3">
+      <Tarjeta>
         <Contador etiqueta="Vida actual" valor={pj.hp_current}
           onCambio={(d) => guardar({ hp_current: Math.min(pj.hp_max, Math.max(0, pj.hp_current + d)) })} />
         <Contador etiqueta="Vida máxima" valor={pj.hp_max} onCambio={cambiarMax} />
         <Contador etiqueta="Clase de armadura" valor={pj.armor_class}
           onCambio={(d) => guardar({ armor_class: Math.max(0, pj.armor_class + d) })} />
-      </div>
+      </Tarjeta>
 
-      <div className="tarjeta" style={{ padding: 0 }}>
-        <div className="etiqueta" style={{ padding: "12px 18px 8px" }}>Salvaciones · toca para tirar</div>
+      <Tarjeta lista titulo="Salvaciones · toca para tirar">
         {ATRIBUTOS.map((a) => (
           <div key={a.clave} className="fila">
             <button className={`rombo ${pj.proficiencies.saves.includes(a.clave) ? "on" : ""}`}
@@ -190,10 +197,9 @@ function Hoja() {
             </button>
           </div>
         ))}
-      </div>
+      </Tarjeta>
 
-      <div className="tarjeta" style={{ padding: 0 }}>
-        <div className="etiqueta" style={{ padding: "12px 18px 8px" }}>Habilidades · el rombo marca competencia</div>
+      <Tarjeta lista titulo="Habilidades · el rombo marca competencia">
         {HABILIDADES.map((h) => (
           <div key={h.clave} className="fila">
             <button className={`rombo ${pj.proficiencies.skills.includes(h.clave) ? "on" : ""}`}
@@ -203,32 +209,30 @@ function Hoja() {
             </button>
           </div>
         ))}
-      </div>
-
-      {error && <p className="text-center" style={{ color: "var(--teal)" }}>{error}</p>}
+      </Tarjeta>
 
       <div className="barra">
         {ultima ? (
-          <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center justify-between gap-3" aria-live="polite">
             <div>
               <div className="etiqueta">{ultima.etiqueta}</div>
-              <div className="text-sm" style={{ color: "var(--muted)" }}>{ultima.detalle}</div>
-              {ultima.nat === 20 && <div style={{ color: "var(--teal)" }}>¡20 natural!</div>}
-              {ultima.nat === 1 && <div style={{ color: "#e58a8a" }}>Pifia (1 natural)</div>}
+              <div className="apagado text-sm">{ultima.detalle}</div>
+              {ultima.nat === 20 && <div className="resaltado">¡20 natural!</div>}
+              {ultima.nat === 1 && <div className="peligro">Pifia (1 natural)</div>}
             </div>
-            <div className="numero text-5xl" style={{ color: ultima.nat === 20 ? "var(--teal)" : "var(--text)" }}>{ultima.total}</div>
+            <div className={`numero text-5xl ${ultima.nat === 20 ? "resaltado" : ""}`}>{ultima.total}</div>
           </div>
         ) : (
-          <p className="text-center" style={{ color: "var(--muted)" }}>Toca un atributo, salvación o habilidad para tirar el dado</p>
+          <p className="apagado text-center">Toca un atributo, salvación o habilidad para tirar el dado</p>
         )}
         {salas.length > 0 && (
           <div className="mt-2 flex items-center gap-2">
-            <span className="etiqueta">Ver en</span>
-            <select className="campo flex-1" style={{ minHeight: 40, fontSize: 16 }} value={sala} onChange={(e) => setSala(e.target.value)}>
+            <label htmlFor="ver-en" className="etiqueta">Ver en</label>
+            <select id="ver-en" className="campo campo-chico flex-1" value={sala} onChange={(e) => setSala(e.target.value)}>
               <option value="">Solo yo (no compartir)</option>
               {salas.map((s) => <option key={s.campaign_id} value={s.campaign_id}>Sala: {s.nombre}</option>)}
             </select>
-            {sala && <Link href={`/salas/${sala}`} className="etiqueta" style={{ color: "var(--teal)" }}>Ir ›</Link>}
+            {sala && <Link href={`/salas/${sala}`} className="etiqueta resaltado">Ir ›</Link>}
           </div>
         )}
         <div className="seg">
@@ -237,6 +241,6 @@ function Hoja() {
           ))}
         </div>
       </div>
-    </main>
+    </Pantalla>
   );
 }
