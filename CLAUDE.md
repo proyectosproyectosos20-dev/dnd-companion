@@ -71,7 +71,7 @@ La hoja actual calcula modificadores, bono de competencia por nivel, salvaciones
 - Realtime sobre `rolls` funciona. Los miembros pueden borrar su fila (salir) y el DM puede editar/borrar la sala.
 - Por RLS cada usuario solo ve su propio `profiles` y sus `characters`.
 
-**Parte 2 de salas: `supabase/salas_parte2.sql`** (pendiente de que el usuario lo ejecute)
+**Parte 2 de salas: `supabase/salas_parte2.sql`** (ejecutada y verificada el 28-nov-2026)
 - `campaign_roster(p_campaign)`: lista de la sala con nombre visible y personaje de cada jugador (solo para DM y miembros).
 - Trigger `member_character_owner`: en una sala solo se puede elegir un personaje propio.
 - `supabase/limpiar_pruebas.sql` (opcional) borra las cuentas `prueba.*@example.com` usadas en pruebas.
@@ -96,7 +96,7 @@ Referencias: **boceto A** (Hextech dorado con cian, esquinas HUD) y **boceto B**
 
 ## 8. Pendientes, en orden
 
-1. ~~Confirmar SQL de salas~~ (hecho). ~~Parte 2 de salas: pantallas~~ (hecho). Falta: el usuario ejecuta `supabase/salas_parte2.sql` y prueba con amigos.
+1. ~~Confirmar SQL de salas~~ (hecho). ~~Parte 2 de salas: pantallas~~ (hecho). SQL parte 2 ejecutado. Falta: probar con amigos.
 3. **Simplificar la hoja:** el usuario la encontró algo confusa (piedras con modificador y puntuación, barra de resultado, lista de salvaciones y habilidades). Pedirle cuál parte y rediseñar.
 4. Corregir seguridad: ahora el dueño puede editar su propio nivel y XP; debe controlarlos solo el DM dentro de una campaña.
 5. Panel del DM: ver hojas de jugadores, XP o nivel, iniciativa.
