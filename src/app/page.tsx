@@ -13,7 +13,7 @@ export default function Home() {
           Tu mesa de D&amp;D, en persona o a distancia.
         </p>
         <Link href="/login" className="btn btn-oro">Entrar</Link>
-        <Link href="#" className="btn btn-piedra">Crear cuenta</Link>
+        <Link href="/login" className="btn btn-piedra">Crear cuenta</Link>
         <Link href="#" className="btn btn-magia">Jugar rápido, sin sala</Link>
       </div>
     </main>

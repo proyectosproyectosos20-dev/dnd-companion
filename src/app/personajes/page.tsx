@@ -60,6 +60,7 @@ export default function Personajes() {
       ))}
 
       <Link href="/personajes/nuevo" className="btn btn-oro">Crear personaje</Link>
+      <Link href="/salas" className="btn btn-piedra">Salas de juego</Link>
       <button className="btn btn-piedra" onClick={salir}>Salir</button>
     </main>
   );

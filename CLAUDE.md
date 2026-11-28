@@ -42,8 +42,11 @@ src/
     login/page.tsx       entrar / crear cuenta (correo y contraseña)
     personajes/page.tsx  lista de personajes del usuario
     personajes/nuevo/page.tsx   formulario de creación (nivel 1)
-    personajes/[id]/page.tsx    hoja de personaje con dados (envuelta en Suspense)
+    personajes/[id]/page.tsx    hoja de personaje con dados (envuelta en Suspense; comparte tiradas en la sala)
+    salas/page.tsx       crear sala, unirse con código, mis salas, nombre visible
+    salas/[id]/page.tsx  sala: código, jugadores, elegir personaje, dados rápidos, tiradas en tiempo real
   lib/
+    dados.ts             dado(caras), compartirTirada(), hora()
     reglas.ts            ATRIBUTOS, HABILIDADES, modificador(), bonoCompetencia(), texto()
     supabase/client.ts   createBrowserClient (@supabase/ssr)
 ```
@@ -58,13 +61,20 @@ La hoja actual calcula modificadores, bono de competencia por nivel, salvaciones
 - RLS activo: cada usuario ve y edita solo lo suyo (verificado con una segunda cuenta).
 - **Lección aprendida:** además de RLS hay que dar `GRANT` a `authenticated`. Sin eso aparece "permission denied for table".
 
-**Script entregado, pendiente de confirmar que se ejecutó** (Parte 1 de salas)
+**Parte 1 de salas: ejecutada y verificada** (28-nov-2026, con cuentas de prueba)
 - `campaigns` (name, code único de 6 caracteres, dm_id, progress_mode 'xp' o 'hitos').
 - `campaign_members` (campaign_id, user_id, character_id).
 - `rolls` (campaign_id, user_id, character_name, label, detail, total, natural_roll) con **Realtime** activado.
 - Funciones `is_member(uuid)`, `create_campaign(p_name)` y `join_campaign(p_code)` (security definer, sin acceso anónimo).
 - Políticas: solo miembros o DM ven salas, miembros y tiradas; solo se tira a nombre propio en salas propias.
-- Verificar con: `select tablename, rowsecurity from pg_tables where schemaname='public' and tablename in ('campaigns','campaign_members','rolls');` (deben salir 3 filas con `true`).
+- `create_campaign` devuelve la fila de la sala; `join_campaign` devuelve el id (uuid) y acepta minúsculas. El DM no queda como miembro.
+- Realtime sobre `rolls` funciona. Los miembros pueden borrar su fila (salir) y el DM puede editar/borrar la sala.
+- Por RLS cada usuario solo ve su propio `profiles` y sus `characters`.
+
+**Parte 2 de salas: `supabase/salas_parte2.sql`** (pendiente de que el usuario lo ejecute)
+- `campaign_roster(p_campaign)`: lista de la sala con nombre visible y personaje de cada jugador (solo para DM y miembros).
+- Trigger `member_character_owner`: en una sala solo se puede elegir un personaje propio.
+- `supabase/limpiar_pruebas.sql` (opcional) borra las cuentas `prueba.*@example.com` usadas en pruebas.
 
 ## 6. Decisiones de producto
 
@@ -86,8 +96,7 @@ Referencias: **boceto A** (Hextech dorado con cian, esquinas HUD) y **boceto B**
 
 ## 8. Pendientes, en orden
 
-1. Confirmar que el SQL de salas se ejecutó (consulta de la sección 5).
-2. **Parte 2 de salas:** pantallas para crear sala y unirse con código (usando `create_campaign` y `join_campaign`), pantalla de sala con jugadores y personaje elegido, historial de tiradas en tiempo real (Supabase Realtime sobre `rolls`) y botón en la hoja para compartir cada tirada con la sala.
+1. ~~Confirmar SQL de salas~~ (hecho). ~~Parte 2 de salas: pantallas~~ (hecho). Falta: el usuario ejecuta `supabase/salas_parte2.sql` y prueba con amigos.
 3. **Simplificar la hoja:** el usuario la encontró algo confusa (piedras con modificador y puntuación, barra de resultado, lista de salvaciones y habilidades). Pedirle cuál parte y rediseñar.
 4. Corregir seguridad: ahora el dueño puede editar su propio nivel y XP; debe controlarlos solo el DM dentro de una campaña.
 5. Panel del DM: ver hojas de jugadores, XP o nivel, iniciativa.

@@ -5,6 +5,7 @@ import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import { ATRIBUTOS, HABILIDADES, bonoCompetencia, modificador, texto } from "@/lib/reglas";
+import { compartirTirada, dado } from "@/lib/dados";
 
 type Pj = {
   id: string; name: string; race: string; class: string; level: number;
@@ -17,11 +18,8 @@ type Modo = "desventaja" | "normal" | "ventaja";
 
 const POS = [[125, 0], [233, 62], [233, 187], [125, 250], [17, 187], [17, 62]];
 
-function d20() {
-  const a = new Uint32Array(1);
-  crypto.getRandomValues(a);
-  return (a[0] % 20) + 1;
-}
+const d20 = () => dado(20);
+type SalaPj = { campaign_id: string; nombre: string };
 
 function Contador({ etiqueta, valor, onCambio }: { etiqueta: string; valor: number; onCambio: (d: number) => void }) {
   return (
@@ -52,11 +50,23 @@ function Hoja() {
   const [error, setError] = useState("");
   const [modo, setModo] = useState<Modo>("normal");
   const [ultima, setUltima] = useState<Tirada | null>(null);
+  const [yo, setYo] = useState("");
+  const [salas, setSalas] = useState<SalaPj[]>([]);
+  const [sala, setSala] = useState("");
 
   useEffect(() => {
     async function cargar() {
       const { data: u } = await supabase.auth.getUser();
       if (!u.user) { router.push("/login"); return; }
+      setYo(u.user.id);
+      const { data: m } = await supabase.from("campaign_members")
+        .select("campaign_id, campaigns(name)").eq("user_id", u.user.id).eq("character_id", id);
+      const lista = (m ?? []).map((x) => {
+        const c = x.campaigns as unknown as { name: string } | { name: string }[] | null;
+        return { campaign_id: x.campaign_id as string, nombre: (Array.isArray(c) ? c[0]?.name : c?.name) ?? "Sala" };
+      });
+      setSalas(lista);
+      if (lista.length > 0) setSala(lista[0].campaign_id);
       const { data, error } = await supabase
         .from("characters")
         .select("id, name, race, class, level, abilities, proficiencies, hp_max, hp_current, armor_class, speed_m")
@@ -94,7 +104,15 @@ function Hoja() {
     const b = modo === "normal" ? null : d20();
     const usado = b === null ? a : modo === "ventaja" ? Math.max(a, b) : Math.min(a, b);
     const dados = b === null ? `d20: ${a}` : `d20: ${a} y ${b}, cuenta ${usado}`;
-    setUltima({ etiqueta, total: usado + bono, detalle: `${dados} ${bono >= 0 ? "+" : "−"} ${Math.abs(bono)}`, nat: usado });
+    const detalle = `${dados} ${bono >= 0 ? "+" : "−"} ${Math.abs(bono)}`;
+    const t = { etiqueta, total: usado + bono, detalle, nat: usado };
+    setUltima(t);
+    if (sala) {
+      compartirTirada(supabase, {
+        campaign_id: sala, user_id: yo, character_name: pj!.name, label: etiqueta,
+        detail: modo === "normal" ? detalle : `${detalle} (${modo})`, total: t.total, natural_roll: usado,
+      }).then((e) => setError(e));
+    }
   }
 
   function alternar(tipo: "saves" | "skills", clave: string) {
@@ -110,7 +128,7 @@ function Hoja() {
   }
 
   return (
-    <main className="mx-auto flex min-h-screen w-full max-w-sm flex-col gap-5 px-5 pb-56 pt-8">
+    <main className="mx-auto flex min-h-screen w-full max-w-sm flex-col gap-5 px-5 pb-72 pt-8">
       <div>
         <Link href="/personajes" style={{ color: "var(--muted)" }}>← Mis personajes</Link>
         <div className="etiqueta mt-3">{[pj.race, pj.class].filter(Boolean).join(" · ")} · Nivel {pj.level}</div>
@@ -202,6 +220,16 @@ function Hoja() {
           </div>
         ) : (
           <p className="text-center" style={{ color: "var(--muted)" }}>Toca un atributo, salvación o habilidad para tirar el dado</p>
+        )}
+        {salas.length > 0 && (
+          <div className="mt-2 flex items-center gap-2">
+            <span className="etiqueta">Ver en</span>
+            <select className="campo flex-1" style={{ minHeight: 40, fontSize: 16 }} value={sala} onChange={(e) => setSala(e.target.value)}>
+              <option value="">Solo yo (no compartir)</option>
+              {salas.map((s) => <option key={s.campaign_id} value={s.campaign_id}>Sala: {s.nombre}</option>)}
+            </select>
+            {sala && <Link href={`/salas/${sala}`} className="etiqueta" style={{ color: "var(--teal)" }}>Ir ›</Link>}
+          </div>
         )}
         <div className="seg">
           {(["desventaja", "normal", "ventaja"] as Modo[]).map((m) => (
