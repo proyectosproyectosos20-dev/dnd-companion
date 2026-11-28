@@ -4,14 +4,17 @@ import { Suspense, useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
-import { compartirTirada, dado, tirarFormula } from "@/lib/dados";
+import { compartirTirada, conBono, tirada, type Modo, type Resultado } from "@/lib/dados";
+import { registrar } from "@/lib/bandeja";
 import { useAviso } from "@/components/Avisos";
 import { ProveedorAyuda } from "@/components/Ayuda";
+import BandejaDados, { SelectorModo } from "@/components/BandejaDados";
 import Boton from "@/components/Boton";
 import Cargando from "@/components/Cargando";
 import Emblema from "@/components/Emblema";
 import Encabezado from "@/components/Encabezado";
 import Pantalla from "@/components/Pantalla";
+import ResultadoDado from "@/components/ResultadoDado";
 import { useUsuario } from "@/components/Sesion";
 import { COLUMNAS_PJ, type Pj } from "./hoja";
 import PestanaPrincipal from "./PestanaPrincipal";
@@ -19,9 +22,6 @@ import PestanaCombate from "./PestanaCombate";
 import PestanaHistoria from "./PestanaHistoria";
 import PestanaConjuros from "./PestanaConjuros";
 
-/** nat = dado natural del d20 (0 si no fue un d20, por ejemplo una tirada de daño). */
-type Tirada = { etiqueta: string; total: number; detalle: string; nat: number };
-type Modo = "desventaja" | "normal" | "ventaja";
 type SalaPj = { campaign_id: string; nombre: string };
 
 const PESTANAS = [
@@ -30,8 +30,6 @@ const PESTANAS = [
   { clave: "historia", nombre: "Historia", runa: "ᛟ" },
   { clave: "conjuros", nombre: "Conjuros", runa: "ᛉ" },
 ];
-
-const d20 = () => dado(20);
 
 export default function Pagina() {
   return (
@@ -52,7 +50,8 @@ function Hoja() {
   const [noEncontrado, setNoEncontrado] = useState(false);
   const [pestana, setPestana] = useState("principal");
   const [modo, setModo] = useState<Modo>("normal");
-  const [ultima, setUltima] = useState<Tirada | null>(null);
+  const [ultima, setUltima] = useState<Resultado | null>(null);
+  const [bandeja, setBandeja] = useState(false);
   const [salas, setSalas] = useState<SalaPj[]>([]);
   const [sala, setSala] = useState("");
 
@@ -81,36 +80,33 @@ function Hoja() {
     return !error;
   }
 
-  function tirar(etiqueta: string, bono: number) {
-    const a = d20();
-    const b = modo === "normal" ? null : d20();
-    const usado = b === null ? a : modo === "ventaja" ? Math.max(a, b) : Math.min(a, b);
-    const dados = b === null ? `d20: ${a}` : `d20: ${a} y ${b}, cuenta ${usado}`;
-    const detalle = `${dados} ${bono >= 0 ? "+" : "−"} ${Math.abs(bono)}`;
-    const t = { etiqueta, total: usado + bono, detalle, nat: usado };
-    setUltima(t);
+  /** Muestra la tirada abajo, la guarda en el historial y la comparte en la sala elegida. */
+  function anunciar(r: Resultado) {
+    setUltima(r);
+    registrar(r);
     if (sala && pj) {
       compartirTirada(supabase, {
-        campaign_id: sala, user_id: yo, character_name: pj.name, label: etiqueta,
-        detail: modo === "normal" ? detalle : `${detalle} (${modo})`, total: t.total, natural_roll: usado,
+        campaign_id: sala, user_id: yo, character_name: pj.name, label: r.etiqueta,
+        detail: r.modo === "normal" ? r.detalle : `${r.detalle} (${r.modo})`, total: r.total, natural_roll: r.nat,
       }).then((e) => avisar(e, "error"));
     }
-    return usado;
   }
 
+  /** d20 + bono con ventaja/desventaja; devuelve el natural usado. */
+  function tirar(etiqueta: string, bono: number) {
+    const r = tirada(etiqueta, conBono("1d20", bono), { modo })!;
+    anunciar(r);
+    return r.nat ?? 0;
+  }
+
+  /** Fórmula de daño o curación (nunca baja de 0); con crítico dobla los dados. */
   function tirarDados(etiqueta: string, formula: string, critico = false) {
-    const r = tirarFormula(formula, critico);
+    const r = tirada(critico ? `${etiqueta} (crítico)` : etiqueta, formula, { critico });
     if (!r) { avisar(`No entiendo la fórmula "${formula}". Usa algo como 1d8+3.`, "error"); return null; }
-    const total = Math.max(0, r.total);
-    const nombre = critico ? `${etiqueta} (crítico)` : etiqueta;
-    setUltima({ etiqueta: nombre, total, detalle: r.detalle, nat: 0 });
-    if (sala && pj) {
-      compartirTirada(supabase, {
-        campaign_id: sala, user_id: yo, character_name: pj.name, label: nombre,
-        detail: r.detalle, total, natural_roll: null,
-      }).then((e) => avisar(e, "error"));
-    }
-    return total;
+    // En daño no hay "natural" que destacar aunque la fórmula lleve un d20.
+    const final = { ...r, total: Math.max(0, r.total), nat: null };
+    anunciar(final);
+    return final.total;
   }
 
   function irA(p: string) {
@@ -162,19 +158,7 @@ function Hoja() {
       </div>
 
       <div className="barra">
-        {ultima ? (
-          <div className="flex items-center justify-between gap-3" aria-live="polite">
-            <div>
-              <div className="etiqueta">{ultima.etiqueta}</div>
-              <div className="apagado text-sm">{ultima.detalle}</div>
-              {ultima.nat === 20 && <div className="resaltado">¡20 natural!</div>}
-              {ultima.nat === 1 && <div className="peligro">Pifia (1 natural)</div>}
-            </div>
-            <div className={`numero text-5xl ${ultima.nat === 20 ? "resaltado" : ""}`}>{ultima.total}</div>
-          </div>
-        ) : (
-          <p className="apagado text-center">Toca una piedra, salvación o habilidad para tirar el dado</p>
-        )}
+        <ResultadoDado r={ultima} compacto vacio="Toca una piedra, salvación o habilidad para tirar el dado" />
         {salas.length > 0 && (
           <div className="mt-2 flex items-center gap-2">
             <label htmlFor="ver-en" className="etiqueta">Ver en</label>
@@ -185,12 +169,33 @@ function Hoja() {
             {sala && <Link href={`/salas/${sala}`} className="etiqueta resaltado">Ir ›</Link>}
           </div>
         )}
-        <div className="seg">
-          {(["desventaja", "normal", "ventaja"] as Modo[]).map((m) => (
-            <button key={m} type="button" className={modo === m ? "on" : ""} onClick={() => setModo(m)}>{m.toUpperCase()}</button>
-          ))}
+        <div className="flex items-end gap-2">
+          <div className="flex-1"><SelectorModo modo={modo} cambiar={setModo} /></div>
+          <button type="button" className="mini w-auto! px-3 text-sm! numero" onClick={() => setBandeja(true)} aria-label="Abrir la bandeja de dados">
+            Más dados
+          </button>
         </div>
       </div>
+
+      {bandeja && (
+        <div className="ayuda-fondo" onClick={() => setBandeja(false)}>
+          <div className="hoja-inferior" role="dialog" aria-modal="true" aria-label="Bandeja de dados" onClick={(e) => e.stopPropagation()}>
+            <div className="mb-3 flex items-center justify-between">
+              <h2 className="titulo text-2xl">Dados</h2>
+              <button type="button" className="mini" aria-label="Cerrar" onClick={() => setBandeja(false)}>×</button>
+            </div>
+            <BandejaDados modo={modo} cambiarModo={setModo} onTirada={(r) => {
+              // La bandeja ya lo guarda en el historial; aquí solo se muestra abajo y se comparte.
+              setUltima(r);
+              if (sala) compartirTirada(supabase, {
+                campaign_id: sala, user_id: yo, character_name: pj.name, label: r.etiqueta,
+                detail: r.modo === "normal" ? r.detalle : `${r.detalle} (${r.modo})`, total: r.total, natural_roll: r.nat,
+              }).then((e) => avisar(e, "error"));
+            }} />
+            {sala && <p className="apagado mt-3 text-center text-sm">Estas tiradas se comparten en la sala.</p>}
+          </div>
+        </div>
+      )}
     </Pantalla>
   );
 }

@@ -62,7 +62,9 @@ src/
                                    (con trasfondo), Resumen
       personajes/[id]/             hoja con 4 pestañas fijas arriba y barra de dados común
         page.tsx                   carga, guardar() (funcional), tirar() d20 que devuelve el
-                                   natural, tirarDados() fórmulas; ambos comparten en la sala
+                                   natural, tirarDados() fórmulas; anunciar() muestra con
+                                   ResultadoDado, guarda en historial y comparte en la sala;
+                                   botón "Más dados" abre BandejaDados en una hoja inferior
         hoja.ts                    tipo Pj, COLUMNAS_PJ, calculos() (aplica overrides),
                                    ajuste() para el panel manual, textos AYUDA
         PestanaPrincipal.tsx       piedras (runa + modificador grande), datos, grupos
@@ -83,8 +85,9 @@ src/
       personajes/[id]/editar/      nombre, color, emblema, raza, clase, trasfondo, alineamiento;
                                    borrar con confirmación escribiendo el nombre
       salas/page.tsx               crear sala, unirse con código, mis salas
-      salas/[id]/page.tsx          sala: código, jugadores, personaje, dados, tiradas en vivo
-      dados/page.tsx               dados privados con historial (no se comparten)
+      salas/[id]/page.tsx          sala: código, jugadores, personaje, BandejaDados compartida,
+                                   tiradas en vivo
+      dados/page.tsx               BandejaDados con historial (privado, funciona sin internet)
       perfil/page.tsx              nombre visible, correo, conteos, cerrar sesión
   components/            piezas visuales reutilizables (usar siempre en vez de repetir clases)
     Boton.tsx            variante oro | piedra | magia | peligro; con href es enlace; prop cargando
@@ -100,14 +103,20 @@ src/
     AppInstalable.tsx    RegistrarApp (registra /sw.js solo en producción), BotonInstalar,
                          AvisoSinConexion (franja arriba cuando se pierde la red)
     BarraNavegacion.tsx  Personajes, Salas, Dados, Perfil con iconos rúnicos SVG
-    DadosRapidos.tsx     botonera d4…d100 (usada en Dados y en la sala)
+    BandejaDados.tsx     dados d4…d100 (tocar = tirar; con fórmula escrita = añadir),
+                         fórmula libre, Repetir recientes, SelectorModo, vibración, historial
+    ResultadoDado.tsx    Dado (SVG con la forma de cada dado) y ResultadoDado animado:
+                         gira ~0,5 s; 20 natural brilla, 1 natural tiembla
     Opcion.tsx           tarjeta elegible (radio o checkbox; prop compacta)
     Ayuda.tsx            ProveedorAyuda + Pulsable: tocar = acción; mantener 0,5 s = explicación;
                          si la ayuda trae `ajuste`, muestra el panel para fijar el valor a mano
     Emblema.tsx          piedra de 10 lados con inicial o runa en el color del personaje
     Avisos.tsx           ProveedorAvisos (en layout) y useAviso(): avisar(texto, "info"|"exito"|"error")
   lib/
-    dados.ts             dado(caras), tirarFormula("1d8+3", crítico), compartirTirada(), hora()
+    dados.ts             dado(caras), tirarFormula(f, crítico, modo) con ventaja/desventaja,
+                         tirada() → Resultado { etiqueta, formula, total, detalle, nat, caras,
+                         modo, hora }, conBono(), compartirTirada(), hora()
+    bandeja.ts           historial de tiradas (localStorage, 30) y vibración; registrar()
     errores.ts           traducirError(): errores de Supabase en español claro
     conjuros.ts          espacios() (completo/medio/pacto), cuantosConjuros(), tipo Conjuro,
                          formulaConNivel() (MOD y trucos ×2/×3/×4), CATALOGO (42 trucos y nv 1)

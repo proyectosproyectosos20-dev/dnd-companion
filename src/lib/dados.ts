@@ -9,15 +9,35 @@ export function dado(caras: number) {
   return (a[0] % caras) + 1;
 }
 
+export type Modo = "normal" | "ventaja" | "desventaja";
+
+/** Una tirada completa, lista para mostrar, guardar en el historial o compartir. */
+export type Resultado = {
+  id: number;
+  etiqueta: string;
+  formula: string;
+  total: number;
+  detalle: string;
+  /** El d20 natural, si la fórmula tiene exactamente un d20 (para críticos y pifias). */
+  nat: number | null;
+  /** Caras del primer dado de la fórmula (para dibujar su forma). */
+  caras: number;
+  modo: Modo;
+  hora: string;
+};
+
 /**
- * Tira una fórmula como "1d8+3", "2d6", "1d4 + 1d6 - 1".
- * Con crítico, se tiran el doble de dados (los números fijos no se duplican).
+ * Tira una fórmula como "1d8+3", "2d6", "1d20+5", "1d4 + 1d6 - 1".
+ * - Con crítico, se tiran el doble de dados (los números fijos no se duplican).
+ * - Con ventaja o desventaja, un único d20 se tira dos veces y se queda el mayor o el menor.
  * Devuelve null si la fórmula no se entiende.
  */
-export function tirarFormula(formula: string, critico = false): { total: number; detalle: string } | null {
+export function tirarFormula(formula: string, critico = false, modo: Modo = "normal") {
   const limpia = formula.replace(/\s+/g, "").toLowerCase();
   if (!limpia || !/^[+-]?(\d*d\d+|\d+)([+-](\d*d\d+|\d+))*$/.test(limpia)) return null;
   let total = 0;
+  let caras = 0;
+  const d20s: number[] = [];
   const trozos: string[] = [];
   for (const parte of limpia.match(/[+-]?[^+-]+/g) ?? []) {
     const signo = parte.startsWith("-") ? -1 : 1;
@@ -26,18 +46,44 @@ export function tirarFormula(formula: string, critico = false): { total: number;
     const pre = trozos.length === 0 ? (signo < 0 ? "−" : "") : signo < 0 ? " − " : " + ";
     if (m) {
       const cantidad = Number(m[1] || 1) * (critico ? 2 : 1);
-      const caras = Number(m[2]);
-      if (cantidad < 1 || cantidad > 40 || caras < 2 || caras > 1000) return null;
-      const r = Array.from({ length: cantidad }, () => dado(caras));
+      const c = Number(m[2]);
+      if (cantidad < 1 || cantidad > 40 || c < 2 || c > 1000) return null;
+      caras ||= c;
+      if (c === 20 && cantidad === 1 && modo !== "normal") {
+        const a = dado(20), b = dado(20);
+        const queda = modo === "ventaja" ? Math.max(a, b) : Math.min(a, b);
+        total += signo * queda;
+        d20s.push(queda);
+        trozos.push(`${pre}d20 (${a} y ${b}, cuenta ${queda})`);
+        continue;
+      }
+      const r = Array.from({ length: cantidad }, () => dado(c));
+      if (c === 20) d20s.push(...r);
       total += signo * r.reduce((x, y) => x + y, 0);
-      trozos.push(`${pre}${cantidad}d${caras} (${r.join(", ")})`);
+      trozos.push(`${pre}${cantidad}d${c} (${r.join(", ")})`);
     } else {
       total += signo * Number(t);
       trozos.push(`${pre}${t}`);
     }
   }
-  return { total, detalle: trozos.join("") };
+  return { total, detalle: trozos.join(""), nat: d20s.length === 1 ? d20s[0] : null, caras: caras || 20 };
 }
+
+let siguienteId = Date.now();
+
+/** Tira y devuelve un Resultado completo (o null si la fórmula no se entiende). */
+export function tirada(etiqueta: string, formula: string, opciones: { modo?: Modo; critico?: boolean } = {}): Resultado | null {
+  const modo = opciones.modo ?? "normal";
+  const r = tirarFormula(formula, opciones.critico, modo);
+  if (!r) return null;
+  return {
+    id: siguienteId++, etiqueta, formula, modo, ...r,
+    hora: new Date().toLocaleTimeString("es", { hour: "2-digit", minute: "2-digit" }),
+  };
+}
+
+/** "1d20" + bono → "1d20+5" / "1d20-1" / "1d20". */
+export const conBono = (base: string, bono: number) => (bono === 0 ? base : `${base}${bono > 0 ? "+" : ""}${bono}`);
 
 export const formulaValida = (f: string) => tirarFormula(f) !== null;
 

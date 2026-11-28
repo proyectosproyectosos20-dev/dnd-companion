@@ -4,13 +4,13 @@ import { Suspense, useCallback, useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
-import { compartirTirada, dado, hora, type TiradaSala } from "@/lib/dados";
+import { compartirTirada, hora, type Resultado, type TiradaSala } from "@/lib/dados";
 import { useAviso } from "@/components/Avisos";
 import { useUsuario } from "@/components/Sesion";
 import Boton from "@/components/Boton";
 import { Selector } from "@/components/Campo";
 import Cargando from "@/components/Cargando";
-import DadosRapidos from "@/components/DadosRapidos";
+import BandejaDados from "@/components/BandejaDados";
 import Encabezado from "@/components/Encabezado";
 import Pantalla from "@/components/Pantalla";
 import Tarjeta from "@/components/Tarjeta";
@@ -104,11 +104,10 @@ function SalaJuego() {
   const jugadores = miembros.filter((m) => !m.is_dm);
   const dm = miembros.find((m) => m.is_dm);
 
-  async function tirar(caras: number) {
-    const r = dado(caras);
+  async function compartir(r: Resultado) {
     const e = await compartirTirada(supabase, {
       campaign_id: id, user_id: yo, character_name: miNombre,
-      label: `d${caras}`, detail: `d${caras}: ${r}`, total: r, natural_roll: caras === 20 ? r : null,
+      label: r.etiqueta, detail: r.modo === "normal" ? r.detalle : `${r.detalle} (${r.modo})`, total: r.total, natural_roll: r.nat,
     });
     avisar(e, "error");
   }
@@ -181,8 +180,8 @@ function SalaJuego() {
         ))}
       </Tarjeta>
 
-      <Tarjeta titulo="Dados rápidos · todos ven el resultado">
-        <DadosRapidos onTirar={tirar} />
+      <Tarjeta titulo="Dados · todos ven el resultado">
+        <BandejaDados onTirada={compartir} />
       </Tarjeta>
 
       <Tarjeta lista titulo="Tiradas"
