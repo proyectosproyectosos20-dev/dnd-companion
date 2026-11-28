@@ -3,14 +3,11 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
-import { ATRIBUTOS } from "@/lib/reglas";
+import { ATRIBUTOS, CLASES, RAZAS } from "@/lib/reglas";
 import Boton from "@/components/Boton";
 import { Campo, Selector } from "@/components/Campo";
 import Encabezado from "@/components/Encabezado";
 import Pantalla from "@/components/Pantalla";
-
-const RAZAS = ["Humano", "Elfo", "Enano", "Mediano", "Draconato", "Gnomo", "Semielfo", "Semiorco", "Tiefling"];
-const CLASES = ["Bárbaro", "Bardo", "Clérigo", "Druida", "Guerrero", "Monje", "Paladín", "Explorador", "Pícaro", "Hechicero", "Brujo", "Mago"];
 
 export default function NuevoPersonaje() {
   const router = useRouter();
@@ -55,12 +52,12 @@ export default function NuevoPersonaje() {
 
         <Selector etiqueta="Raza" required value={raza} onChange={(e) => setRaza(e.target.value)}>
           <option value="">Elige una raza</option>
-          {RAZAS.map((r) => <option key={r}>{r}</option>)}
+          {RAZAS.map((r) => <option key={r.clave}>{r.nombre}</option>)}
         </Selector>
 
         <Selector etiqueta="Clase" required value={clase} onChange={(e) => setClase(e.target.value)}>
           <option value="">Elige una clase</option>
-          {CLASES.map((c) => <option key={c}>{c}</option>)}
+          {CLASES.map((c) => <option key={c.clave}>{c.nombre}</option>)}
         </Selector>
 
         <Campo etiqueta="Trasfondo (opcional)" maxLength={60} value={trasfondo}

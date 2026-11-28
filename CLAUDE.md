@@ -82,7 +82,16 @@ public/
   sw.js                  service worker escrito a mano (páginas: red primero; /_next/static:
                          caché primero). Si cambia su lógica, subir VERSION. No pasa por Supabase.
   iconos/                sello.svg y sello-maskable.svg (fuente) + PNG 192/512 normales y maskable
-    reglas.ts            ATRIBUTOS, HABILIDADES, modificador(), bonoCompetencia(), texto()
+    reglas.ts            datos SRD 5.1 en español y cálculos:
+                         ATRIBUTOS (con runa), HABILIDADES, tipos ClaveAtributo/ClaveHabilidad;
+                         RAZAS (9, con subrazas, bonos, velocidad en m, rasgos; alias para
+                         nombres viejos "Draconato"/"Tiefling"), raza(); CLASES (12: dado de
+                         golpe, salvaciones, habilidades a elegir, armas/armaduras, conjuros),
+                         clase(); TRASFONDOS (solo Acólito en el SRD); XP_POR_NIVEL,
+                         nivelPorXp(), xpParaSubir(); MATRIZ_ESTANDAR, COMPRA_PUNTOS,
+                         costePuntos(), atributosFinales(), vidaInicial(),
+                         vidaPromedioPorNivel(), conjuros() (CD y ataque);
+                         modificador(), bonoCompetencia(), texto()
     supabase/client.ts   createBrowserClient (@supabase/ssr)
 ```
 

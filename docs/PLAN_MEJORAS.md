@@ -23,7 +23,7 @@ Datos útiles ya comprobados: `equipment` es texto (no JSON); `coins` usa las cl
 
 ## Fase 2 · Creación de personajes
 
-- [ ] **2.1 Datos de reglas SRD**
+- [x] **2.1 Datos de reglas SRD**
   > Amplía `src/lib/reglas.ts` con datos SRD 5.1 en español: razas y subrazas (bonos de atributo, velocidad, rasgos cortos), clases (dado de golpe, salvaciones, cuántas y cuáles habilidades elige, si lanza conjuros y con qué atributo), el trasfondo Acólito, la tabla de XP por nivel y la matriz estándar. Solo contenido SRD.
 
 - [ ] **2.2 Creador guiado paso a paso**
