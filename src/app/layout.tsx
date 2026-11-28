@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type { Metadata, Viewport } from "next";
 import { Uncial_Antiqua, Cinzel, Alegreya, Noto_Sans_Runic } from "next/font/google";
 import { ProveedorAvisos } from "@/components/Avisos";
@@ -27,7 +28,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="es" className={`${titulo.variable} ${numeros.variable} ${cuerpo.variable} ${runas.variable}`}>
       <body>
         <RegistrarApp />
-        <AvisoSinConexion />
+        <Suspense fallback={null}>
+          <AvisoSinConexion />
+        </Suspense>
         <ProveedorAvisos>{children}</ProveedorAvisos>
       </body>
     </html>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useSyncExternalStore } from "react";
+import { usePathname } from "next/navigation";
 import { escucharInstalacion, instalar, puedeInstalar, suscribir } from "@/lib/instalar";
 import Boton from "./Boton";
 
@@ -33,10 +34,13 @@ const suscribirRed = (f: () => void) => {
 // Franja arriba cuando se pierde internet.
 export function AvisoSinConexion() {
   const conectado = useSyncExternalStore(suscribirRed, enLinea, () => true);
+  const ruta = usePathname();
   if (conectado) return null;
+  // El modo rápido y los dados guardan en el dispositivo: ahí sí se guarda todo sin internet.
+  const local = ruta.startsWith("/rapido") || ruta.startsWith("/dados");
   return (
     <div className="sin-red" role="status">
-      Sin conexión · los cambios no se guardarán hasta que vuelva internet
+      {local ? "Sin conexión · tranquilo: aquí todo se guarda en este dispositivo" : "Sin conexión · los cambios no se guardarán hasta que vuelva internet"}
     </div>
   );
 }

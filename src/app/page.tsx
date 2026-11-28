@@ -18,7 +18,7 @@ export default function Home() {
       <p className="apagado mb-2 text-center text-lg italic">Tu mesa de D&amp;D, en persona o a distancia.</p>
       <Boton href="/login">Entrar</Boton>
       <Boton href="/login?modo=registro" variante="piedra">Crear cuenta</Boton>
-      <Boton href="#" variante="magia">Jugar rápido, sin sala</Boton>
+      <Boton href="/rapido" variante="magia">Jugar rápido, sin cuenta</Boton>
       <BotonInstalar />
     </Pantalla>
   );

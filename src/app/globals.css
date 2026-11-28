@@ -262,6 +262,13 @@ button:not(:disabled), select { cursor: pointer; }
 /* Valor ajustado a mano (no automático) */
 .manual::after { content: "✎"; margin-left: 2px; font-size: 0.55em; color: var(--gold); vertical-align: super; }
 
+/* Aviso de hoja temporal (modo rápido) */
+.aviso-temporal {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  margin-top: -8px; padding: 10px 14px; font-size: 14px;
+  background: rgba(207, 167, 79, 0.1); border: 1px dashed var(--gold); border-radius: 3px;
+}
+
 /* ===== Pestañas de la hoja (fijas arriba al bajar) ===== */
 .pestanas {
   position: sticky; top: 0; z-index: 30;

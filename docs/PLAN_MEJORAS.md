@@ -54,7 +54,7 @@ Datos útiles ya comprobados: `equipment` es texto (no JSON); `coins` usa las cl
 - [x] **4.1 Bandeja de dados**
   > Crea una bandeja de dados reutilizable: fórmulas como `2d6+3`, ventaja/desventaja, animación del dado al tirar, críticos y pifias destacados, vibración opcional e historial de mis últimas tiradas. Úsala en la hoja, la sala y la página Dados.
 
-- [ ] **4.2 Modo rápido sin sala**
+- [x] **4.2 Modo rápido sin sala**
   > Haz funcionar "Jugar rápido, sin sala" del inicio: dados sin cuenta y una hoja temporal guardada en el dispositivo, con opción de guardarla en una cuenta después.
 
 ## Fase 5 · Salas y panel del DM

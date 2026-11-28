@@ -47,49 +47,43 @@ src/
     login/page.tsx       modos entrar / registro (?modo=registro) / recuperar contraseña;
                          vuelve a ?siguiente= tras entrar; con sesión salta directo
     nueva-contrasena/page.tsx  destino del enlace de recuperación: pide la contraseña nueva
+    rapido/              modo rápido SIN cuenta y sin internet (precargado en el SW):
+      page.tsx           hoja temporal (abrir / crear otra) + BandejaDados con historial
+      nuevo/page.tsx     <Asistente> que guarda en el dispositivo
+      hoja/page.tsx      <HojaPersonaje> con datos de lib/hojaLocal y aviso "Guardar en mi cuenta"
     sin-conexion/page.tsx  la muestra el service worker si no hay red y la página no está guardada
     manifest.ts          manifest de la PWA (nombre, colores, iconos, accesos directos)
     icon.svg, apple-icon.png   favicon e icono de iOS (convención de archivos de Next.js)
     (privado)/           grupo de rutas con sesión obligatoria (la URL no lleva "(privado)")
       layout.tsx         <Guardian> (protege todo el grupo) + barra de navegación inferior
       personajes/page.tsx          lista: emblema, raza · clase, barra de vida, nivel
-      personajes/nuevo/            asistente de creación en 5 pasos (nivel 1):
-        page.tsx                   pasos, barra de progreso, validación y guardado
-        creador.ts                 Borrador, calcular() (bonos, vida, CA sin armadura,
-                                   velocidad, salvaciones, habilidades), faltaEnPaso(),
-                                   filaPersonaje() (guarda claves SRD en details)
-        Paso*.tsx, comun.tsx       Raza, Clase, Atributos (matriz/puntos/4d6), Habilidades
-                                   (con trasfondo), Resumen
-      personajes/[id]/             hoja con 4 pestañas fijas arriba y barra de dados común
-        page.tsx                   carga, guardar() (funcional), tirar() d20 que devuelve el
-                                   natural, tirarDados() fórmulas; anunciar() muestra con
-                                   ResultadoDado, guarda en historial y comparte en la sala;
-                                   botón "Más dados" abre BandejaDados en una hoja inferior
-        hoja.ts                    tipo Pj, COLUMNAS_PJ, calculos() (aplica overrides),
-                                   ajuste() para el panel manual, textos AYUDA
-        PestanaPrincipal.tsx       piedras (runa + modificador grande), datos, grupos
-                                   plegables por atributo con salvación y habilidades
-        PestanaCombate.tsx         vida (Daño/Curar/Temporal), salvaciones contra muerte
-                                   automáticas, iniciativa, CA, velocidad, inspiración, ataques
-                                   (atacar y daño, crítico dobla dados), condiciones, agotamiento
-        EditorAtaque.tsx           crear/cambiar ataque; rellena desde armas SRD
-        Descansos.tsx              (dentro de Combate) corto: dados de golpe y pacto del brujo;
-                                   largo: vida, espacios, mitad de dados, −1 agotamiento
-        PestanaHistoria.tsx        trasfondo, alineamiento, personalidad, monedas, equipo, notas;
-                                   guardado automático 0,7 s tras escribir (y al salir) con
-                                   indicador "Guardado"; botón de equipo del Acólito
-        PestanaConjuros.tsx        CD y ataque, espacios por nivel (gemas; pacto del brujo),
-                                   lista por nivel con Lanzar (gasta espacio), ataque y fórmula,
-                                   preparados vs conocidos; mensaje amable si no lanza
-        EditorConjuro.tsx          crear/cambiar conjuro; rellena desde el catálogo de su clase
+      personajes/nuevo/page.tsx    usa <Asistente> y guarda en Supabase
+      personajes/[id]/page.tsx     carga de Supabase + salas y pinta <HojaPersonaje>
       personajes/[id]/editar/      nombre, color, emblema, raza, clase, trasfondo, alineamiento;
                                    borrar con confirmación escribiendo el nombre
+      personajes/importar/         pasa la hoja temporal del modo rápido a la cuenta
       salas/page.tsx               crear sala, unirse con código, mis salas
       salas/[id]/page.tsx          sala: código, jugadores, personaje, BandejaDados compartida,
                                    tiradas en vivo
       dados/page.tsx               BandejaDados con historial (privado, funciona sin internet)
       perfil/page.tsx              nombre visible, correo, conteos, cerrar sesión
   components/            piezas visuales reutilizables (usar siempre en vez de repetir clases)
+    creador/             asistente de creación en 5 pasos, sin saber dónde se guarda:
+      Asistente.tsx      pasos, progreso y validación; prop alCrear(fila) → Promise<boolean>
+      creador.ts         Borrador, calcular() (bonos, vida, CA sin armadura, velocidad,
+                         salvaciones, habilidades), faltaEnPaso(), filaPersonaje()
+      Paso*.tsx, comun.tsx   Raza, Clase, Atributos (matriz/puntos/4d6), Habilidades, Resumen
+    hoja/                hoja de personaje completa, sin saber de dónde vienen los datos:
+      HojaPersonaje.tsx  props pj, guardar, volver, enlaceEditar?, salas?, compartir?, aviso?;
+                         pestañas, barra de dados (ResultadoDado + ventaja + "Más dados")
+      hoja.ts            tipo Pj, COLUMNAS_PJ, calculos() (aplica overrides), ajuste(), AYUDA
+      PestanaPrincipal.tsx   piedras, datos, grupos plegables por atributo
+      PestanaCombate.tsx     vida, salvaciones contra muerte, ataques, condiciones, agotamiento
+      Descansos.tsx          corto (dados de golpe, pacto) y largo
+      PestanaHistoria.tsx    personalidad, monedas, equipo, notas con guardado automático
+      PestanaConjuros.tsx    CD, ataque, espacios, lista de conjuros
+      EditorAtaque.tsx, EditorConjuro.tsx
+    useMontado.ts        true solo en el navegador (evita diferencias con el HTML del servidor)
     Boton.tsx            variante oro | piedra | magia | peligro; con href es enlace; prop cargando
     Tarjeta.tsx          titulo, extra, lista (filas sin relleno), href u onClick
     Campo.tsx            Campo (input), Selector (select), AreaTexto (textarea que crece)
@@ -121,6 +115,8 @@ src/
     conjuros.ts          espacios() (completo/medio/pacto), cuantosConjuros(), tipo Conjuro,
                          formulaConNivel() (MOD y trucos ×2/×3/×4), CATALOGO (42 trucos y nv 1)
     combate.ts           ARMAS SRD (33), tipo Ataque, ataqueDesdeArma(), CONDICIONES, AGOTAMIENTO
+    hojaLocal.ts         hoja temporal en localStorage ("dicehall:hoja-temporal"): leer, crear,
+                         actualizar, borrar, filaDesdeLocal() para importarla a la cuenta
     apariencia.ts        COLORES (7) y EMBLEMAS (inicial + 12 runas) guardados en details
     instalar.ts          guarda el evento beforeinstallprompt para el botón "Instalar app"
 public/

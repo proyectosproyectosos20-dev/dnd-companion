@@ -16,12 +16,12 @@ export default function SinConexion() {
         Las runas no alcanzan el servidor. Revisa tu wifi o tus datos y vuelve a intentarlo.
       </p>
       <p className="apagado text-center text-sm">
-        Mientras tanto puedes usar los dados: no necesitan internet.
+        Mientras tanto puedes jugar en modo rápido: dados y hoja temporal funcionan sin internet.
       </p>
       {/* Enlaces normales (no de Next.js) para forzar una carga completa al volver la red. */}
       {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
       <a href="/" className="btn btn-oro">Reintentar</a>
-      <a href="/dados" className="btn btn-piedra">Ir a los dados</a>
+      <a href="/rapido" className="btn btn-piedra">Jugar rápido</a>
     </Pantalla>
   );
 }
