@@ -14,12 +14,14 @@ import BandejaDados from "@/components/BandejaDados";
 import Encabezado from "@/components/Encabezado";
 import Pantalla from "@/components/Pantalla";
 import Tarjeta from "@/components/Tarjeta";
+import PanelProgreso, { BarraXp, type Modo } from "./PanelProgreso";
 
-type Sala = { id: string; name: string; code: string; dm_id: string };
+type Sala = { id: string; name: string; code: string; dm_id: string; progress_mode: Modo };
 type Miembro = {
   user_id: string; display_name: string | null; is_dm: boolean;
   character_id: string | null; character_name: string | null;
   character_race: string | null; character_class: string | null; character_level: number | null;
+  character_experience: number | null;
 };
 type MiPj = { id: string; name: string };
 
@@ -57,11 +59,16 @@ function SalaJuego() {
     if (data) setTiradas(data);
   }, [id, supabase]);
 
+  const cargarSala = useCallback(async () => {
+    const { data, error } = await supabase.from("campaigns").select("id, name, code, dm_id, progress_mode").eq("id", id).single();
+    if (error || !data) { setError("No encontramos esta sala o no perteneces a ella."); return false; }
+    setSala(data);
+    return true;
+  }, [id, supabase]);
+
   useEffect(() => {
     async function cargar() {
-      const { data, error } = await supabase.from("campaigns").select("id, name, code, dm_id").eq("id", id).single();
-      if (error || !data) { setError("No encontramos esta sala o no perteneces a ella."); return; }
-      setSala(data);
+      if (!(await cargarSala())) return;
       const pjs = await supabase.from("characters").select("id, name").order("created_at", { ascending: false });
       setMisPjs(pjs.data ?? []);
       const fila = await supabase.from("campaign_members").select("character_id")
@@ -176,9 +183,17 @@ function SalaJuego() {
               {m.display_name}{m.user_id === yo ? " (tú)" : ""}
               {m.character_name && ` · ${[m.character_race, m.character_class].filter(Boolean).join(" ")} · Nivel ${m.character_level}`}
             </div>
+            {m.character_name && sala.progress_mode === "xp" && m.character_experience !== undefined && (
+              <div className="mt-1 w-full"><BarraXp nivel={m.character_level ?? 1} xp={m.character_experience ?? 0} /></div>
+            )}
           </div>
         ))}
       </Tarjeta>
+
+      {soyDm && (
+        <PanelProgreso salaId={id} modo={sala.progress_mode} jugadores={jugadores}
+          alCambiar={() => { cargarSala(); cargarMiembros(); }} />
+      )}
 
       <Tarjeta titulo="Dados · todos ven el resultado">
         <BandejaDados onTirada={compartir} />

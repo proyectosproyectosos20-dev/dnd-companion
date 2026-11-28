@@ -63,8 +63,10 @@ src/
                                    borrar con confirmación escribiendo el nombre
       personajes/importar/         pasa la hoja temporal del modo rápido a la cuenta
       salas/page.tsx               crear sala, unirse con código, mis salas
-      salas/[id]/page.tsx          sala: código, jugadores, personaje, BandejaDados compartida,
-                                   tiradas en vivo
+      salas/[id]/page.tsx          sala: código, jugadores (con barra de XP), personaje,
+                                   BandejaDados compartida, tiradas en vivo
+      salas/[id]/PanelProgreso.tsx solo DM: modo XP/hitos, dar XP (a todos o a uno), subir/bajar
+                                   nivel; usa dm_dar_xp y dm_cambiar_nivel; BarraXp
       dados/page.tsx               BandejaDados con historial (privado, funciona sin internet)
       perfil/page.tsx              nombre visible, correo, conteos, cerrar sesión
   components/            piezas visuales reutilizables (usar siempre en vez de repetir clases)
@@ -170,6 +172,7 @@ La hoja calcula modificadores, bono de competencia, salvaciones, 18 habilidades,
 - `overrides` = valores fijados a mano: claves "competencia", "iniciativa", "pasiva", "salv:<attr>", "hab:<habilidad>", "cd_conjuros", "ataque_conjuros". Se marcan con ✎ (clase CSS `.manual`). Las puntuaciones de atributo se cambian directamente en `abilities`.
 - `details.dados_golpe_usados` cuenta los dados de golpe gastados.
 - Borrar un personaje que está en una sala deja `campaign_members.character_id` en null (el jugador sigue en la sala).
+- **`supabase/nivel_y_xp.sql`** (paso 5.1, PENDIENTE de ejecutar): trigger `proteger_nivel_xp` (el dueño no cambia nivel/XP; al crear, nivel 1 y 0 XP; se permite si auth.uid() es null = SQL Editor), `nivel_por_xp()`, `xp_de_nivel()`, `dm_dar_xp(sala, pj, xp)` y `dm_cambiar_nivel(sala, pj, ±n)` (security definer; comprueban que quien llama es el DM y el personaje está en la sala; activan `dicehall.dm_ok` solo dentro de su transacción), y `campaign_roster` con `character_experience`.
 - `supabase/limpiar_pruebas.sql` (opcional) borra las cuentas `prueba.*@example.com` usadas en pruebas.
 
 ## 6. Decisiones de producto
@@ -196,7 +199,7 @@ Referencias: **boceto A** (Hextech dorado con cian, esquinas HUD) y **boceto B**
 
 1. ~~Confirmar SQL de salas~~ (hecho). ~~Parte 2 de salas: pantallas~~ (hecho). SQL parte 2 ejecutado. Falta: probar con amigos.
 3. **Simplificar la hoja:** el usuario la encontró algo confusa (piedras con modificador y puntuación, barra de resultado, lista de salvaciones y habilidades). Pedirle cuál parte y rediseñar.
-4. Corregir seguridad: ahora el dueño puede editar su propio nivel y XP; debe controlarlos solo el DM dentro de una campaña.
+4. ~~Corregir seguridad de nivel y XP~~ (código y SQL listos en el paso 5.1; falta ejecutar `supabase/nivel_y_xp.sql`).
 5. Panel del DM: ver hojas de jugadores, XP o nivel, iniciativa.
 6. Pestañas de la hoja (Combate, Historia, Conjuros), ajuste manual de valores calculados, ataques, equipo y monedas.
 7. Modo rápido sin sala (presencial) y creador con opción "Avanzado".
