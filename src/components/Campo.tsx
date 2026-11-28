@@ -1,4 +1,6 @@
-import { useId, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes } from "react";
+"use client";
+
+import { useId, useState, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes } from "react";
 
 type ConEtiqueta = { etiqueta?: ReactNode; ayuda?: ReactNode };
 
@@ -31,6 +33,24 @@ export function Selector({ etiqueta, ayuda, className = "", id, children, ...res
   return (
     <Envoltura id={clave} etiqueta={etiqueta} ayuda={ayuda}>
       <select id={clave} className={`campo ${className}`.trim()} {...resto}>{children}</select>
+    </Envoltura>
+  );
+}
+
+// Campo de contraseña con un botón para mostrar u ocultar lo escrito.
+export function CampoContrasena({ etiqueta, ayuda, className = "", id, ...resto }: ConEtiqueta & Omit<InputHTMLAttributes<HTMLInputElement>, "type">) {
+  const auto = useId();
+  const clave = id ?? auto;
+  const [visible, setVisible] = useState(false);
+  return (
+    <Envoltura id={clave} etiqueta={etiqueta} ayuda={ayuda}>
+      <div className="relative">
+        <input id={clave} type={visible ? "text" : "password"} className={`campo pr-24 ${className}`.trim()} {...resto} />
+        <button type="button" className="ojo" onClick={() => setVisible(!visible)}
+          aria-label={visible ? "Ocultar contraseña" : "Mostrar contraseña"} aria-pressed={visible}>
+          {visible ? "Ocultar" : "Ver"}
+        </button>
+      </div>
     </Envoltura>
   );
 }

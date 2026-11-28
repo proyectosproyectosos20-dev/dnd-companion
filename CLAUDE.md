@@ -24,6 +24,7 @@
 - **Next.js 16.4.6** (App Router, Turbopack), **React**, **TypeScript**, **Tailwind CSS**, Node 24.
 - Variables de entorno: `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_ANON_KEY`, en `.env.local` y en Vercel (Settings → Environment Variables).
 - Supabase → Authentication → URL Configuration: Site URL con el enlace de Vercel, y Redirect URLs para Vercel, `http://localhost:3000/**` y `https://*.app.github.dev/**`.
+- **Correos de Supabase:** sin un servicio de correo propio (SMTP), Supabase solo entrega correos a los miembros del equipo del proyecto y con un límite de pocos por hora. Por eso "Olvidé mi contraseña" no llegará a los jugadores hasta hacer el paso 6.4. La URL `/nueva-contrasena` debe estar permitida en Redirect URLs (los patrones `/**` ya la cubren).
 - Límites a recordar: Supabase gratis se pausa tras 1 semana sin uso; Codespaces da 120 horas-núcleo y 15 GB al mes (detener el Codespace al terminar).
 
 ## 4. Estructura del código (estado actual)
@@ -40,8 +41,10 @@ src/
     layout.tsx           fuentes: Uncial Antiqua (--font-titulo), Cinzel (--font-numeros),
                          Alegreya (--font-cuerpo),
                          Noto Sans Runic (--font-runas)
-    page.tsx             inicio con sello rúnico y botones
-    login/page.tsx       entrar / crear cuenta; vuelve a ?siguiente= tras entrar
+    page.tsx             inicio con sello rúnico; con sesión salta a /personajes
+    login/page.tsx       modos entrar / registro (?modo=registro) / recuperar contraseña;
+                         vuelve a ?siguiente= tras entrar; con sesión salta directo
+    nueva-contrasena/page.tsx  destino del enlace de recuperación: pide la contraseña nueva
     (privado)/           grupo de rutas con sesión obligatoria (la URL no lleva "(privado)")
       layout.tsx         <Guardian> (protege todo el grupo) + barra de navegación inferior
       personajes/page.tsx          lista de personajes
@@ -54,7 +57,8 @@ src/
   components/            piezas visuales reutilizables (usar siempre en vez de repetir clases)
     Boton.tsx            variante oro | piedra | magia | peligro; con href es enlace; prop cargando
     Tarjeta.tsx          titulo, extra, lista (filas sin relleno), href u onClick
-    Campo.tsx            Campo (input) y Selector (select) con etiqueta y ayuda opcionales
+    Campo.tsx            Campo (input), Selector (select) y CampoContrasena (botón Ver/Ocultar)
+    RedirigirConSesion.tsx  si hay sesión guardada, salta a la ruta indicada
     Encabezado.tsx       volver, sobretitulo, titulo, centrado (con adorno de runas)
     Pantalla.tsx         columna principal; centrada, espacioAbajo (para la barra de dados)
     Cargando.tsx         anillo de runas girando
@@ -64,6 +68,7 @@ src/
     Avisos.tsx           ProveedorAvisos (en layout) y useAviso(): avisar(texto, "info"|"exito"|"error")
   lib/
     dados.ts             dado(caras), compartirTirada(), hora()
+    errores.ts           traducirError(): errores de Supabase en español claro
     reglas.ts            ATRIBUTOS, HABILIDADES, modificador(), bonoCompetencia(), texto()
     supabase/client.ts   createBrowserClient (@supabase/ssr)
 ```

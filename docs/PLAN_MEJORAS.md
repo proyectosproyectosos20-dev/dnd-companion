@@ -15,7 +15,7 @@ Datos útiles ya comprobados: `equipment` es texto (no JSON); `coins` usa las cl
 - [x] **1.2 Navegación y estructura**
   > Agrega una barra de navegación inferior fija para usuarios con sesión (Personajes, Salas, Dados, Perfil) con iconos rúnicos simples en SVG. Crea una página Perfil (nombre visible, correo, cerrar sesión). Protege las páginas privadas en un solo lugar en vez de repetir la comprobación en cada una.
 
-- [ ] **1.3 Inicio y entrada**
+- [x] **1.3 Inicio y entrada**
   > Mejora el inicio: si ya hay sesión, ir directo a Personajes. En el login: botón para mostrar la contraseña, abrir directo en "Crear cuenta" desde el inicio, mensajes de error claros en español y opción "Olvidé mi contraseña" con página para poner una nueva.
 
 - [ ] **1.4 App instalable (PWA)**

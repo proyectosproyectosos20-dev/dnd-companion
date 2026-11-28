@@ -122,6 +122,12 @@ button:not(:disabled), select { cursor: pointer; }
 .campo:focus { outline: 2px solid var(--teal); outline-offset: 2px; }
 .campo::placeholder { color: rgba(179, 169, 143, 0.6); }
 .campo-chico { min-height: 40px; font-size: 16px; }
+.ojo {
+  position: absolute; right: 4px; top: 4px; bottom: 4px; min-width: 72px;
+  padding: 0 12px; background: none; border: 0;
+  color: var(--teal); font-family: var(--font-numeros), serif; font-weight: 700;
+  font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase;
+}
 
 /* ===== Tarjetas y filas ===== */
 .tarjeta {
