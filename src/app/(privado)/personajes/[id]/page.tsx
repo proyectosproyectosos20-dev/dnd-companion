@@ -4,6 +4,7 @@ import { Suspense, useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { compartirTirada } from "@/lib/dados";
+import { modificador } from "@/lib/reglas";
 import { useAviso } from "@/components/Avisos";
 import Boton from "@/components/Boton";
 import Cargando from "@/components/Cargando";
@@ -65,9 +66,18 @@ function HojaConCuenta() {
     <HojaPersonaje pj={pj} guardar={guardar} salas={salas}
       volver={{ href: "/personajes", texto: "Mis personajes" }}
       enlaceEditar={`/personajes/${pj.id}/editar`}
-      compartir={(sala, r) => compartirTirada(supabase, {
-        campaign_id: sala, user_id: yo, character_name: pj.name, label: r.etiqueta,
-        detail: r.modo === "normal" ? r.detalle : `${r.detalle} (${r.modo})`, total: r.total, natural_roll: r.nat,
-      }).then((e) => avisar(e, "error"))} />
+      compartir={(sala, r) => {
+        compartirTirada(supabase, {
+          campaign_id: sala, user_id: yo, character_name: pj.name, label: r.etiqueta,
+          detail: r.modo === "normal" ? r.detalle : `${r.detalle} (${r.modo})`, total: r.total, natural_roll: r.nat,
+        }).then((e) => avisar(e, "error"));
+        // La iniciativa tirada desde la hoja entra sola en el orden de combate de la sala.
+        if (r.etiqueta === "Iniciativa") {
+          supabase.rpc("ini_entrar", {
+            p_campaign: sala, p_nombre: pj.name, p_total: r.total,
+            p_des: modificador(pj.abilities.dex ?? 10), p_character: pj.id,
+          }).then(({ error }) => { if (!error) avisar("Iniciativa anotada en la sala.", "exito"); });
+        }
+      }} />
   );
 }

@@ -17,15 +17,17 @@ import Tarjeta from "@/components/Tarjeta";
 import PanelProgreso, { BarraXp, type Modo } from "./PanelProgreso";
 import MesaDM from "./MesaDM";
 import AjustesSala from "./AjustesSala";
+import Iniciativa, { type EstadoIniciativa } from "./Iniciativa";
+import { modificador } from "@/lib/reglas";
 
-type Sala = { id: string; name: string; code: string; dm_id: string; progress_mode: Modo };
+type Sala = { id: string; name: string; code: string; dm_id: string; progress_mode: Modo; iniciativa?: EstadoIniciativa };
 type Miembro = {
   user_id: string; display_name: string | null; is_dm: boolean;
   character_id: string | null; character_name: string | null;
   character_race: string | null; character_class: string | null; character_level: number | null;
   character_experience: number | null;
 };
-type MiPj = { id: string; name: string };
+type MiPj = { id: string; name: string; abilities: Record<string, number> | null; overrides: Record<string, number> | null };
 
 export default function Pagina() {
   return (
@@ -63,16 +65,19 @@ function SalaJuego() {
   }, [id, supabase]);
 
   const cargarSala = useCallback(async () => {
-    const { data, error } = await supabase.from("campaigns").select("id, name, code, dm_id, progress_mode").eq("id", id).single();
+    // Con la columna de iniciativa; si aún no existe (SQL sin ejecutar), sin ella.
+    let r = await supabase.from("campaigns").select("id, name, code, dm_id, progress_mode, iniciativa").eq("id", id).single();
+    if (r.error && /iniciativa/.test(r.error.message)) r = await supabase.from("campaigns").select("id, name, code, dm_id, progress_mode").eq("id", id).single();
+    const { data, error } = r;
     if (error || !data) { setError("No encontramos esta sala o no perteneces a ella."); return false; }
-    setSala(data);
+    setSala(data as Sala);
     return true;
   }, [id, supabase]);
 
   useEffect(() => {
     async function cargar() {
       if (!(await cargarSala())) return;
-      const pjs = await supabase.from("characters").select("id, name").order("created_at", { ascending: false });
+      const pjs = await supabase.from("characters").select("id, name, abilities, overrides").eq("owner_id", yo).order("created_at", { ascending: false });
       setMisPjs(pjs.data ?? []);
       const fila = await supabase.from("campaign_members").select("character_id")
         .eq("campaign_id", id).eq("user_id", yo).maybeSingle();
@@ -92,6 +97,9 @@ function SalaJuego() {
           setTiradas((prev) => (prev.some((x) => x.id === t.id) ? prev : [t, ...prev].slice(0, 50)));
           cargarMiembros(); // por si alguien entró o cambió de personaje
         })
+      // Cambios de la sala (sobre todo la iniciativa) al momento.
+      .on("postgres_changes", { event: "UPDATE", schema: "public", table: "campaigns", filter: `id=eq.${id}` },
+        (p) => setSala((s) => (s ? { ...s, ...(p.new as Partial<Sala>) } : s)))
       .subscribe((estado) => {
         setEnVivo(estado === "SUBSCRIBED");
         if (estado === "SUBSCRIBED") cargarTiradas();
@@ -193,6 +201,17 @@ function SalaJuego() {
           </div>
         ))}
       </Tarjeta>
+
+      <Iniciativa salaId={id} yo={yo} soyDm={soyDm} estado={sala.iniciativa}
+        miPj={miPj ? {
+          id: miPj.id, nombre: miPj.name,
+          des: modificador(miPj.abilities?.dex ?? 10),
+          bono: typeof miPj.overrides?.iniciativa === "number" ? miPj.overrides.iniciativa : modificador(miPj.abilities?.dex ?? 10),
+        } : null}
+        alCambiar={(e) => setSala((s) => (s ? { ...s, iniciativa: e } : s))}
+        compartir={(r) => compartirTirada(supabase, {
+          campaign_id: id, user_id: yo, character_name: miNombre, label: r.etiqueta, detail: r.detalle, total: r.total, natural_roll: r.nat,
+        }).then((e) => avisar(e, "error"))} />
 
       {soyDm && (
         <MesaDM salaId={id} idsPersonajes={jugadores.map((j) => j.character_id).filter((x): x is string => !!x)} />

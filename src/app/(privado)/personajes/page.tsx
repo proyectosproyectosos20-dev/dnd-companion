@@ -9,6 +9,7 @@ import Emblema from "@/components/Emblema";
 import Encabezado from "@/components/Encabezado";
 import Pantalla from "@/components/Pantalla";
 import Tarjeta from "@/components/Tarjeta";
+import { useUsuario } from "@/components/Sesion";
 
 type Personaje = {
   id: string; name: string; race: string; class: string; level: number;
@@ -22,6 +23,7 @@ function colorVida(actual: number, max: number) {
 }
 
 export default function Personajes() {
+  const yo = useUsuario().id;
   const supabase = createClient();
   const [lista, setLista] = useState<Personaje[]>([]);
   const [cargando, setCargando] = useState(true);
@@ -32,6 +34,8 @@ export default function Personajes() {
       const { data, error } = await supabase
         .from("characters")
         .select("id, name, race, class, level, hp_current, hp_max, details")
+        // Solo los míos: como DM también puedo ver (no editar) los de mis jugadores.
+        .eq("owner_id", yo)
         .order("created_at", { ascending: false });
       if (error) setError("No se pudieron cargar tus personajes: " + error.message);
       else setLista(data ?? []);

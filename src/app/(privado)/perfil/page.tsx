@@ -26,7 +26,7 @@ export default function Perfil() {
     async function cargar() {
       const [perfil, pjs, salas] = await Promise.all([
         supabase.from("profiles").select("display_name").eq("id", usuario.id).single(),
-        supabase.from("characters").select("id", { count: "exact", head: true }),
+        supabase.from("characters").select("id", { count: "exact", head: true }).eq("owner_id", usuario.id),
         supabase.from("campaigns").select("id", { count: "exact", head: true }),
       ]);
       const n = perfil.data?.display_name ?? "";

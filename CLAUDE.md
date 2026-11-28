@@ -70,6 +70,11 @@ src/
       salas/[id]/MesaDM.tsx        solo DM: vida, CA, condiciones e inspiración de todos, en vivo
                                    (Realtime sobre characters); enlaza a la hoja en solo lectura
       salas/[id]/AjustesSala.tsx   solo DM: nombre, código nuevo (dm_regenerar_codigo), expulsar
+      salas/[id]/Iniciativa.tsx    orden de iniciativa en vivo (campaigns.iniciativa por Realtime):
+                                   jugador tira/vuelve a tirar/se quita; DM añade monstruos (bono →
+                                   la app tira), corrige números, Empezar/Siguiente/Atrás/Terminar;
+                                   aviso y vibración "¡Es tu turno!". Tirar Iniciativa en la hoja
+                                   con una sala elegida también la anota (ini_entrar)
       salas/[id]/jugador/[pj]/     hoja de un jugador para el DM (HojaPersonaje soloLectura, en vivo)
                                    La sala tiene interruptor "Tirada secreta" (rolls.secret)
       dados/page.tsx               BandejaDados con historial (privado, funciona sin internet)
@@ -187,6 +192,8 @@ La hoja calcula modificadores, bono de competencia, salvaciones, 18 habilidades,
 - Borrar un personaje que está en una sala deja `campaign_members.character_id` en null (el jugador sigue en la sala).
 - **`supabase/nivel_y_xp.sql`** (paso 5.1, ejecutado y verificado con 15 comprobaciones el 28-nov-2026): trigger `proteger_nivel_xp` (el dueño no cambia nivel/XP; al crear, nivel 1 y 0 XP; se permite si auth.uid() es null = SQL Editor), `nivel_por_xp()`, `xp_de_nivel()`, `dm_dar_xp(sala, pj, xp)` y `dm_cambiar_nivel(sala, pj, ±n)` (security definer; comprueban que quien llama es el DM y el personaje está en la sala; activan `dicehall.dm_ok` solo dentro de su transacción), y `campaign_roster` con `character_experience`.
 - **`supabase/panel_dm.sql`** (paso 5.3, ejecutado y verificado con 17 comprobaciones el 28-nov-2026): `es_dm_de_sala()`, `es_dm_del_personaje()`; política SELECT `dm_ve_personajes_de_su_sala` en characters (el DM solo ve, no edita); characters añadida a la publicación de Realtime; `rolls.secret` + política RESTRICTIVE `tiradas_secretas` (secreta = solo quien tiró y el DM); `dm_regenerar_codigo(sala)` y `dm_expulsar(sala, usuario)`.
+- **`supabase/iniciativa.sql`** (paso 5.4, PENDIENTE de ejecutar): columna `campaigns.iniciativa` jsonb { ronda, turno (id), entradas ordenadas }; campaigns en Realtime; funciones `ini_entrar`, `ini_monstruo`, `ini_quitar`, `ini_cambiar_total`, `ini_avanzar(±1)`, `ini_terminar` (security definer, bloquean la fila con FOR UPDATE; internas `ini_cargar`, `ini_escribir`, `ini_ordenar`).
+- **Ojo:** desde 5.3 el DM puede leer hojas ajenas, así que las listas de "mis personajes" filtran por `owner_id`.
 - `supabase/limpiar_pruebas.sql` (opcional) borra las cuentas `prueba.*@example.com` usadas en pruebas.
 
 ## 6. Decisiones de producto
