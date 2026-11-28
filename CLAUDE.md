@@ -60,8 +60,14 @@ src/
                                    filaPersonaje() (guarda claves SRD en details)
         Paso*.tsx, comun.tsx       Raza, Clase, Atributos (matriz/puntos/4d6), Habilidades
                                    (con trasfondo), Resumen
-      personajes/[id]/page.tsx     hoja con dados (Suspense; comparte tiradas en la sala);
-                                   emblema arriba a la derecha enlaza a editar
+      personajes/[id]/             hoja con 4 pestañas fijas arriba y barra de dados común
+        page.tsx                   carga, guardar(), tirar() (comparte en la sala), pestañas
+        hoja.ts                    tipo Pj, COLUMNAS_PJ, calculos(), textos AYUDA
+        PestanaPrincipal.tsx       piedras (runa + modificador grande), datos, grupos
+                                   plegables por atributo con salvación y habilidades
+        PestanaCombate.tsx         iniciativa, CA, contadores de vida (se amplía en 3.2)
+        PestanaHistoria.tsx        datos básicos (se amplía en 3.3)
+        PestanaConjuros.tsx        CD y ataque de conjuros o mensaje si no lanza (3.4)
       personajes/[id]/editar/      nombre, color, emblema, raza, clase, trasfondo, alineamiento;
                                    borrar con confirmación escribiendo el nombre
       salas/page.tsx               crear sala, unirse con código, mis salas
@@ -83,6 +89,7 @@ src/
     BarraNavegacion.tsx  Personajes, Salas, Dados, Perfil con iconos rúnicos SVG
     DadosRapidos.tsx     botonera d4…d100 (usada en Dados y en la sala)
     Opcion.tsx           tarjeta elegible (radio o checkbox; prop compacta)
+    Ayuda.tsx            ProveedorAyuda + Pulsable: tocar = acción; mantener 0,5 s = explicación
     Emblema.tsx          piedra de 10 lados con inicial o runa en el color del personaje
     Avisos.tsx           ProveedorAvisos (en layout) y useAviso(): avisar(texto, "info"|"exito"|"error")
   lib/
@@ -107,7 +114,7 @@ public/
     supabase/client.ts   createBrowserClient (@supabase/ssr)
 ```
 
-La hoja actual calcula modificadores, bono de competencia por nivel, salvaciones, 18 habilidades, iniciativa y percepción pasiva; permite marcar competencias, editar vida actual/máxima y CA, y tira d20 con ventaja o desventaja (resultado mostrado en una barra inferior). **Las tiradas aún no se comparten ni se guardan.**
+La hoja calcula modificadores, bono de competencia, salvaciones, 18 habilidades, iniciativa, percepción pasiva y CD de conjuros; permite marcar competencias y editar vida y CA; tira d20 con ventaja o desventaja y comparte la tirada en la sala elegida.
 
 ## 5. Base de datos (Supabase, esquema `public`)
 

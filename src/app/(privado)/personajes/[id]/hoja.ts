@@ -1,0 +1,54 @@
+// Tipos y textos compartidos por las pestañas de la hoja de personaje.
+import { HABILIDADES, bonoCompetencia, modificador, type ClaveAtributo } from "@/lib/reglas";
+
+export type Pj = {
+  id: string; name: string; race: string; class: string; level: number;
+  background: string; alignment: string;
+  abilities: Record<string, number>;
+  proficiencies: { saves: string[]; skills: string[] };
+  hp_max: number; hp_current: number; armor_class: number; speed_m: number;
+  details: { color?: string; emblema?: string } | null;
+};
+
+export const COLUMNAS_PJ =
+  "id, name, race, class, level, background, alignment, abilities, proficiencies, hp_max, hp_current, armor_class, speed_m, details";
+
+/** Lo que cada pestaña recibe: el personaje, cómo guardarlo y cómo tirar el d20. */
+export type PropsPestana = {
+  pj: Pj;
+  guardar: (campos: Partial<Pj>) => void;
+  tirar: (etiqueta: string, bono: number) => void;
+};
+
+/** Cálculos que usan varias pestañas. */
+export function calculos(pj: Pj) {
+  const prof = bonoCompetencia(pj.level);
+  const mod = (k: string) => modificador(pj.abilities[k] ?? 10);
+  const salvacion = (k: string) => mod(k) + (pj.proficiencies.saves.includes(k) ? prof : 0);
+  const habilidad = (h: { clave: string; attr: string }) => mod(h.attr) + (pj.proficiencies.skills.includes(h.clave) ? prof : 0);
+  const percepcionPasiva = 10 + habilidad(HABILIDADES.find((h) => h.clave === "percepcion")!);
+  return { prof, mod, salvacion, habilidad, percepcionPasiva };
+}
+
+// Explicaciones cortas que salen al mantener pulsado.
+export const AYUDA = {
+  ca: { titulo: "Clase de armadura (CA)", texto: "Lo difícil que es golpearte. Un ataque te acierta si su tirada iguala o supera tu CA." },
+  iniciativa: { titulo: "Iniciativa", texto: "Al empezar un combate todos tiran iniciativa: quien saca más actúa primero. Toca para tirarla." },
+  competencia: { titulo: "Bono de competencia", texto: "Lo que sumas a todo lo que se te da bien (habilidades y salvaciones marcadas con rombo, armas que dominas). Sube con el nivel." },
+  pasiva: { titulo: "Percepción pasiva", texto: "Lo que notas sin buscar activamente. El DM la usa para saber si ves una trampa o a alguien escondido." },
+  velocidad: { titulo: "Velocidad", texto: "Cuántos metros puedes moverte en tu turno durante un combate." },
+  vida: { titulo: "Puntos de golpe", texto: "Tu vida. Bajan al recibir daño; si llegas a 0 caes inconsciente. Se recuperan curándote o descansando." },
+  rombo: { titulo: "Competencia", texto: "El rombo relleno significa que eres competente: sumas tu bono de competencia a esa tirada. Toca el rombo para marcarlo o desmarcarlo." },
+};
+
+export const ayudaSalvacion = (nombre: string) => ({
+  titulo: `Salvación de ${nombre}`,
+  texto: `Tirada para resistir algo peligroso (un veneno, un conjuro, una trampa) usando tu ${nombre}. El DM te dirá cuándo hacerla.`,
+});
+
+export const ayudaAtributo = (a: { nombre: string; descripcion: string }) => ({
+  titulo: a.nombre,
+  texto: `${a.descripcion} Toca la piedra para hacer una prueba de ${a.nombre}. El número grande es lo que sumas al d20.`,
+});
+
+export type { ClaveAtributo };

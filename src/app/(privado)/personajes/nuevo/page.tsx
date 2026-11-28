@@ -55,7 +55,7 @@ export default function NuevoPersonaje() {
         : "No se pudo guardar: " + error.message, "error");
       return;
     }
-    avisar(`¡${b.nombre.trim()} está listo para la aventura!`, "exito");
+    avisar(`¡A la aventura, ${b.nombre.trim()}!`, "exito");
     router.push(`/personajes/${data.id}`);
   }
 

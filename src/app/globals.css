@@ -242,6 +242,53 @@ button:not(:disabled), select { cursor: pointer; }
   background: radial-gradient(circle at 50% 35%, #3b3356, #1b1727);
 }
 
+.vida { border: 0; padding: 0; color: var(--text); }
+
+/* ===== Pulsables: mantener pulsado muestra ayuda ===== */
+.pulsable { -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+.ayuda-fondo {
+  position: fixed; inset: 0; z-index: 60;
+  display: flex; align-items: flex-end; justify-content: center;
+  background: rgba(10, 7, 18, 0.6); animation: aviso-entra 0.15s ease-out;
+}
+.ayuda {
+  width: 100%; max-width: 26rem; padding: 22px 22px calc(22px + env(safe-area-inset-bottom));
+  background: var(--panel); border: 1px solid var(--gold); border-bottom: 0;
+  clip-path: polygon(0 10px, 12px 0, calc(100% - 12px) 0, 100% 10px, 100% 100%, 0 100%);
+  box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.5);
+}
+
+/* ===== Pestañas de la hoja (fijas arriba al bajar) ===== */
+.pestanas {
+  position: sticky; top: 0; z-index: 30;
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px;
+  margin: 0 -20px; padding: 8px 20px;
+  background: rgba(21, 17, 32, 0.94); backdrop-filter: blur(6px);
+  border-bottom: 1px solid var(--borde-suave);
+}
+.pestanas button {
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  min-height: 52px; padding: 4px 0;
+  background: var(--panel); border: 1px solid var(--borde-suave); color: var(--muted);
+  font-family: var(--font-numeros), serif; font-weight: 700; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase;
+  clip-path: polygon(0 4px, 5px 0, 100% 0, 100% calc(100% - 5px), calc(100% - 4px) 100%, 0 100%);
+}
+.pestanas button .runa { font-size: 16px; line-height: 1; }
+.pestanas button.on { color: var(--bg); background: var(--gold); border-color: var(--gold); }
+
+/* ===== Grupos plegables por atributo ===== */
+.grupo-attr summary {
+  display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 18px;
+  list-style: none; cursor: pointer;
+}
+.grupo-attr summary::-webkit-details-marker { display: none; }
+.grupo-attr .flecha {
+  width: 9px; height: 9px; border-right: 1.5px solid var(--gold); border-bottom: 1.5px solid var(--gold);
+  transform: rotate(45deg); transition: transform 0.2s; margin: 0 2px 4px 4px;
+}
+.grupo-attr[open] .flecha { transform: rotate(-135deg); margin-bottom: -4px; }
+.grupo-attr .fila .dado span { text-align: left; }
+
 /* ===== Barra inferior de dados y selector segmentado ===== */
 .barra {
   position: fixed; left: 0; right: 0; bottom: 0;

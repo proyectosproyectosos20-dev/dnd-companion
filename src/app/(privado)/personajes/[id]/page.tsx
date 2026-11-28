@@ -4,57 +4,40 @@ import { Suspense, useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
-import { ATRIBUTOS, HABILIDADES, bonoCompetencia, modificador, texto } from "@/lib/reglas";
 import { compartirTirada, dado } from "@/lib/dados";
 import { useAviso } from "@/components/Avisos";
-import { useUsuario } from "@/components/Sesion";
+import { ProveedorAyuda } from "@/components/Ayuda";
 import Boton from "@/components/Boton";
 import Cargando from "@/components/Cargando";
 import Emblema from "@/components/Emblema";
 import Encabezado from "@/components/Encabezado";
 import Pantalla from "@/components/Pantalla";
-import Tarjeta from "@/components/Tarjeta";
+import { useUsuario } from "@/components/Sesion";
+import { COLUMNAS_PJ, type Pj } from "./hoja";
+import PestanaPrincipal from "./PestanaPrincipal";
+import PestanaCombate from "./PestanaCombate";
+import PestanaHistoria from "./PestanaHistoria";
+import PestanaConjuros from "./PestanaConjuros";
 
-type Pj = {
-  id: string; name: string; race: string; class: string; level: number;
-  abilities: Record<string, number>;
-  proficiencies: { saves: string[]; skills: string[] };
-  hp_max: number; hp_current: number; armor_class: number; speed_m: number;
-  details: { color?: string; emblema?: string } | null;
-};
 type Tirada = { etiqueta: string; total: number; detalle: string; nat: number };
 type Modo = "desventaja" | "normal" | "ventaja";
 type SalaPj = { campaign_id: string; nombre: string };
 
-const POS = [[125, 0], [233, 62], [233, 187], [125, 250], [17, 187], [17, 62]];
+const PESTANAS = [
+  { clave: "principal", nombre: "Principal", runa: "ᚨ" },
+  { clave: "combate", nombre: "Combate", runa: "ᛏ" },
+  { clave: "historia", nombre: "Historia", runa: "ᛟ" },
+  { clave: "conjuros", nombre: "Conjuros", runa: "ᛉ" },
+];
+
 const d20 = () => dado(20);
-
-function Contador({ etiqueta, valor, onCambio }: { etiqueta: string; valor: number; onCambio: (d: number) => void }) {
-  return (
-    <div className="flex items-center justify-between">
-      <span className="etiqueta">{etiqueta}</span>
-      <div className="flex items-center gap-3">
-        <button className="mini" aria-label={`Bajar ${etiqueta}`} onClick={() => onCambio(-1)}>−</button>
-        <span className="numero w-10 text-center text-xl">{valor}</span>
-        <button className="mini" aria-label={`Subir ${etiqueta}`} onClick={() => onCambio(1)}>+</button>
-      </div>
-    </div>
-  );
-}
-
-function Dato({ etiqueta, valor, onClick }: { etiqueta: string; valor: string | number; onClick?: () => void }) {
-  return (
-    <Tarjeta onClick={onClick} className="items-center gap-0! p-2.5! text-center!">
-      <div className="etiqueta">{etiqueta}</div>
-      <div className={`numero text-2xl ${onClick ? "resaltado" : ""}`}>{valor}</div>
-    </Tarjeta>
-  );
-}
 
 export default function Pagina() {
   return (
     <Suspense fallback={<Cargando />}>
-      <Hoja />
+      <ProveedorAyuda>
+        <Hoja />
+      </ProveedorAyuda>
     </Suspense>
   );
 }
@@ -62,10 +45,11 @@ export default function Pagina() {
 function Hoja() {
   const { id } = useParams<{ id: string }>();
   const yo = useUsuario().id;
-  const supabase = createClient();
+  const [supabase] = useState(createClient);
   const avisar = useAviso();
   const [pj, setPj] = useState<Pj | null>(null);
   const [noEncontrado, setNoEncontrado] = useState(false);
+  const [pestana, setPestana] = useState("principal");
   const [modo, setModo] = useState<Modo>("normal");
   const [ultima, setUltima] = useState<Tirada | null>(null);
   const [salas, setSalas] = useState<SalaPj[]>([]);
@@ -81,22 +65,39 @@ function Hoja() {
       });
       setSalas(lista);
       if (lista.length > 0) setSala(lista[0].campaign_id);
-      const { data, error } = await supabase
-        .from("characters")
-        .select("id, name, race, class, level, abilities, proficiencies, hp_max, hp_current, armor_class, speed_m, details")
-        .eq("id", id)
-        .single();
+      const { data, error } = await supabase.from("characters").select(COLUMNAS_PJ).eq("id", id).single();
       if (error) setNoEncontrado(true);
       else setPj(data as Pj);
     }
     cargar();
-  }, [id]);
+  }, [id, yo, supabase]);
 
   async function guardar(campos: Partial<Pj>) {
     if (!pj) return;
     setPj({ ...pj, ...campos });
     const { error } = await supabase.from("characters").update(campos).eq("id", pj.id);
     if (error) avisar("No se pudo guardar: " + error.message, "error");
+  }
+
+  function tirar(etiqueta: string, bono: number) {
+    const a = d20();
+    const b = modo === "normal" ? null : d20();
+    const usado = b === null ? a : modo === "ventaja" ? Math.max(a, b) : Math.min(a, b);
+    const dados = b === null ? `d20: ${a}` : `d20: ${a} y ${b}, cuenta ${usado}`;
+    const detalle = `${dados} ${bono >= 0 ? "+" : "−"} ${Math.abs(bono)}`;
+    const t = { etiqueta, total: usado + bono, detalle, nat: usado };
+    setUltima(t);
+    if (sala && pj) {
+      compartirTirada(supabase, {
+        campaign_id: sala, user_id: yo, character_name: pj.name, label: etiqueta,
+        detail: modo === "normal" ? detalle : `${detalle} (${modo})`, total: t.total, natural_roll: usado,
+      }).then((e) => avisar(e, "error"));
+    }
+  }
+
+  function irA(p: string) {
+    setPestana(p);
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   if (noEncontrado) return (
@@ -107,39 +108,7 @@ function Hoja() {
   );
   if (!pj) return <Cargando />;
 
-  const prof = bonoCompetencia(pj.level);
-  const modAttr = (k: string) => modificador(pj.abilities[k] ?? 10);
-  const bonoSalv = (k: string) => modAttr(k) + (pj.proficiencies.saves.includes(k) ? prof : 0);
-  const bonoHab = (h: { clave: string; attr: string }) => modAttr(h.attr) + (pj.proficiencies.skills.includes(h.clave) ? prof : 0);
-  const percepcion = HABILIDADES.find((h) => h.clave === "percepcion")!;
-
-  function tirar(etiqueta: string, bono: number) {
-    const a = d20();
-    const b = modo === "normal" ? null : d20();
-    const usado = b === null ? a : modo === "ventaja" ? Math.max(a, b) : Math.min(a, b);
-    const dados = b === null ? `d20: ${a}` : `d20: ${a} y ${b}, cuenta ${usado}`;
-    const detalle = `${dados} ${bono >= 0 ? "+" : "−"} ${Math.abs(bono)}`;
-    const t = { etiqueta, total: usado + bono, detalle, nat: usado };
-    setUltima(t);
-    if (sala) {
-      compartirTirada(supabase, {
-        campaign_id: sala, user_id: yo, character_name: pj!.name, label: etiqueta,
-        detail: modo === "normal" ? detalle : `${detalle} (${modo})`, total: t.total, natural_roll: usado,
-      }).then((e) => avisar(e, "error"));
-    }
-  }
-
-  function alternar(tipo: "saves" | "skills", clave: string) {
-    const actual = pj!.proficiencies[tipo];
-    const nuevo = actual.includes(clave) ? actual.filter((x) => x !== clave) : [...actual, clave];
-    guardar({ proficiencies: { ...pj!.proficiencies, [tipo]: nuevo } });
-  }
-
-  function cambiarMax(d: number) {
-    const max = Math.max(0, pj!.hp_max + d);
-    const actual = pj!.hp_current === pj!.hp_max ? max : Math.min(pj!.hp_current, max);
-    guardar({ hp_max: max, hp_current: actual });
-  }
+  const props = { pj, guardar, tirar };
 
   return (
     <Pantalla espacioAbajo>
@@ -157,66 +126,22 @@ function Hoja() {
         </Link>
       </div>
 
-      <div className="relative mx-auto h-[330px] w-[330px] flex-none">
-        <div className="vida">
-          <span>
-            <span className="etiqueta resaltado">Vida</span>
-            <b className="numero text-3xl">{pj.hp_current}<small className="apagado text-base"> / {pj.hp_max}</small></b>
-          </span>
-        </div>
-        {ATRIBUTOS.map((a, i) => (
-          <button key={a.clave} className={`piedra ${i % 2 ? "pb" : "pa"}`}
-            style={{ left: POS[i][0], top: POS[i][1] }}
-            aria-label={`Tirar ${a.nombre}`}
-            onClick={() => tirar(a.nombre, modAttr(a.clave))}>
-            <span>
-              <b className="mod">{texto(modAttr(a.clave))}</b>
-              <small>{a.corto} · {pj.abilities[a.clave]}</small>
-            </span>
+      <nav className="pestanas" role="tablist" aria-label="Secciones de la hoja">
+        {PESTANAS.map((p) => (
+          <button key={p.clave} type="button" role="tab" id={`tab-${p.clave}`} aria-controls="panel-hoja"
+            aria-selected={pestana === p.clave} className={pestana === p.clave ? "on" : ""} onClick={() => irA(p.clave)}>
+            <span className="runa" aria-hidden>{p.runa}</span>
+            {p.nombre}
           </button>
         ))}
+      </nav>
+
+      <div id="panel-hoja" role="tabpanel" aria-labelledby={`tab-${pestana}`} className="flex flex-col gap-5">
+        {pestana === "principal" && <PestanaPrincipal {...props} irA={irA} />}
+        {pestana === "combate" && <PestanaCombate {...props} />}
+        {pestana === "historia" && <PestanaHistoria {...props} />}
+        {pestana === "conjuros" && <PestanaConjuros {...props} />}
       </div>
-
-      <div className="grid grid-cols-3 gap-2">
-        <Dato etiqueta="CA" valor={pj.armor_class} />
-        <Dato etiqueta="Iniciativa" valor={texto(modAttr("dex"))} onClick={() => tirar("Iniciativa", modAttr("dex"))} />
-        <Dato etiqueta="Competencia" valor={texto(prof)} />
-      </div>
-      <p className="apagado -mt-2 text-center">
-        Percepción pasiva: {10 + bonoHab(percepcion)} · Velocidad: {Number(pj.speed_m).toLocaleString("es")} m
-      </p>
-
-      <Tarjeta>
-        <Contador etiqueta="Vida actual" valor={pj.hp_current}
-          onCambio={(d) => guardar({ hp_current: Math.min(pj.hp_max, Math.max(0, pj.hp_current + d)) })} />
-        <Contador etiqueta="Vida máxima" valor={pj.hp_max} onCambio={cambiarMax} />
-        <Contador etiqueta="Clase de armadura" valor={pj.armor_class}
-          onCambio={(d) => guardar({ armor_class: Math.max(0, pj.armor_class + d) })} />
-      </Tarjeta>
-
-      <Tarjeta lista titulo="Salvaciones · toca para tirar">
-        {ATRIBUTOS.map((a) => (
-          <div key={a.clave} className="fila">
-            <button className={`rombo ${pj.proficiencies.saves.includes(a.clave) ? "on" : ""}`}
-              aria-label={`Competencia en salvación de ${a.nombre}`} onClick={() => alternar("saves", a.clave)}><i /></button>
-            <button className="dado" onClick={() => tirar(`Salvación de ${a.nombre}`, bonoSalv(a.clave))}>
-              {a.nombre}<b>{texto(bonoSalv(a.clave))}</b>
-            </button>
-          </div>
-        ))}
-      </Tarjeta>
-
-      <Tarjeta lista titulo="Habilidades · el rombo marca competencia">
-        {HABILIDADES.map((h) => (
-          <div key={h.clave} className="fila">
-            <button className={`rombo ${pj.proficiencies.skills.includes(h.clave) ? "on" : ""}`}
-              aria-label={`Competencia en ${h.nombre}`} onClick={() => alternar("skills", h.clave)}><i /></button>
-            <button className="dado" onClick={() => tirar(h.nombre, bonoHab(h))}>
-              {h.nombre}<b>{texto(bonoHab(h))}</b>
-            </button>
-          </div>
-        ))}
-      </Tarjeta>
 
       <div className="barra">
         {ultima ? (
@@ -230,7 +155,7 @@ function Hoja() {
             <div className={`numero text-5xl ${ultima.nat === 20 ? "resaltado" : ""}`}>{ultima.total}</div>
           </div>
         ) : (
-          <p className="apagado text-center">Toca un atributo, salvación o habilidad para tirar el dado</p>
+          <p className="apagado text-center">Toca una piedra, salvación o habilidad para tirar el dado</p>
         )}
         {salas.length > 0 && (
           <div className="mt-2 flex items-center gap-2">
@@ -244,7 +169,7 @@ function Hoja() {
         )}
         <div className="seg">
           {(["desventaja", "normal", "ventaja"] as Modo[]).map((m) => (
-            <button key={m} className={modo === m ? "on" : ""} onClick={() => setModo(m)}>{m.toUpperCase()}</button>
+            <button key={m} type="button" className={modo === m ? "on" : ""} onClick={() => setModo(m)}>{m.toUpperCase()}</button>
           ))}
         </div>
       </div>

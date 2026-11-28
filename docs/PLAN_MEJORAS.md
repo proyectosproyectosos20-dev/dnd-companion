@@ -34,7 +34,7 @@ Datos útiles ya comprobados: `equipment` es texto (no JSON); `coins` usa las cl
 
 ## Fase 3 · Hoja de personaje
 
-- [ ] **3.1 Pestañas y pestaña Principal simplificada**
+- [x] **3.1 Pestañas y pestaña Principal simplificada**
   > Divide la hoja en 4 pestañas (Principal, Combate, Historia, Conjuros) con pestañas fijas arriba. Simplifica Principal: piedras con runa y modificador grande (la puntuación pequeña), salvaciones y habilidades agrupadas por atributo y plegables, y una explicación corta al mantener pulsado.
 
 - [ ] **3.2 Pestaña Combate**
