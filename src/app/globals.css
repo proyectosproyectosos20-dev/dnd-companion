@@ -41,3 +41,27 @@ body {
 .btn-oro { background: linear-gradient(180deg, #ddb95e, #a98530); color: #151120; }
 .btn-piedra { background: var(--panel); color: var(--gold); }
 .btn-magia { background: transparent; color: var(--teal); border-color: transparent; }
+.campo {
+  width: 100%;
+  min-height: 52px;
+  padding: 0 14px;
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid rgba(207, 167, 79, 0.45);
+  border-radius: 3px;
+  font-family: var(--font-cuerpo), serif;
+  font-size: 18px;
+}
+.campo:focus { outline: 2px solid var(--teal); outline-offset: 2px; }
+.campo {
+  width: 100%;
+  min-height: 52px;
+  padding: 0 14px;
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid rgba(207, 167, 79, 0.45);
+  border-radius: 3px;
+  font-family: var(--font-cuerpo), serif;
+  font-size: 18px;
+}
+.campo:focus { outline: 2px solid var(--teal); outline-offset: 2px; }
