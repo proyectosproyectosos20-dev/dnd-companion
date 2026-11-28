@@ -18,7 +18,7 @@ Datos útiles ya comprobados: `equipment` es texto (no JSON); `coins` usa las cl
 - [x] **1.3 Inicio y entrada**
   > Mejora el inicio: si ya hay sesión, ir directo a Personajes. En el login: botón para mostrar la contraseña, abrir directo en "Crear cuenta" desde el inicio, mensajes de error claros en español y opción "Olvidé mi contraseña" con página para poner una nueva.
 
-- [ ] **1.4 App instalable (PWA)**
+- [x] **1.4 App instalable (PWA)**
   > Convierte Dicehall en una PWA instalable: manifest en español, iconos con el sello rúnico (192, 512 y maskable), color de tema, service worker que guarde la app para abrirla sin internet y una pantalla "Sin conexión". Verifica que Chrome en Android la ofrezca para instalar.
 
 ## Fase 2 · Creación de personajes

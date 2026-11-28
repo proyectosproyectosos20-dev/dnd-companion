@@ -12,7 +12,7 @@
 ## 2. Qué es Dicehall
 
 - **Nombre:** Dicehall. **Idioma:** solo español por ahora.
-- **Objetivo:** app web gratuita e instalable (PWA, pendiente) para jugar D&D en persona (cada quien con su hoja y dados en su dispositivo) o a distancia (sala compartida con tiradas visibles para todos).
+- **Objetivo:** app web gratuita e instalable (PWA, lista desde el paso 1.4) para jugar D&D en persona (cada quien con su hoja y dados en su dispositivo) o a distancia (sala compartida con tiradas visibles para todos).
 - Voz y video siguen en Discord.
 - Contenido de reglas: solo **SRD 5.1** (Creative Commons). No copiar la hoja oficial de Wizards of the Coast, no usar arte ni marcas de Riot Games/Arcane.
 
@@ -45,6 +45,9 @@ src/
     login/page.tsx       modos entrar / registro (?modo=registro) / recuperar contraseña;
                          vuelve a ?siguiente= tras entrar; con sesión salta directo
     nueva-contrasena/page.tsx  destino del enlace de recuperación: pide la contraseña nueva
+    sin-conexion/page.tsx  la muestra el service worker si no hay red y la página no está guardada
+    manifest.ts          manifest de la PWA (nombre, colores, iconos, accesos directos)
+    icon.svg, apple-icon.png   favicon e icono de iOS (convención de archivos de Next.js)
     (privado)/           grupo de rutas con sesión obligatoria (la URL no lleva "(privado)")
       layout.tsx         <Guardian> (protege todo el grupo) + barra de navegación inferior
       personajes/page.tsx          lista de personajes
@@ -62,13 +65,21 @@ src/
     Encabezado.tsx       volver, sobretitulo, titulo, centrado (con adorno de runas)
     Pantalla.tsx         columna principal; centrada, espacioAbajo (para la barra de dados)
     Cargando.tsx         anillo de runas girando
-    Sesion.tsx           Guardian y useUsuario() (usuario con sesión; no llamar getUser en páginas)
+    Sesion.tsx           Guardian y useUsuario() (usuario con sesión; no llamar getUser en páginas).
+                         Usa getSession (local) para que funcione sin internet.
+    AppInstalable.tsx    RegistrarApp (registra /sw.js solo en producción), BotonInstalar,
+                         AvisoSinConexion (franja arriba cuando se pierde la red)
     BarraNavegacion.tsx  Personajes, Salas, Dados, Perfil con iconos rúnicos SVG
     DadosRapidos.tsx     botonera d4…d100 (usada en Dados y en la sala)
     Avisos.tsx           ProveedorAvisos (en layout) y useAviso(): avisar(texto, "info"|"exito"|"error")
   lib/
     dados.ts             dado(caras), compartirTirada(), hora()
     errores.ts           traducirError(): errores de Supabase en español claro
+    instalar.ts          guarda el evento beforeinstallprompt para el botón "Instalar app"
+public/
+  sw.js                  service worker escrito a mano (páginas: red primero; /_next/static:
+                         caché primero). Si cambia su lógica, subir VERSION. No pasa por Supabase.
+  iconos/                sello.svg y sello-maskable.svg (fuente) + PNG 192/512 normales y maskable
     reglas.ts            ATRIBUTOS, HABILIDADES, modificador(), bonoCompetencia(), texto()
     supabase/client.ts   createBrowserClient (@supabase/ssr)
 ```

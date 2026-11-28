@@ -230,6 +230,14 @@ button:not(:disabled), select { cursor: pointer; }
 .con-nav .pantalla-con-barra { padding-bottom: calc(var(--alto-nav) + 18rem); }
 .con-nav .barra { bottom: var(--alto-nav); }
 
+/* ===== Franja "sin conexión" ===== */
+.sin-red {
+  position: sticky; top: 0; z-index: 45;
+  padding: 8px 16px; text-align: center; font-size: 14px;
+  background: #3a2230; color: var(--text);
+  border-bottom: 1px solid var(--danger);
+}
+
 /* ===== Avisos flotantes ===== */
 .avisos {
   position: fixed; top: 12px; left: 0; right: 0; z-index: 50;

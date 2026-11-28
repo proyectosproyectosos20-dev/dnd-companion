@@ -1,6 +1,7 @@
 import Boton from "@/components/Boton";
 import Pantalla from "@/components/Pantalla";
 import RedirigirConSesion from "@/components/RedirigirConSesion";
+import { BotonInstalar } from "@/components/AppInstalable";
 
 export default function Home() {
   return (
@@ -18,6 +19,7 @@ export default function Home() {
       <Boton href="/login">Entrar</Boton>
       <Boton href="/login?modo=registro" variante="piedra">Crear cuenta</Boton>
       <Boton href="#" variante="magia">Jugar rápido, sin sala</Boton>
+      <BotonInstalar />
     </Pantalla>
   );
 }

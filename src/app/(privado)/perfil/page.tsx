@@ -9,6 +9,7 @@ import Cargando from "@/components/Cargando";
 import Encabezado from "@/components/Encabezado";
 import Pantalla from "@/components/Pantalla";
 import { useUsuario } from "@/components/Sesion";
+import { BotonInstalar } from "@/components/AppInstalable";
 import Tarjeta from "@/components/Tarjeta";
 
 export default function Perfil() {
@@ -86,6 +87,7 @@ export default function Perfil() {
         </div>
       </Tarjeta>
 
+      <BotonInstalar />
       <Boton variante="peligro" onClick={salir}>Cerrar sesión</Boton>
     </Pantalla>
   );

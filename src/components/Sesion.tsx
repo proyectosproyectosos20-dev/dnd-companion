@@ -26,8 +26,10 @@ export function Guardian({ children }: { children: ReactNode }) {
     const supabase = createClient();
     const aLogin = () => router.replace(`/login?siguiente=${encodeURIComponent(window.location.pathname)}`);
 
-    supabase.auth.getUser().then(({ data }) => {
-      if (data.user) setUsuario(data.user);
+    // getSession lee la sesión guardada en el dispositivo (funciona sin internet).
+    // Los datos siguen protegidos en Supabase por RLS aunque alguien manipule esto.
+    supabase.auth.getSession().then(({ data }) => {
+      if (data.session) setUsuario(data.session.user);
       else aLogin();
     });
     const { data: escucha } = supabase.auth.onAuthStateChange((evento, sesion) => {
