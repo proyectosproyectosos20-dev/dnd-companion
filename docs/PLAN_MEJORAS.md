@@ -40,7 +40,7 @@ Datos útiles ya comprobados: `equipment` es texto (no JSON); `coins` usa las cl
 - [x] **3.2 Pestaña Combate**
   > Crea la pestaña Combate: vida con botones Daño y Curar que piden la cantidad, vida temporal, CA, iniciativa, velocidad, salvaciones contra muerte, inspiración y condiciones (envenenado, derribado, etc.). Lista de ataques (guardada en `attacks`) con botones para tirar ataque y daño, que también se compartan con la sala.
 
-- [ ] **3.3 Pestaña Historia y equipo**
+- [x] **3.3 Pestaña Historia y equipo**
   > Crea la pestaña Historia: rasgos, ideales, vínculos y defectos (`personality`), trasfondo, alineamiento, notas, equipo (`equipment`, texto) y monedas (`coins`) con botones + y −. Guardado automático con indicador "Guardado".
 
 - [ ] **3.4 Pestaña Conjuros**

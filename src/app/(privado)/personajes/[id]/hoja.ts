@@ -1,6 +1,7 @@
 // Tipos y textos compartidos por las pestañas de la hoja de personaje.
 import { HABILIDADES, bonoCompetencia, modificador, type ClaveAtributo } from "@/lib/reglas";
 import type { Ataque } from "@/lib/combate";
+import type { Monedas } from "@/lib/reglas";
 
 export type Pj = {
   id: string; name: string; race: string; class: string; level: number;
@@ -8,6 +9,9 @@ export type Pj = {
   abilities: Record<string, number>;
   proficiencies: { saves: string[]; skills: string[] };
   hp_max: number; hp_current: number; hp_temp: number; armor_class: number; speed_m: number;
+  personality: { traits?: string; ideals?: string; bonds?: string; flaws?: string } | null;
+  equipment: string | null;
+  coins: Partial<Monedas> | null;
   inspiration: boolean;
   attacks: Ataque[] | null;
   details: Detalles | null;
@@ -20,15 +24,16 @@ export type EstadoCombate = {
   agotamiento?: number;
 };
 
-export type Detalles = { color?: string; emblema?: string; combate?: EstadoCombate } & Record<string, unknown>;
+export type Detalles = { color?: string; emblema?: string; notas?: string; combate?: EstadoCombate } & Record<string, unknown>;
 
 export const COLUMNAS_PJ =
-  "id, name, race, class, level, background, alignment, abilities, proficiencies, hp_max, hp_current, hp_temp, armor_class, speed_m, inspiration, attacks, details";
+  "id, name, race, class, level, background, alignment, abilities, proficiencies, hp_max, hp_current, hp_temp, armor_class, speed_m, inspiration, attacks, personality, equipment, coins, details";
 
 /** Lo que cada pestaña recibe: el personaje, cómo guardarlo y cómo tirar. */
 export type PropsPestana = {
   pj: Pj;
-  guardar: (campos: Partial<Pj>) => void;
+  /** Guarda en la base de datos; devuelve true si salió bien. */
+  guardar: (campos: Partial<Pj>) => Promise<boolean>;
   /** Tira 1d20 + bono (con ventaja/desventaja) y devuelve el dado natural usado. */
   tirar: (etiqueta: string, bono: number) => number;
   /** Tira una fórmula de dados ("1d8+3"); con crítico dobla los dados. */

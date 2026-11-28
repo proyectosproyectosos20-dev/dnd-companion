@@ -70,7 +70,9 @@ src/
                                    automáticas, iniciativa, CA, velocidad, inspiración, ataques
                                    (atacar y daño, crítico dobla dados), condiciones, agotamiento
         EditorAtaque.tsx           crear/cambiar ataque; rellena desde armas SRD
-        PestanaHistoria.tsx        datos básicos (se amplía en 3.3)
+        PestanaHistoria.tsx        trasfondo, alineamiento, personalidad, monedas, equipo, notas;
+                                   guardado automático 0,7 s tras escribir (y al salir) con
+                                   indicador "Guardado"; botón de equipo del Acólito
         PestanaConjuros.tsx        CD y ataque de conjuros o mensaje si no lanza (3.4)
       personajes/[id]/editar/      nombre, color, emblema, raza, clase, trasfondo, alineamiento;
                                    borrar con confirmación escribiendo el nombre
@@ -81,7 +83,8 @@ src/
   components/            piezas visuales reutilizables (usar siempre en vez de repetir clases)
     Boton.tsx            variante oro | piedra | magia | peligro; con href es enlace; prop cargando
     Tarjeta.tsx          titulo, extra, lista (filas sin relleno), href u onClick
-    Campo.tsx            Campo (input), Selector (select) y CampoContrasena (botón Ver/Ocultar)
+    Campo.tsx            Campo (input), Selector (select), AreaTexto (textarea que crece)
+                         y CampoContrasena (botón Ver/Ocultar)
     RedirigirConSesion.tsx  si hay sesión guardada, salta a la ruta indicada
     Encabezado.tsx       volver, sobretitulo, titulo, centrado (con adorno de runas)
     Pantalla.tsx         columna principal; centrada, espacioAbajo (para la barra de dados)
@@ -115,6 +118,7 @@ public/
                          nivelPorXp(), xpParaSubir(); MATRIZ_ESTANDAR, COMPRA_PUNTOS,
                          costePuntos(), atributosFinales(), vidaInicial(),
                          vidaPromedioPorNivel(), conjuros() (CD y ataque);
+                         ALINEAMIENTOS, MONEDAS (ppt, po, pe, pp, pc con valor en po);
                          modificador(), bonoCompetencia(), texto()
     supabase/client.ts   createBrowserClient (@supabase/ssr)
 ```
@@ -146,6 +150,8 @@ La hoja calcula modificadores, bono de competencia, salvaciones, 18 habilidades,
 - `characters.details` guarda `{ raza, subraza, clase, trasfondo, metodo_atributos, atributos_base, color, emblema, combate: { muerte: {exitos, fallos}, condiciones[], agotamiento } }`.
 - `characters.attacks` es una lista de `Ataque` ({ id, nombre, atributo, competente, dano, tipo, extra, notas }). `hp_temp` e `inspiration` se usan en Combate.
 - En `rolls`, las tiradas de daño van con `natural_roll` null.
+- `personality` = { traits, ideals, bonds, flaws }; `equipment` es texto libre; `coins` = { pc, pp, pe, po, ppt }; las notas van en `details.notas`.
+- `guardar()` de la hoja devuelve Promise<boolean> (true si se guardó).
 - Borrar un personaje que está en una sala deja `campaign_members.character_id` en null (el jugador sigue en la sala).
 - `supabase/limpiar_pruebas.sql` (opcional) borra las cuentas `prueba.*@example.com` usadas en pruebas.
 

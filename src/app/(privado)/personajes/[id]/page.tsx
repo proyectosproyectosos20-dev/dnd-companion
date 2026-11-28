@@ -78,6 +78,7 @@ function Hoja() {
     setPj((x) => (x ? { ...x, ...campos } : x));
     const { error } = await supabase.from("characters").update(campos).eq("id", id);
     if (error) avisar("No se pudo guardar: " + error.message, "error");
+    return !error;
   }
 
   function tirar(etiqueta: string, bono: number) {

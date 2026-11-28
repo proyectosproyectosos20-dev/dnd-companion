@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes } from "react";
+import { useId, useState, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from "react";
 
 type ConEtiqueta = { etiqueta?: ReactNode; ayuda?: ReactNode };
 
@@ -51,6 +51,17 @@ export function CampoContrasena({ etiqueta, ayuda, className = "", id, ...resto 
           {visible ? "Ocultar" : "Ver"}
         </button>
       </div>
+    </Envoltura>
+  );
+}
+
+// Texto de varias líneas que crece con lo escrito.
+export function AreaTexto({ etiqueta, ayuda, className = "", id, ...resto }: ConEtiqueta & TextareaHTMLAttributes<HTMLTextAreaElement>) {
+  const auto = useId();
+  const clave = id ?? auto;
+  return (
+    <Envoltura id={clave} etiqueta={etiqueta} ayuda={ayuda}>
+      <textarea id={clave} rows={3} className={`campo area ${className}`.trim()} {...resto} />
     </Envoltura>
   );
 }

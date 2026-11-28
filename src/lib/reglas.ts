@@ -359,6 +359,26 @@ export const TRASFONDOS: Trasfondo[] = [
   },
 ];
 
+export const ALINEAMIENTOS = [
+  "Legal bueno", "Neutral bueno", "Caótico bueno",
+  "Legal neutral", "Neutral", "Caótico neutral",
+  "Legal malvado", "Neutral malvado", "Caótico malvado",
+];
+
+// ===================================================================
+// Monedas (1 po = 10 pp = 100 pc; 1 pe = 5 pp; 1 ppt = 10 po)
+// ===================================================================
+
+export const MONEDAS = [
+  { clave: "ppt", nombre: "Platino", corto: "ppt", valorPo: 10, color: "#e6e6ee" },
+  { clave: "po", nombre: "Oro", corto: "po", valorPo: 1, color: "#e4c26a" },
+  { clave: "pe", nombre: "Electro", corto: "pe", valorPo: 0.5, color: "#cfd89a" },
+  { clave: "pp", nombre: "Plata", corto: "pp", valorPo: 0.1, color: "#c8ccd8" },
+  { clave: "pc", nombre: "Cobre", corto: "pc", valorPo: 0.01, color: "#d08a5a" },
+] as const;
+
+export type Monedas = Record<(typeof MONEDAS)[number]["clave"], number>;
+
 // ===================================================================
 // Experiencia y niveles
 // ===================================================================

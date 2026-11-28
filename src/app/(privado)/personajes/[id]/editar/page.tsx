@@ -3,7 +3,7 @@
 import { Suspense, useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
-import { CLASES, RAZAS, clase as buscarClase, raza as buscarRaza } from "@/lib/reglas";
+import { ALINEAMIENTOS, CLASES, RAZAS, clase as buscarClase, raza as buscarRaza } from "@/lib/reglas";
 import { COLORES, EMBLEMAS, simbolo } from "@/lib/apariencia";
 import { useAviso } from "@/components/Avisos";
 import Boton from "@/components/Boton";
@@ -13,12 +13,6 @@ import Emblema from "@/components/Emblema";
 import Encabezado from "@/components/Encabezado";
 import Pantalla from "@/components/Pantalla";
 import Tarjeta from "@/components/Tarjeta";
-
-const ALINEAMIENTOS = [
-  "Legal bueno", "Neutral bueno", "Caótico bueno",
-  "Legal neutral", "Neutral", "Caótico neutral",
-  "Legal malvado", "Neutral malvado", "Caótico malvado",
-];
 
 type Datos = {
   name: string; race: string; class: string; background: string; alignment: string;
