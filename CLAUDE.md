@@ -23,6 +23,8 @@
 - **Supabase (Free):** proyecto `dnd-companion`. Auth por correo y contraseña, con **Confirm email apagado** (solo para la alfa).
 - **Next.js 16.4.6** (App Router, Turbopack), **React**, **TypeScript**, **Tailwind CSS**, Node 24.
 - Variables de entorno: `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_ANON_KEY`, en `.env.local` y en Vercel (Settings → Environment Variables).
+  - **Lección aprendida (28-nov-2026):** en Vercel estaban como `SUPABASE_URL` y `SUPABASE_ANON_KEY` (sin `NEXT_PUBLIC_`), así que todos los despliegues fallaban con "Your project's URL and Key are required". Se crearon con el nombre correcto usando la CLI (`npx vercel env add`). Las viejas sin prefijo no se usan.
+  - URL de producción: `https://dnd-companion-lac.vercel.app`. El Codespace está enlazado al proyecto de Vercel (carpeta `.vercel/`, ignorada por git).
 - Supabase → Authentication → URL Configuration: Site URL con el enlace de Vercel, y Redirect URLs para Vercel, `http://localhost:3000/**` y `https://*.app.github.dev/**`.
 - **Correos de Supabase:** sin un servicio de correo propio (SMTP), Supabase solo entrega correos a los miembros del equipo del proyecto y con un límite de pocos por hora. Por eso "Olvidé mi contraseña" no llegará a los jugadores hasta hacer el paso 6.4. La URL `/nueva-contrasena` debe estar permitida en Redirect URLs (los patrones `/**` ya la cubren).
 - Límites a recordar: Supabase gratis se pausa tras 1 semana sin uso; Codespaces da 120 horas-núcleo y 15 GB al mes (detener el Codespace al terminar).
