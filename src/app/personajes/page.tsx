@@ -51,12 +51,12 @@ export default function Personajes() {
       )}
 
       {lista.map((p) => (
-        <div key={p.id} className="tarjeta">
+        <Link key={p.id} href={`/personajes/${p.id}`} className="tarjeta">
           <div className="titulo text-2xl">{p.name}</div>
           <div style={{ color: "var(--muted)" }}>
             {[p.race, p.class].filter(Boolean).join(" · ") || "Sin raza ni clase"} · Nivel {p.level}
           </div>
-        </div>
+        </Link>
       ))}
 
       <Link href="/personajes/nuevo" className="btn btn-oro">Crear personaje</Link>

@@ -53,18 +53,6 @@ body {
   font-size: 18px;
 }
 .campo:focus { outline: 2px solid var(--teal); outline-offset: 2px; }
-.campo {
-  width: 100%;
-  min-height: 52px;
-  padding: 0 14px;
-  background: var(--panel);
-  color: var(--text);
-  border: 1px solid rgba(207, 167, 79, 0.45);
-  border-radius: 3px;
-  font-family: var(--font-cuerpo), serif;
-  font-size: 18px;
-}
-.campo:focus { outline: 2px solid var(--teal); outline-offset: 2px; }
 .tarjeta {
   display: block;
   width: 100%;
@@ -81,3 +69,38 @@ body {
   text-transform: uppercase;
   color: var(--gold);
 }
+.piedra {
+  position: absolute; width: 80px; height: 80px; border: 0; padding: 0;
+  background: linear-gradient(150deg, #e4c26a, #8a6a28); cursor: pointer; color: var(--text);
+}
+.piedra > span {
+  position: absolute; inset: 2px; display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  background: radial-gradient(circle at 50% 30%, #2d2742, #1b1727);
+}
+.pa, .pa > span { clip-path: polygon(10% 8%, 40% 0, 72% 5%, 97% 20%, 100% 56%, 89% 90%, 58% 100%, 22% 95%, 2% 73%, 0 34%); }
+.pb, .pb > span { clip-path: polygon(6% 22%, 28% 3%, 64% 0, 94% 12%, 100% 48%, 93% 82%, 66% 100%, 30% 97%, 4% 80%, 0 50%); }
+.piedra .mod { font-family: var(--font-numeros), serif; font-weight: 700; font-size: 24px; line-height: 1.1; color: var(--teal); text-shadow: 0 0 10px rgba(134, 224, 212, 0.5); }
+.piedra small { font-size: 12px; color: var(--muted); }
+.vida {
+  position: absolute; left: 105px; top: 105px; width: 120px; height: 120px;
+  background: linear-gradient(150deg, #a8f0e4, #3e8f85);
+  clip-path: polygon(14% 4%, 60% 0, 92% 16%, 100% 58%, 84% 94%, 40% 100%, 6% 80%, 0 34%);
+}
+.vida > span {
+  position: absolute; inset: 2px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  clip-path: polygon(14% 4%, 60% 0, 92% 16%, 100% 58%, 84% 94%, 40% 100%, 6% 80%, 0 34%);
+  background: radial-gradient(circle at 50% 35%, #3b3356, #1b1727);
+}
+.numero { font-family: var(--font-numeros), serif; font-weight: 700; }
+.fila { display: flex; align-items: center; border-top: 1px solid rgba(207, 167, 79, 0.2); }
+.fila .dado { flex: 1; display: flex; justify-content: space-between; align-items: center; min-height: 44px; padding: 0 14px 0 0; background: none; border: 0; color: var(--text); font-size: 17px; }
+.fila .dado b { font-family: var(--font-numeros), serif; font-size: 20px; color: var(--teal); }
+.rombo { width: 44px; height: 44px; background: none; border: 0; display: flex; align-items: center; justify-content: center; }
+.rombo i { width: 10px; height: 10px; transform: rotate(45deg); border: 1.5px solid var(--gold); }
+.rombo.on i { background: var(--gold); }
+.mini { width: 44px; height: 44px; background: var(--panel); color: var(--gold); border: 1px solid rgba(207, 167, 79, 0.5); border-radius: 3px; font-size: 22px; }
+.barra { position: fixed; left: 0; right: 0; bottom: 0; padding: 12px 20px 18px; background: #100c1a; border-top: 1px solid rgba(207, 167, 79, 0.5); }
+.seg { display: flex; margin-top: 10px; background: var(--panel); border: 1px solid rgba(207, 167, 79, 0.35); border-radius: 3px; padding: 3px; }
+.seg button { flex: 1; min-height: 40px; border: 0; background: none; color: var(--muted); font-family: var(--font-numeros), serif; font-weight: 700; font-size: 12px; }
+.seg button.on { background: var(--gold); color: #151120; }

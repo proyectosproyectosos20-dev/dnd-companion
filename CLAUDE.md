@@ -1,0 +1,96 @@
+# Dicehall: contexto del proyecto (traspaso)
+
+> Pega este documento al inicio de un chat nuevo, o guárdalo en la raíz del repositorio como `CLAUDE.md` para que Claude Code lo lea solo.
+
+## 1. Quién es el usuario y cómo trabajar con él
+
+- Habla **español**. Es principiante en programación y programa desde una **tableta Android (Lenovo) con teclado**, usando **GitHub Codespaces** en Chrome.
+- El proyecto es para jugar **D&D 5e** con amigos adolescentes que empiezan. Debe ser fácil de entender y usar.
+- Estilo de ayuda que ha funcionado: **pasos numerados y cortos**, un paso a la vez, código completo para pegar (no fragmentos sueltos, porque al pegar partes se cortó un archivo), y pedir captura cuando hay un error.
+- Nunca pedir ni mostrar llaves secretas. Solo las llaves públicas van en `.env.local` y en Vercel.
+
+## 2. Qué es Dicehall
+
+- **Nombre:** Dicehall. **Idioma:** solo español por ahora.
+- **Objetivo:** app web gratuita e instalable (PWA, pendiente) para jugar D&D en persona (cada quien con su hoja y dados en su dispositivo) o a distancia (sala compartida con tiradas visibles para todos).
+- Voz y video siguen en Discord.
+- Contenido de reglas: solo **SRD 5.1** (Creative Commons). No copiar la hoja oficial de Wizards of the Coast, no usar arte ni marcas de Riot Games/Arcane.
+
+## 3. Pila tecnológica y cuentas
+
+- **GitHub:** repo privado `dnd-companion` (cuenta con verificación en dos pasos).
+- **Vercel (Hobby):** despliegue automático en cada `Sync Changes`. Ya tiene el proyecto importado.
+- **Supabase (Free):** proyecto `dnd-companion`. Auth por correo y contraseña, con **Confirm email apagado** (solo para la alfa).
+- **Next.js 16.4.6** (App Router, Turbopack), **React**, **TypeScript**, **Tailwind CSS**, Node 24.
+- Variables de entorno: `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_ANON_KEY`, en `.env.local` y en Vercel (Settings → Environment Variables).
+- Supabase → Authentication → URL Configuration: Site URL con el enlace de Vercel, y Redirect URLs para Vercel, `http://localhost:3000/**` y `https://*.app.github.dev/**`.
+- Límites a recordar: Supabase gratis se pausa tras 1 semana sin uso; Codespaces da 120 horas-núcleo y 15 GB al mes (detener el Codespace al terminar).
+
+## 4. Estructura del código (estado actual)
+
+El proyecto usa `src/`. En `tsconfig.json` el atajo es `"@/*": ["./src/*"]`. (Hubo un problema por tener una carpeta `app` suelta en la raíz además de `src/app`; ya se unificó en `src/app`.)
+
+```
+src/
+  app/
+    globals.css          estilos globales y clases: .titulo .btn .btn-oro .btn-piedra
+                         .btn-magia .campo .tarjeta .etiqueta .piedra .vida .numero
+                         .fila .rombo .mini .barra .seg
+    layout.tsx           fuentes: Uncial Antiqua (--font-titulo), Cinzel (--font-numeros),
+                         Alegreya (--font-cuerpo)
+    page.tsx             inicio con sello rúnico y botones
+    login/page.tsx       entrar / crear cuenta (correo y contraseña)
+    personajes/page.tsx  lista de personajes del usuario
+    personajes/nuevo/page.tsx   formulario de creación (nivel 1)
+    personajes/[id]/page.tsx    hoja de personaje con dados (envuelta en Suspense)
+  lib/
+    reglas.ts            ATRIBUTOS, HABILIDADES, modificador(), bonoCompetencia(), texto()
+    supabase/client.ts   createBrowserClient (@supabase/ssr)
+```
+
+La hoja actual calcula modificadores, bono de competencia por nivel, salvaciones, 18 habilidades, iniciativa y percepción pasiva; permite marcar competencias, editar vida actual/máxima y CA, y tira d20 con ventaja o desventaja (resultado mostrado en una barra inferior). **Las tiradas aún no se comparten ni se guardan.**
+
+## 5. Base de datos (Supabase, esquema `public`)
+
+**Ya creadas y probadas**
+- `profiles` (id → auth.users, display_name). Se llena con un trigger al registrarse.
+- `characters`: `owner_id`, `name`, `race`, `class`, `background`, `alignment`, `level` (1-20), `experience`, `abilities` (jsonb: str, dex, con, int, wis, cha), `proficiencies` (jsonb: saves[], skills[]), `hp_max`, `hp_current`, `hp_temp`, `armor_class`, `speed_m`, `inspiration`, `attacks`, `equipment`, `coins`, `personality`, `details`, `spells`, `overrides` (ajustes manuales), `created_at`, `updated_at`.
+- RLS activo: cada usuario ve y edita solo lo suyo (verificado con una segunda cuenta).
+- **Lección aprendida:** además de RLS hay que dar `GRANT` a `authenticated`. Sin eso aparece "permission denied for table".
+
+**Script entregado, pendiente de confirmar que se ejecutó** (Parte 1 de salas)
+- `campaigns` (name, code único de 6 caracteres, dm_id, progress_mode 'xp' o 'hitos').
+- `campaign_members` (campaign_id, user_id, character_id).
+- `rolls` (campaign_id, user_id, character_name, label, detail, total, natural_roll) con **Realtime** activado.
+- Funciones `is_member(uuid)`, `create_campaign(p_name)` y `join_campaign(p_code)` (security definer, sin acceso anónimo).
+- Políticas: solo miembros o DM ven salas, miembros y tiradas; solo se tira a nombre propio en salas propias.
+- Verificar con: `select tablename, rowsecurity from pg_tables where schemaname='public' and tablename in ('campaigns','campaign_members','rolls');` (deben salir 3 filas con `true`).
+
+## 6. Decisiones de producto
+
+- **Versión 1 (alfa):** cuentas, hoja de personaje, dados virtuales, salas con código, modo presencial y remoto, panel básico del DM, diseño responsivo/PWA.
+- **Fuera por ahora:** creador guiado paso a paso, guía de reglas interactiva, mapas con fichas, bestiario/SRD completo, voz y video, otros idiomas.
+- **Cálculo automático con ajuste manual** (campo `overrides`).
+- **Niveles:** personaje nuevo en nivel 1; opción "Avanzado" para crear de nivel superior con aprobación del DM.
+- **Experiencia:** solo la da el DM. Dos modos por campaña: por XP (sube solo con la tabla oficial: 300, 900, 2700...) o por hitos (el DM sube el nivel directo). Al subir de nivel se recalculan competencia, salvaciones, habilidades y CD de conjuros, y se avisa al jugador de sus pendientes.
+- **Hoja con 4 pestañas:** Principal, Combate, Personaje/Historia, Conjuros.
+
+## 7. Estilo visual
+
+Referencias: **boceto A** (Hextech dorado con cian, esquinas HUD) y **boceto B** (astrolabio rúnico). La app usa la versión B final: runas, piedras talladas irregulares y pocos círculos.
+
+- Fondo `#151120`, panel `#1e1a2b`, oro `#cfa74f`, teal `#86e0d4`, texto `#efe4cc`, apagado `#b3a98f`.
+- Títulos Uncial Antiqua, números Cinzel, texto Alegreya, runas Noto Sans Runic.
+- Atributos como piedras de 10 lados alrededor de un anillo, con la vida en el centro. Runas por atributo: Fuerza ᚢ, Destreza ᚱ, Constitución ᛁ, Inteligencia ᚨ, Sabiduría ᛞ, Carisma ᚠ.
+- Enlaces a los bocetos (privados de la cuenta original, pueden no abrir en otra): A `https://claude.ai/artifact/5X9k46hn7ULv9c8c8uYXuz` · B `https://claude.ai/artifact/JgXUVS7d51ozsxYxRufFyh`.
+
+## 8. Pendientes, en orden
+
+1. Confirmar que el SQL de salas se ejecutó (consulta de la sección 5).
+2. **Parte 2 de salas:** pantallas para crear sala y unirse con código (usando `create_campaign` y `join_campaign`), pantalla de sala con jugadores y personaje elegido, historial de tiradas en tiempo real (Supabase Realtime sobre `rolls`) y botón en la hoja para compartir cada tirada con la sala.
+3. **Simplificar la hoja:** el usuario la encontró algo confusa (piedras con modificador y puntuación, barra de resultado, lista de salvaciones y habilidades). Pedirle cuál parte y rediseñar.
+4. Corregir seguridad: ahora el dueño puede editar su propio nivel y XP; debe controlarlos solo el DM dentro de una campaña.
+5. Panel del DM: ver hojas de jugadores, XP o nivel, iniciativa.
+6. Pestañas de la hoja (Combate, Historia, Conjuros), ajuste manual de valores calculados, ataques, equipo y monedas.
+7. Modo rápido sin sala (presencial) y creador con opción "Avanzado".
+8. PWA instalable, login con Google, reactivar la confirmación de correo con un servicio de correo propio.
