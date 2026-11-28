@@ -96,6 +96,8 @@ Referencias: **boceto A** (Hextech dorado con cian, esquinas HUD) y **boceto B**
 
 ## 8. Pendientes, en orden
 
+> El plan detallado de mejoras, con un prompt por paso, está en `docs/PLAN_MEJORAS.md`.
+
 1. ~~Confirmar SQL de salas~~ (hecho). ~~Parte 2 de salas: pantallas~~ (hecho). SQL parte 2 ejecutado. Falta: probar con amigos.
 3. **Simplificar la hoja:** el usuario la encontró algo confusa (piedras con modificador y puntuación, barra de resultado, lista de salvaciones y habilidades). Pedirle cuál parte y rediseñar.
 4. Corregir seguridad: ahora el dueño puede editar su propio nivel y XP; debe controlarlos solo el DM dentro de una campaña.
