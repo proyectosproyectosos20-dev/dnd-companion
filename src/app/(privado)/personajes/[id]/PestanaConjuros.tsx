@@ -6,7 +6,7 @@ import { Pulsable } from "@/components/Ayuda";
 import Boton from "@/components/Boton";
 import Tarjeta from "@/components/Tarjeta";
 import EditorConjuro from "./EditorConjuro";
-import type { PropsPestana } from "./hoja";
+import { ajuste, calculos, type PropsPestana } from "./hoja";
 
 const nombreAttr = (k: string) => ATRIBUTOS.find((a) => a.clave === k)!.nombre;
 
@@ -36,6 +36,9 @@ export default function PestanaConjuros({ pj, guardar, tirar, tirarDados }: Prop
   );
 
   const mod = modificador(pj.abilities[datos.atributo] ?? 10);
+  const calc = calculos(pj);
+  const cd = calc.valor("cd_conjuros", datos.cd);
+  const atq = calc.valor("ataque_conjuros", datos.ataque);
   const attr = nombreAttr(datos.atributo);
   const pacto = c.conjuros.tipo === "pacto";
   const tabla = espacios(c, pj.level);
@@ -62,7 +65,7 @@ export default function PestanaConjuros({ pj, guardar, tirar, tirarDados }: Prop
     const n = candidatos[0];
     marcar(n, (usados[n] ?? 0) + 1);
     avisar(n === x.nivel ? `Lanzas ${x.nombre}: gastas un espacio de nivel ${n}.` : `Lanzas ${x.nombre} con un espacio de nivel ${n}.`, "info");
-    if (x.tipo === "salvacion" && x.salvacion) avisar(`Los objetivos tiran salvación de ${nombreAttr(x.salvacion)} contra CD ${datos!.cd}.`, "info");
+    if (x.tipo === "salvacion" && x.salvacion) avisar(`Los objetivos tiran salvación de ${nombreAttr(x.salvacion)} contra CD ${cd}.`, "info");
   }
 
   function guardarConjuro(x: Conjuro) {
@@ -75,15 +78,21 @@ export default function PestanaConjuros({ pj, guardar, tirar, tirarDados }: Prop
     <>
       <div className="grid grid-cols-2 gap-2">
         <Pulsable className="tarjeta tarjeta-bloque items-center gap-0! text-center!"
-          ayuda={{ titulo: "CD de salvación de conjuros", texto: `Lo que tus enemigos deben igualar o superar para resistir tus conjuros. Es 8 + competencia + modificador de ${attr}.` }}>
+          ayuda={{
+            titulo: "CD de salvación de conjuros", texto: `Lo que tus enemigos deben igualar o superar para resistir tus conjuros. Es 8 + competencia + modificador de ${attr}.`,
+            ajuste: ajuste(pj, guardar, "cd_conjuros", datos.cd, false),
+          }}>
           <span className="etiqueta">CD de conjuros</span>
-          <span className="numero text-3xl">{datos.cd}</span>
+          <span className={`numero text-3xl ${calc.manual("cd_conjuros") ? "manual" : ""}`}>{cd}</span>
         </Pulsable>
         <Pulsable className="tarjeta tarjeta-bloque items-center gap-0! text-center!"
-          onTocar={() => tirar("Ataque de conjuro", datos.ataque)}
-          ayuda={{ titulo: "Ataque de conjuro", texto: "Lo que sumas al d20 cuando un conjuro pide tirada de ataque. Toca para tirarlo." }}>
+          onTocar={() => tirar("Ataque de conjuro", atq)}
+          ayuda={{
+            titulo: "Ataque de conjuro", texto: "Lo que sumas al d20 cuando un conjuro pide tirada de ataque. Toca para tirarlo.",
+            ajuste: ajuste(pj, guardar, "ataque_conjuros", datos.ataque),
+          }}>
           <span className="etiqueta">Ataque</span>
-          <span className="numero resaltado text-3xl">{texto(datos.ataque)}</span>
+          <span className={`numero resaltado text-3xl ${calc.manual("ataque_conjuros") ? "manual" : ""}`}>{texto(atq)}</span>
         </Pulsable>
       </div>
 
@@ -151,8 +160,8 @@ export default function PestanaConjuros({ pj, guardar, tirar, tirarDados }: Prop
                   <div className="min-w-0">
                     <div className="text-lg font-bold">{x.nombre}</div>
                     <div className="apagado text-xs">
-                      {x.tipo === "ataque" && `Ataque ${texto(datos.ataque)}`}
-                      {x.tipo === "salvacion" && x.salvacion && `Salvación de ${nombreAttr(x.salvacion)} CD ${datos.cd}`}
+                      {x.tipo === "ataque" && `Ataque ${texto(atq)}`}
+                      {x.tipo === "salvacion" && x.salvacion && `Salvación de ${nombreAttr(x.salvacion)} CD ${cd}`}
                       {x.formula && `${x.tipo !== "otro" ? " · " : ""}${formulaConNivel(x.formula, x.nivel === 0, pj.level, mod)}`}
                     </div>
                     {x.descripcion && <div className="mt-0.5 text-sm">{x.descripcion}</div>}
@@ -173,7 +182,7 @@ export default function PestanaConjuros({ pj, guardar, tirar, tirarDados }: Prop
                   )}
                   {x.tipo === "ataque" && (
                     <button type="button" className="btn btn-piedra min-h-10! w-auto! flex-1 text-xs!"
-                      aria-label={`Tirar ataque de ${x.nombre}`} onClick={() => tirar(`Ataque: ${x.nombre}`, datos.ataque)}>Ataque</button>
+                      aria-label={`Tirar ataque de ${x.nombre}`} onClick={() => tirar(`Ataque: ${x.nombre}`, atq)}>Ataque</button>
                   )}
                   {x.formula && (
                     <button type="button" className="btn btn-piedra min-h-10! w-auto! flex-1 text-xs!"

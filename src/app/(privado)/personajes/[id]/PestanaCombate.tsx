@@ -6,7 +6,8 @@ import { Pulsable } from "@/components/Ayuda";
 import Boton from "@/components/Boton";
 import Tarjeta from "@/components/Tarjeta";
 import EditorAtaque from "./EditorAtaque";
-import { AYUDA, calculos, type EstadoCombate, type PropsPestana } from "./hoja";
+import Descansos from "./Descansos";
+import { AYUDA, ajuste, calculos, type EstadoCombate, type PropsPestana } from "./hoja";
 
 type Accion = "dano" | "curar" | "temp";
 
@@ -171,6 +172,8 @@ export default function PestanaCombate({ pj, guardar, tirar, tirarDados }: Props
         )}
       </Tarjeta>
 
+      <Descansos pj={pj} guardar={guardar} tirar={tirar} tirarDados={tirarDados} />
+
       {/* ===== Salvaciones contra muerte ===== */}
       {(caido || muerte.exitos > 0 || muerte.fallos > 0) && (
         <Tarjeta titulo={<span className={caido ? "peligro" : ""}>Salvaciones contra muerte</span>} className={caido ? "border-[var(--danger)]!" : ""}>
@@ -188,10 +191,11 @@ export default function PestanaCombate({ pj, guardar, tirar, tirarDados }: Props
 
       {/* ===== Datos rápidos ===== */}
       <div className="grid grid-cols-3 gap-2">
-        <Pulsable ayuda={AYUDA.iniciativa} onTocar={() => tirar("Iniciativa", c.mod("dex"))}
+        <Pulsable ayuda={{ ...AYUDA.iniciativa, ajuste: ajuste(pj, guardar, "iniciativa", c.iniciativaAuto) }}
+          onTocar={() => tirar("Iniciativa", c.iniciativa)}
           className="tarjeta tarjeta-bloque items-center gap-0! p-2.5! text-center!">
           <span className="etiqueta">Iniciativa</span>
-          <span className="numero resaltado text-2xl">{texto(c.mod("dex"))}</span>
+          <span className={`numero resaltado text-2xl ${c.manual("iniciativa") ? "manual" : ""}`}>{texto(c.iniciativa)}</span>
         </Pulsable>
         <Pulsable ayuda={AYUDA.ca} className="tarjeta tarjeta-bloque items-center gap-0! p-2.5! text-center!">
           <span className="etiqueta">CA</span>

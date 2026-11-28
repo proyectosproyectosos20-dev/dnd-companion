@@ -63,13 +63,16 @@ src/
       personajes/[id]/             hoja con 4 pestañas fijas arriba y barra de dados común
         page.tsx                   carga, guardar() (funcional), tirar() d20 que devuelve el
                                    natural, tirarDados() fórmulas; ambos comparten en la sala
-        hoja.ts                    tipo Pj, COLUMNAS_PJ, calculos(), textos AYUDA
+        hoja.ts                    tipo Pj, COLUMNAS_PJ, calculos() (aplica overrides),
+                                   ajuste() para el panel manual, textos AYUDA
         PestanaPrincipal.tsx       piedras (runa + modificador grande), datos, grupos
                                    plegables por atributo con salvación y habilidades
         PestanaCombate.tsx         vida (Daño/Curar/Temporal), salvaciones contra muerte
                                    automáticas, iniciativa, CA, velocidad, inspiración, ataques
                                    (atacar y daño, crítico dobla dados), condiciones, agotamiento
         EditorAtaque.tsx           crear/cambiar ataque; rellena desde armas SRD
+        Descansos.tsx              (dentro de Combate) corto: dados de golpe y pacto del brujo;
+                                   largo: vida, espacios, mitad de dados, −1 agotamiento
         PestanaHistoria.tsx        trasfondo, alineamiento, personalidad, monedas, equipo, notas;
                                    guardado automático 0,7 s tras escribir (y al salir) con
                                    indicador "Guardado"; botón de equipo del Acólito
@@ -99,7 +102,8 @@ src/
     BarraNavegacion.tsx  Personajes, Salas, Dados, Perfil con iconos rúnicos SVG
     DadosRapidos.tsx     botonera d4…d100 (usada en Dados y en la sala)
     Opcion.tsx           tarjeta elegible (radio o checkbox; prop compacta)
-    Ayuda.tsx            ProveedorAyuda + Pulsable: tocar = acción; mantener 0,5 s = explicación
+    Ayuda.tsx            ProveedorAyuda + Pulsable: tocar = acción; mantener 0,5 s = explicación;
+                         si la ayuda trae `ajuste`, muestra el panel para fijar el valor a mano
     Emblema.tsx          piedra de 10 lados con inicial o runa en el color del personaje
     Avisos.tsx           ProveedorAvisos (en layout) y useAviso(): avisar(texto, "info"|"exito"|"error")
   lib/
@@ -158,6 +162,8 @@ La hoja calcula modificadores, bono de competencia, salvaciones, 18 habilidades,
 - `personality` = { traits, ideals, bonds, flaws }; `equipment` es texto libre; `coins` = { pc, pp, pe, po, ppt }; las notas van en `details.notas`.
 - `guardar()` de la hoja devuelve Promise<boolean> (true si se guardó).
 - `spells` = { lista: Conjuro[], usados: { "1": 2 } } (espacios gastados por nivel).
+- `overrides` = valores fijados a mano: claves "competencia", "iniciativa", "pasiva", "salv:<attr>", "hab:<habilidad>", "cd_conjuros", "ataque_conjuros". Se marcan con ✎ (clase CSS `.manual`). Las puntuaciones de atributo se cambian directamente en `abilities`.
+- `details.dados_golpe_usados` cuenta los dados de golpe gastados.
 - Borrar un personaje que está en una sala deja `campaign_members.character_id` en null (el jugador sigue en la sala).
 - `supabase/limpiar_pruebas.sql` (opcional) borra las cuentas `prueba.*@example.com` usadas en pruebas.
 

@@ -2,7 +2,35 @@
 
 import { createContext, useContext, useEffect, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from "react";
 
-export type TextoAyuda = { titulo: string; texto: string };
+/** Ajuste manual opcional: el valor calculado, el fijado a mano (si hay) y cómo guardarlo (null = volver a automático). */
+export type Ajuste = { calculado: number; actual?: number; conSigno?: boolean; guardar: (v: number | null) => Promise<boolean> | void };
+export type TextoAyuda = { titulo: string; texto: string; ajuste?: Ajuste };
+
+const conSigno = (n: number, signo = true) => (signo && n >= 0 ? `+${n}` : `${n}`);
+
+function PanelAjuste({ ajuste, cerrar }: { ajuste: Ajuste; cerrar: () => void }) {
+  const [valor, setValor] = useState(String(ajuste.actual ?? ajuste.calculado));
+  const n = Number(valor);
+  const valido = valor.trim() !== "" && Number.isInteger(n) && Math.abs(n) <= 99;
+  return (
+    <form className="mt-4 flex flex-col gap-2 border-t border-[var(--borde-suave)] pt-4"
+      onSubmit={(e) => { e.preventDefault(); if (valido) { ajuste.guardar(n); cerrar(); } }}>
+      <p className="text-sm">
+        <span className="apagado">Automático: </span><b className="numero">{conSigno(ajuste.calculado, ajuste.conSigno)}</b>
+        {ajuste.actual !== undefined && <> · <span className="text-[var(--gold)]">ahora a mano: <b className="numero">{conSigno(ajuste.actual, ajuste.conSigno)}</b> ✎</span></>}
+      </p>
+      <label htmlFor="ajuste-manual" className="etiqueta">Ajustar a mano (si tu DM lo indica o tienes un objeto mágico)</label>
+      <div className="flex gap-2">
+        <input id="ajuste-manual" type="number" inputMode="numeric" className="campo numero w-24! text-center"
+          value={valor} onChange={(e) => setValor(e.target.value)} />
+        <button type="submit" className="btn btn-oro flex-1" disabled={!valido}>Fijar</button>
+      </div>
+      {ajuste.actual !== undefined && (
+        <button type="button" className="btn btn-magia" onClick={() => { ajuste.guardar(null); cerrar(); }}>Volver a automático</button>
+      )}
+    </form>
+  );
+}
 
 const Contexto = createContext<(a: TextoAyuda) => void>(() => {});
 
@@ -14,7 +42,7 @@ export function ProveedorAyuda({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!ayuda) return;
-    cerrar.current?.focus();
+    if (!ayuda.ajuste) cerrar.current?.focus();
     const esc = (e: KeyboardEvent) => e.key === "Escape" && setAyuda(null);
     window.addEventListener("keydown", esc);
     return () => window.removeEventListener("keydown", esc);
@@ -28,6 +56,7 @@ export function ProveedorAyuda({ children }: { children: ReactNode }) {
           <div className="ayuda" role="dialog" aria-modal="true" aria-labelledby="ayuda-titulo" onClick={(e) => e.stopPropagation()}>
             <h2 id="ayuda-titulo" className="titulo text-2xl">{ayuda.titulo}</h2>
             <p className="mt-2">{ayuda.texto}</p>
+            {ayuda.ajuste && <PanelAjuste ajuste={ayuda.ajuste} cerrar={() => setAyuda(null)} />}
             <button ref={cerrar} type="button" className="btn btn-piedra mt-4" onClick={() => setAyuda(null)}>Entendido</button>
           </div>
         </div>

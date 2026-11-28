@@ -46,7 +46,7 @@ Datos útiles ya comprobados: `equipment` es texto (no JSON); `coins` usa las cl
 - [x] **3.4 Pestaña Conjuros**
   > Crea la pestaña Conjuros (guardada en `spells`): CD de salvación y bono de ataque calculados según la clase, espacios de conjuro por nivel para marcar usados, y lista de conjuros conocidos/preparados con nivel y descripción corta. Si la clase no lanza conjuros, muestra un mensaje amable.
 
-- [ ] **3.5 Descansos y ajustes manuales**
+- [x] **3.5 Descansos y ajustes manuales**
   > Agrega Descanso corto (gastar dados de golpe) y Descanso largo (recupera vida y espacios). Agrega ajuste manual de cualquier valor calculado usando `overrides`, marcado con un pequeño símbolo para saber que no es automático.
 
 ## Fase 4 · Dados

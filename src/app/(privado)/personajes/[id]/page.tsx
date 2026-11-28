@@ -100,7 +100,7 @@ function Hoja() {
 
   function tirarDados(etiqueta: string, formula: string, critico = false) {
     const r = tirarFormula(formula, critico);
-    if (!r) { avisar(`No entiendo la fórmula "${formula}". Usa algo como 1d8+3.`, "error"); return; }
+    if (!r) { avisar(`No entiendo la fórmula "${formula}". Usa algo como 1d8+3.`, "error"); return null; }
     const total = Math.max(0, r.total);
     const nombre = critico ? `${etiqueta} (crítico)` : etiqueta;
     setUltima({ etiqueta: nombre, total, detalle: r.detalle, nat: 0 });
@@ -110,6 +110,7 @@ function Hoja() {
         detail: r.detalle, total, natural_roll: null,
       }).then((e) => avisar(e, "error"));
     }
+    return total;
   }
 
   function irA(p: string) {

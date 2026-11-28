@@ -1,15 +1,15 @@
 import { ATRIBUTOS, HABILIDADES, texto } from "@/lib/reglas";
-import { Pulsable } from "@/components/Ayuda";
-import { AYUDA, ayudaAtributo, ayudaSalvacion, calculos, type PropsPestana } from "./hoja";
+import { Pulsable, type TextoAyuda } from "@/components/Ayuda";
+import { AYUDA, ajuste, ayudaAtributo, ayudaSalvacion, calculos, type PropsPestana } from "./hoja";
 
 // Posición de las 6 piedras alrededor de la vida (lienzo de 330 × 330).
 const POS = [[125, 0], [233, 62], [233, 187], [125, 250], [17, 187], [17, 62]];
 
-function Dato({ etiqueta, valor, ayuda, onTocar }: { etiqueta: string; valor: string | number; ayuda: { titulo: string; texto: string }; onTocar?: () => void }) {
+function Dato({ etiqueta, valor, ayuda, onTocar, manual }: { etiqueta: string; valor: string | number; ayuda: TextoAyuda; onTocar?: () => void; manual?: boolean }) {
   return (
     <Pulsable ayuda={ayuda} onTocar={onTocar} className="tarjeta tarjeta-bloque items-center gap-0! p-2.5! text-center!">
       <span className="etiqueta">{etiqueta}</span>
-      <span className={`numero text-2xl ${onTocar ? "resaltado" : ""}`}>{valor}</span>
+      <span className={`numero text-2xl ${onTocar ? "resaltado" : ""} ${manual ? "manual" : ""}`}>{valor}</span>
     </Pulsable>
   );
 }
@@ -33,7 +33,15 @@ export default function PestanaPrincipal({ pj, guardar, tirar, irA }: PropsPesta
           </span>
         </Pulsable>
         {ATRIBUTOS.map((a, i) => (
-          <Pulsable key={a.clave} ayuda={ayudaAtributo(a)} onTocar={() => tirar(a.nombre, c.mod(a.clave))}
+          <Pulsable key={a.clave} onTocar={() => tirar(a.nombre, c.mod(a.clave))}
+            ayuda={{
+              ...ayudaAtributo(a),
+              // La puntuación se cambia directamente (por ejemplo al subir de nivel o con un objeto mágico).
+              ajuste: {
+                calculado: pj.abilities[a.clave] ?? 10, conSigno: false,
+                guardar: (v) => (v === null ? undefined : guardar({ abilities: { ...pj.abilities, [a.clave]: Math.max(1, Math.min(30, v)) } })),
+              },
+            }}
             className={`piedra ${i % 2 ? "pb" : "pa"}`} style={{ left: POS[i][0], top: POS[i][1] }}
             aria-label={`${a.nombre} ${texto(c.mod(a.clave))}. Toca para tirar`}>
             <span>
@@ -47,11 +55,14 @@ export default function PestanaPrincipal({ pj, guardar, tirar, irA }: PropsPesta
 
       <div className="grid grid-cols-3 gap-2">
         <Dato etiqueta="CA" valor={pj.armor_class} ayuda={AYUDA.ca} />
-        <Dato etiqueta="Iniciativa" valor={texto(c.mod("dex"))} ayuda={AYUDA.iniciativa} onTocar={() => tirar("Iniciativa", c.mod("dex"))} />
-        <Dato etiqueta="Compet." valor={texto(c.prof)} ayuda={AYUDA.competencia} />
+        <Dato etiqueta="Iniciativa" valor={texto(c.iniciativa)} manual={c.manual("iniciativa")} onTocar={() => tirar("Iniciativa", c.iniciativa)}
+          ayuda={{ ...AYUDA.iniciativa, ajuste: ajuste(pj, guardar, "iniciativa", c.iniciativaAuto) }} />
+        <Dato etiqueta="Compet." valor={texto(c.prof)} manual={c.manual("competencia")}
+          ayuda={{ ...AYUDA.competencia, ajuste: ajuste(pj, guardar, "competencia", c.profAuto) }} />
       </div>
       <div className="grid grid-cols-2 gap-2">
-        <Dato etiqueta="Percepción pasiva" valor={c.percepcionPasiva} ayuda={AYUDA.pasiva} />
+        <Dato etiqueta="Percepción pasiva" valor={c.percepcionPasiva} manual={c.manual("pasiva")}
+          ayuda={{ ...AYUDA.pasiva, ajuste: ajuste(pj, guardar, "pasiva", c.pasivaAuto, false) }} />
         <Dato etiqueta="Velocidad" valor={`${Number(pj.speed_m).toLocaleString("es")} m`} ayuda={AYUDA.velocidad} />
       </div>
 
@@ -83,8 +94,9 @@ export default function PestanaPrincipal({ pj, guardar, tirar, irA }: PropsPesta
                   className={`rombo ${salvaComp ? "on" : ""}`} aria-label={`Competencia en salvación de ${a.nombre}`} aria-pressed={salvaComp}>
                   <i />
                 </Pulsable>
-                <Pulsable ayuda={ayudaSalvacion(a.nombre)} onTocar={() => tirar(`Salvación de ${a.nombre}`, c.salvacion(a.clave))} className="dado">
-                  <span>Salvación</span><b>{texto(c.salvacion(a.clave))}</b>
+                <Pulsable onTocar={() => tirar(`Salvación de ${a.nombre}`, c.salvacion(a.clave))} className="dado"
+                  ayuda={{ ...ayudaSalvacion(a.nombre), ajuste: ajuste(pj, guardar, `salv:${a.clave}`, c.salvacionAuto(a.clave)) }}>
+                  <span>Salvación</span><b className={c.manual(`salv:${a.clave}`) ? "manual" : ""}>{texto(c.salvacion(a.clave))}</b>
                 </Pulsable>
               </div>
               {habs.map((h) => {
@@ -95,8 +107,9 @@ export default function PestanaPrincipal({ pj, guardar, tirar, irA }: PropsPesta
                       className={`rombo ${on ? "on" : ""}`} aria-label={`Competencia en ${h.nombre}`} aria-pressed={on}>
                       <i />
                     </Pulsable>
-                    <Pulsable ayuda={{ titulo: h.nombre, texto: h.descripcion }} onTocar={() => tirar(h.nombre, c.habilidad(h))} className="dado">
-                      <span>{h.nombre}</span><b>{texto(c.habilidad(h))}</b>
+                    <Pulsable onTocar={() => tirar(h.nombre, c.habilidad(h))} className="dado"
+                      ayuda={{ titulo: h.nombre, texto: h.descripcion, ajuste: ajuste(pj, guardar, `hab:${h.clave}`, c.habilidadAuto(h)) }}>
+                      <span>{h.nombre}</span><b className={c.manual(`hab:${h.clave}`) ? "manual" : ""}>{texto(c.habilidad(h))}</b>
                     </Pulsable>
                   </div>
                 );

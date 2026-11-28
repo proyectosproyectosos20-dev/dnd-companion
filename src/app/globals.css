@@ -259,6 +259,9 @@ button:not(:disabled), select { cursor: pointer; }
   box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.5);
 }
 
+/* Valor ajustado a mano (no automático) */
+.manual::after { content: "✎"; margin-left: 2px; font-size: 0.55em; color: var(--gold); vertical-align: super; }
+
 /* ===== Pestañas de la hoja (fijas arriba al bajar) ===== */
 .pestanas {
   position: sticky; top: 0; z-index: 30;

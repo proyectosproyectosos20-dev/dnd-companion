@@ -14,6 +14,8 @@ export type Pj = {
   equipment: string | null;
   coins: Partial<Monedas> | null;
   spells: DatosConjuros | null;
+  /** Valores fijados a mano que reemplazan al cálculo automático: { "iniciativa": 5, "hab:sigilo": 7 }. */
+  overrides: Record<string, number> | null;
   inspiration: boolean;
   attacks: Ataque[] | null;
   details: Detalles | null;
@@ -26,10 +28,14 @@ export type EstadoCombate = {
   agotamiento?: number;
 };
 
-export type Detalles = { color?: string; emblema?: string; notas?: string; combate?: EstadoCombate } & Record<string, unknown>;
+export type Detalles = {
+  color?: string; emblema?: string; notas?: string; combate?: EstadoCombate;
+  /** Dados de golpe gastados (se recuperan la mitad con un descanso largo). */
+  dados_golpe_usados?: number;
+} & Record<string, unknown>;
 
 export const COLUMNAS_PJ =
-  "id, name, race, class, level, background, alignment, abilities, proficiencies, hp_max, hp_current, hp_temp, armor_class, speed_m, inspiration, attacks, personality, equipment, coins, spells, details";
+  "id, name, race, class, level, background, alignment, abilities, proficiencies, hp_max, hp_current, hp_temp, armor_class, speed_m, inspiration, attacks, personality, equipment, coins, spells, overrides, details";
 
 /** Lo que cada pestaña recibe: el personaje, cómo guardarlo y cómo tirar. */
 export type PropsPestana = {
@@ -38,18 +44,50 @@ export type PropsPestana = {
   guardar: (campos: Partial<Pj>) => Promise<boolean>;
   /** Tira 1d20 + bono (con ventaja/desventaja) y devuelve el dado natural usado. */
   tirar: (etiqueta: string, bono: number) => number;
-  /** Tira una fórmula de dados ("1d8+3"); con crítico dobla los dados. */
-  tirarDados: (etiqueta: string, formula: string, critico?: boolean) => void;
+  /** Tira una fórmula de dados ("1d8+3"); con crítico dobla los dados. Devuelve el total (o null si no se entiende). */
+  tirarDados: (etiqueta: string, formula: string, critico?: boolean) => number | null;
 };
 
-/** Cálculos que usan varias pestañas. */
+/**
+ * Cálculos que usan varias pestañas. Si hay un ajuste manual (overrides), gana al automático.
+ * Claves de ajuste: "competencia", "iniciativa", "pasiva", "salv:str", "hab:sigilo", "cd_conjuros", "ataque_conjuros".
+ */
 export function calculos(pj: Pj) {
-  const prof = bonoCompetencia(pj.level);
+  const o = pj.overrides ?? {};
+  const manual = (clave: string) => typeof o[clave] === "number";
+  const valor = (clave: string, auto: number) => (manual(clave) ? o[clave] : auto);
+
+  const profAuto = bonoCompetencia(pj.level);
+  const prof = valor("competencia", profAuto);
   const mod = (k: string) => modificador(pj.abilities[k] ?? 10);
-  const salvacion = (k: string) => mod(k) + (pj.proficiencies.saves.includes(k) ? prof : 0);
-  const habilidad = (h: { clave: string; attr: string }) => mod(h.attr) + (pj.proficiencies.skills.includes(h.clave) ? prof : 0);
-  const percepcionPasiva = 10 + habilidad(HABILIDADES.find((h) => h.clave === "percepcion")!);
-  return { prof, mod, salvacion, habilidad, percepcionPasiva };
+  const salvacionAuto = (k: string) => mod(k) + (pj.proficiencies.saves.includes(k) ? prof : 0);
+  const salvacion = (k: string) => valor(`salv:${k}`, salvacionAuto(k));
+  const habilidadAuto = (h: { clave: string; attr: string }) => mod(h.attr) + (pj.proficiencies.skills.includes(h.clave) ? prof : 0);
+  const habilidad = (h: { clave: string; attr: string }) => valor(`hab:${h.clave}`, habilidadAuto(h));
+  const pasivaAuto = 10 + habilidad(HABILIDADES.find((h) => h.clave === "percepcion")!);
+  const iniciativaAuto = mod("dex");
+  return {
+    prof, profAuto, mod, manual, valor,
+    salvacion, salvacionAuto, habilidad, habilidadAuto,
+    iniciativa: valor("iniciativa", iniciativaAuto), iniciativaAuto,
+    percepcionPasiva: valor("pasiva", pasivaAuto), pasivaAuto,
+  };
+}
+
+/** Prepara el ajuste manual que se ofrece en la ayuda al mantener pulsado. */
+export function ajuste(pj: Pj, guardar: PropsPestana["guardar"], clave: string, calculado: number, conSigno = true) {
+  const o = pj.overrides ?? {};
+  return {
+    calculado,
+    actual: typeof o[clave] === "number" ? o[clave] : undefined,
+    conSigno,
+    guardar: (v: number | null) => {
+      const nuevos = { ...o };
+      if (v === null) delete nuevos[clave];
+      else nuevos[clave] = v;
+      return guardar({ overrides: nuevos });
+    },
+  };
 }
 
 // Explicaciones cortas que salen al mantener pulsado.
@@ -70,7 +108,7 @@ export const ayudaSalvacion = (nombre: string) => ({
 
 export const ayudaAtributo = (a: { nombre: string; descripcion: string }) => ({
   titulo: a.nombre,
-  texto: `${a.descripcion} Toca la piedra para hacer una prueba de ${a.nombre}. El número grande es lo que sumas al d20.`,
+  texto: `${a.descripcion} Toca la piedra para hacer una prueba de ${a.nombre}. El número grande es lo que sumas al d20; el pequeño es tu puntuación, que puedes cambiar aquí abajo.`,
 });
 
 export type { ClaveAtributo };
