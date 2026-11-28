@@ -65,7 +65,7 @@ Datos útiles ya comprobados: `equipment` es texto (no JSON); `coins` usa las cl
 - [x] **5.2 Subida de nivel para el jugador**
   > Cuando un personaje sube de nivel, muéstrale al jugador un aviso y una guía corta: tirar o tomar el promedio de vida, nuevo bono de competencia y pendientes según su clase.
 
-- [ ] **5.3 Panel del DM**
+- [x] **5.3 Panel del DM**
   > Crea el panel del DM dentro de la sala: ver las hojas de los jugadores (solo lectura, con el SQL necesario), vida y CA de todos de un vistazo, tiradas secretas visibles solo para el DM y ajustes de la sala (nombre, modo de progreso, regenerar código, expulsar jugador).
 
 - [ ] **5.4 Iniciativa en tiempo real**
