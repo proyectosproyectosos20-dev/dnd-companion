@@ -15,6 +15,8 @@ import Encabezado from "@/components/Encabezado";
 import Pantalla from "@/components/Pantalla";
 import Tarjeta from "@/components/Tarjeta";
 import PanelProgreso, { BarraXp, type Modo } from "./PanelProgreso";
+import MesaDM from "./MesaDM";
+import AjustesSala from "./AjustesSala";
 
 type Sala = { id: string; name: string; code: string; dm_id: string; progress_mode: Modo };
 type Miembro = {
@@ -46,6 +48,7 @@ function SalaJuego() {
   const [error, setError] = useState("");
   const avisar = useAviso();
   const [enVivo, setEnVivo] = useState(false);
+  const [secreta, setSecreta] = useState(false);
 
   const cargarMiembros = useCallback(async () => {
     const { data, error } = await supabase.rpc("campaign_roster", { p_campaign: id });
@@ -115,8 +118,9 @@ function SalaJuego() {
     const e = await compartirTirada(supabase, {
       campaign_id: id, user_id: yo, character_name: miNombre,
       label: r.etiqueta, detail: r.modo === "normal" ? r.detalle : `${r.detalle} (${r.modo})`, total: r.total, natural_roll: r.nat,
+      secret: secreta,
     });
-    avisar(e, "error");
+    avisar(/secret/i.test(e) ? "Las tiradas secretas necesitan ejecutar supabase/panel_dm.sql en Supabase." : e, "error");
   }
 
   async function elegirPersonaje(characterId: string) {
@@ -191,11 +195,22 @@ function SalaJuego() {
       </Tarjeta>
 
       {soyDm && (
+        <MesaDM salaId={id} idsPersonajes={jugadores.map((j) => j.character_id).filter((x): x is string => !!x)} />
+      )}
+
+      {soyDm && (
         <PanelProgreso salaId={id} modo={sala.progress_mode} jugadores={jugadores}
           alCambiar={() => { cargarSala(); cargarMiembros(); }} />
       )}
 
-      <Tarjeta titulo="Dados · todos ven el resultado">
+      <Tarjeta titulo={secreta ? (soyDm ? "Dados · solo tú ves el resultado" : "Dados · solo el DM ve el resultado") : "Dados · todos ven el resultado"}>
+        <label className={`flex min-h-11 items-center gap-3 rounded-sm px-2 ${secreta ? "bg-[rgba(207,167,79,0.12)]" : ""}`}>
+          <input type="checkbox" className="h-5 w-5 accent-[var(--gold)]" checked={secreta} onChange={(e) => setSecreta(e.target.checked)} />
+          <span>
+            <span className="block font-bold">Tirada secreta</span>
+            <span className="apagado block text-xs">{soyDm ? "Los jugadores no la verán (por ejemplo, tiradas de monstruos o trampas)." : "Solo la verá el DM (por ejemplo, Percepción para algo que tu personaje no sabe)."}</span>
+          </span>
+        </label>
         <BandejaDados onTirada={compartir} />
       </Tarjeta>
 
@@ -207,7 +222,10 @@ function SalaJuego() {
         {tiradas.map((t) => (
           <div key={t.id} className="fila fila-texto justify-between gap-3 py-2!">
             <div className="min-w-0">
-              <div><b>{t.character_name}</b> · {t.label}</div>
+              <div>
+                <b>{t.character_name}</b> · {t.label}
+                {t.secret && <span className="chip ml-1" title={soyDm ? "Solo la ves tú" : "Solo la ven tú y el DM"}>Secreta</span>}
+              </div>
               <div className="apagado text-sm">
                 {t.detail} · {hora(t.created_at)}
                 {t.natural_roll === 20 && <span className="resaltado"> · ¡20 natural!</span>}
@@ -220,6 +238,7 @@ function SalaJuego() {
       </Tarjeta>
 
       {yoMiembro && <Boton variante="piedra" onClick={salir}>Salir de la sala</Boton>}
+      {soyDm && <AjustesSala sala={sala} jugadores={jugadores} alCambiar={() => { cargarSala(); cargarMiembros(); }} />}
       {soyDm && <Boton variante="peligro" onClick={borrar}>Borrar sala</Boton>}
     </Pantalla>
   );

@@ -96,15 +96,20 @@ export type TiradaSala = {
   detail: string;
   total: number;
   natural_roll: number | null;
+  /** Tirada secreta: solo la ven quien tiró y el DM. */
+  secret?: boolean;
   created_at: string;
 };
 
 // Guarda una tirada en la sala; Realtime se la muestra a todos.
 export async function compartirTirada(
   supabase: Cliente,
-  t: { campaign_id: string; user_id: string; character_name: string; label: string; detail: string; total: number; natural_roll: number | null }
+  t: { campaign_id: string; user_id: string; character_name: string; label: string; detail: string; total: number; natural_roll: number | null; secret?: boolean }
 ) {
-  const { error } = await supabase.from("rolls").insert(t);
+  // "secret" solo se envía si es true, para no depender de la columna en salas viejas.
+  const { secret, ...resto } = t;
+  const fila: typeof resto & { secret?: boolean } = secret ? { ...resto, secret: true } : resto;
+  const { error } = await supabase.from("rolls").insert(fila);
   return error ? "No se pudo compartir la tirada: " + error.message : "";
 }
 

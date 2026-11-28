@@ -39,6 +39,8 @@ type Props = {
   compartir?: (salaId: string, r: Resultado) => void;
   /** Algo que mostrar arriba (por ejemplo el aviso de hoja temporal). */
   aviso?: ReactNode;
+  /** Hoja de otra persona (el DM mirando a un jugador): no se guarda nada. */
+  soloLectura?: boolean;
 };
 
 // La hoja de personaje completa: 4 pestañas, barra de dados, ventaja y bandeja.
@@ -51,16 +53,19 @@ export default function HojaPersonaje(props: Props) {
   );
 }
 
-function Hoja({ pj, guardar, volver, enlaceEditar, salas = [], compartir, aviso }: Props) {
+function Hoja({ pj, guardar: guardarReal, volver, enlaceEditar, salas = [], compartir, aviso, soloLectura }: Props) {
   const avisar = useAviso();
+  const guardar = soloLectura
+    ? async () => { avisar("Solo lectura: esta hoja es de otro jugador.", "info"); return false; }
+    : guardarReal;
   const [pestana, setPestana] = useState("principal");
   const [modo, setModo] = useState<Modo>("normal");
   const [ultima, setUltima] = useState<Resultado | null>(null);
   const [bandeja, setBandeja] = useState(false);
   const [sala, setSala] = useState(salas[0]?.campaign_id ?? "");
   // La guía de subida de nivel se abre sola si el DM subió de nivel al personaje.
-  const [verSubida, setVerSubida] = useState(() => hayNivelPendiente(pj));
-  const pendiente = hayNivelPendiente(pj);
+  const [verSubida, setVerSubida] = useState(() => !soloLectura && hayNivelPendiente(pj));
+  const pendiente = !soloLectura && hayNivelPendiente(pj);
 
   /** Muestra la tirada abajo, la guarda en el historial y la comparte en la sala elegida. */
   function anunciar(r: Resultado, yaRegistrada = false) {

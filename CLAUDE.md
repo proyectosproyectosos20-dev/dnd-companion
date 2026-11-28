@@ -67,6 +67,11 @@ src/
                                    BandejaDados compartida, tiradas en vivo
       salas/[id]/PanelProgreso.tsx solo DM: modo XP/hitos, dar XP (a todos o a uno), subir/bajar
                                    nivel; usa dm_dar_xp y dm_cambiar_nivel; BarraXp
+      salas/[id]/MesaDM.tsx        solo DM: vida, CA, condiciones e inspiración de todos, en vivo
+                                   (Realtime sobre characters); enlaza a la hoja en solo lectura
+      salas/[id]/AjustesSala.tsx   solo DM: nombre, código nuevo (dm_regenerar_codigo), expulsar
+      salas/[id]/jugador/[pj]/     hoja de un jugador para el DM (HojaPersonaje soloLectura, en vivo)
+                                   La sala tiene interruptor "Tirada secreta" (rolls.secret)
       dados/page.tsx               BandejaDados con historial (privado, funciona sin internet)
       perfil/page.tsx              nombre visible, correo, conteos, cerrar sesión
   components/            piezas visuales reutilizables (usar siempre en vez de repetir clases)
@@ -76,7 +81,8 @@ src/
                          salvaciones, habilidades), faltaEnPaso(), filaPersonaje()
       Paso*.tsx, comun.tsx   Raza, Clase, Atributos (matriz/puntos/4d6), Habilidades, Resumen
     hoja/                hoja de personaje completa, sin saber de dónde vienen los datos:
-      HojaPersonaje.tsx  props pj, guardar, volver, enlaceEditar?, salas?, compartir?, aviso?;
+      HojaPersonaje.tsx  props pj, guardar, volver, enlaceEditar?, salas?, compartir?, aviso?,
+                         soloLectura? (no guarda nada ni muestra la guía de nivel);
                          pestañas, barra de dados (ResultadoDado + ventaja + "Más dados")
       hoja.ts            tipo Pj, COLUMNAS_PJ, calculos() (aplica overrides), ajuste(), AYUDA
       PestanaPrincipal.tsx   piedras, datos, grupos plegables por atributo
@@ -180,6 +186,7 @@ La hoja calcula modificadores, bono de competencia, salvaciones, 18 habilidades,
 - `details.nivel_visto` = último nivel cuya guía de subida repasó el jugador (si falta, cuenta como 1).
 - Borrar un personaje que está en una sala deja `campaign_members.character_id` en null (el jugador sigue en la sala).
 - **`supabase/nivel_y_xp.sql`** (paso 5.1, ejecutado y verificado con 15 comprobaciones el 28-nov-2026): trigger `proteger_nivel_xp` (el dueño no cambia nivel/XP; al crear, nivel 1 y 0 XP; se permite si auth.uid() es null = SQL Editor), `nivel_por_xp()`, `xp_de_nivel()`, `dm_dar_xp(sala, pj, xp)` y `dm_cambiar_nivel(sala, pj, ±n)` (security definer; comprueban que quien llama es el DM y el personaje está en la sala; activan `dicehall.dm_ok` solo dentro de su transacción), y `campaign_roster` con `character_experience`.
+- **`supabase/panel_dm.sql`** (paso 5.3, PENDIENTE de ejecutar): `es_dm_de_sala()`, `es_dm_del_personaje()`; política SELECT `dm_ve_personajes_de_su_sala` en characters (el DM solo ve, no edita); characters añadida a la publicación de Realtime; `rolls.secret` + política RESTRICTIVE `tiradas_secretas` (secreta = solo quien tiró y el DM); `dm_regenerar_codigo(sala)` y `dm_expulsar(sala, usuario)`.
 - `supabase/limpiar_pruebas.sql` (opcional) borra las cuentas `prueba.*@example.com` usadas en pruebas.
 
 ## 6. Decisiones de producto
