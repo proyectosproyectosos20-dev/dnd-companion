@@ -61,11 +61,15 @@ src/
         Paso*.tsx, comun.tsx       Raza, Clase, Atributos (matriz/puntos/4d6), Habilidades
                                    (con trasfondo), Resumen
       personajes/[id]/             hoja con 4 pestañas fijas arriba y barra de dados común
-        page.tsx                   carga, guardar(), tirar() (comparte en la sala), pestañas
+        page.tsx                   carga, guardar() (funcional), tirar() d20 que devuelve el
+                                   natural, tirarDados() fórmulas; ambos comparten en la sala
         hoja.ts                    tipo Pj, COLUMNAS_PJ, calculos(), textos AYUDA
         PestanaPrincipal.tsx       piedras (runa + modificador grande), datos, grupos
                                    plegables por atributo con salvación y habilidades
-        PestanaCombate.tsx         iniciativa, CA, contadores de vida (se amplía en 3.2)
+        PestanaCombate.tsx         vida (Daño/Curar/Temporal), salvaciones contra muerte
+                                   automáticas, iniciativa, CA, velocidad, inspiración, ataques
+                                   (atacar y daño, crítico dobla dados), condiciones, agotamiento
+        EditorAtaque.tsx           crear/cambiar ataque; rellena desde armas SRD
         PestanaHistoria.tsx        datos básicos (se amplía en 3.3)
         PestanaConjuros.tsx        CD y ataque de conjuros o mensaje si no lanza (3.4)
       personajes/[id]/editar/      nombre, color, emblema, raza, clase, trasfondo, alineamiento;
@@ -93,8 +97,9 @@ src/
     Emblema.tsx          piedra de 10 lados con inicial o runa en el color del personaje
     Avisos.tsx           ProveedorAvisos (en layout) y useAviso(): avisar(texto, "info"|"exito"|"error")
   lib/
-    dados.ts             dado(caras), compartirTirada(), hora()
+    dados.ts             dado(caras), tirarFormula("1d8+3", crítico), compartirTirada(), hora()
     errores.ts           traducirError(): errores de Supabase en español claro
+    combate.ts           ARMAS SRD (33), tipo Ataque, ataqueDesdeArma(), CONDICIONES, AGOTAMIENTO
     apariencia.ts        COLORES (7) y EMBLEMAS (inicial + 12 runas) guardados en details
     instalar.ts          guarda el evento beforeinstallprompt para el botón "Instalar app"
 public/
@@ -138,7 +143,9 @@ La hoja calcula modificadores, bono de competencia, salvaciones, 18 habilidades,
 - `campaign_roster(p_campaign)`: lista de la sala con nombre visible y personaje de cada jugador (solo para DM y miembros).
 - Trigger `member_character_owner`: en una sala solo se puede elegir un personaje propio.
 - `supabase/velocidad_decimal.sql`: `speed_m` es numeric(4,1) para guardar 7,5 m (ejecutado y verificado el 28-nov-2026).
-- `characters.details` guarda `{ raza, subraza, clase, trasfondo, metodo_atributos, atributos_base, color, emblema }` (claves SRD).
+- `characters.details` guarda `{ raza, subraza, clase, trasfondo, metodo_atributos, atributos_base, color, emblema, combate: { muerte: {exitos, fallos}, condiciones[], agotamiento } }`.
+- `characters.attacks` es una lista de `Ataque` ({ id, nombre, atributo, competente, dano, tipo, extra, notas }). `hp_temp` e `inspiration` se usan en Combate.
+- En `rolls`, las tiradas de daño van con `natural_roll` null.
 - Borrar un personaje que está en una sala deja `campaign_members.character_id` en null (el jugador sigue en la sala).
 - `supabase/limpiar_pruebas.sql` (opcional) borra las cuentas `prueba.*@example.com` usadas en pruebas.
 

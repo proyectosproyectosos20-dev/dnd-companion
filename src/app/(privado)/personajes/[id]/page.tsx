@@ -4,7 +4,7 @@ import { Suspense, useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
-import { compartirTirada, dado } from "@/lib/dados";
+import { compartirTirada, dado, tirarFormula } from "@/lib/dados";
 import { useAviso } from "@/components/Avisos";
 import { ProveedorAyuda } from "@/components/Ayuda";
 import Boton from "@/components/Boton";
@@ -19,6 +19,7 @@ import PestanaCombate from "./PestanaCombate";
 import PestanaHistoria from "./PestanaHistoria";
 import PestanaConjuros from "./PestanaConjuros";
 
+/** nat = dado natural del d20 (0 si no fue un d20, por ejemplo una tirada de daño). */
 type Tirada = { etiqueta: string; total: number; detalle: string; nat: number };
 type Modo = "desventaja" | "normal" | "ventaja";
 type SalaPj = { campaign_id: string; nombre: string };
@@ -73,9 +74,9 @@ function Hoja() {
   }, [id, yo, supabase]);
 
   async function guardar(campos: Partial<Pj>) {
-    if (!pj) return;
-    setPj({ ...pj, ...campos });
-    const { error } = await supabase.from("characters").update(campos).eq("id", pj.id);
+    // Forma funcional: si llegan dos cambios seguidos, el segundo no borra el primero.
+    setPj((x) => (x ? { ...x, ...campos } : x));
+    const { error } = await supabase.from("characters").update(campos).eq("id", id);
     if (error) avisar("No se pudo guardar: " + error.message, "error");
   }
 
@@ -93,6 +94,21 @@ function Hoja() {
         detail: modo === "normal" ? detalle : `${detalle} (${modo})`, total: t.total, natural_roll: usado,
       }).then((e) => avisar(e, "error"));
     }
+    return usado;
+  }
+
+  function tirarDados(etiqueta: string, formula: string, critico = false) {
+    const r = tirarFormula(formula, critico);
+    if (!r) { avisar(`No entiendo la fórmula "${formula}". Usa algo como 1d8+3.`, "error"); return; }
+    const total = Math.max(0, r.total);
+    const nombre = critico ? `${etiqueta} (crítico)` : etiqueta;
+    setUltima({ etiqueta: nombre, total, detalle: r.detalle, nat: 0 });
+    if (sala && pj) {
+      compartirTirada(supabase, {
+        campaign_id: sala, user_id: yo, character_name: pj.name, label: nombre,
+        detail: r.detalle, total, natural_roll: null,
+      }).then((e) => avisar(e, "error"));
+    }
   }
 
   function irA(p: string) {
@@ -108,7 +124,7 @@ function Hoja() {
   );
   if (!pj) return <Cargando />;
 
-  const props = { pj, guardar, tirar };
+  const props = { pj, guardar, tirar, tirarDados };
 
   return (
     <Pantalla espacioAbajo>

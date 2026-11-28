@@ -37,7 +37,7 @@ Datos útiles ya comprobados: `equipment` es texto (no JSON); `coins` usa las cl
 - [x] **3.1 Pestañas y pestaña Principal simplificada**
   > Divide la hoja en 4 pestañas (Principal, Combate, Historia, Conjuros) con pestañas fijas arriba. Simplifica Principal: piedras con runa y modificador grande (la puntuación pequeña), salvaciones y habilidades agrupadas por atributo y plegables, y una explicación corta al mantener pulsado.
 
-- [ ] **3.2 Pestaña Combate**
+- [x] **3.2 Pestaña Combate**
   > Crea la pestaña Combate: vida con botones Daño y Curar que piden la cantidad, vida temporal, CA, iniciativa, velocidad, salvaciones contra muerte, inspiración y condiciones (envenenado, derribado, etc.). Lista de ataques (guardada en `attacks`) con botones para tirar ataque y daño, que también se compartan con la sala.
 
 - [ ] **3.3 Pestaña Historia y equipo**

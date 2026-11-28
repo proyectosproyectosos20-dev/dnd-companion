@@ -289,6 +289,21 @@ button:not(:disabled), select { cursor: pointer; }
 .grupo-attr[open] .flecha { transform: rotate(-135deg); margin-bottom: -4px; }
 .grupo-attr .fila .dado span { text-align: left; }
 
+/* ===== Pestaña Combate ===== */
+.boton-dano { color: var(--danger); border-color: var(--danger); }
+.boton-curar { color: var(--teal); border-color: var(--teal); }
+.rombo.exito i { border-color: var(--teal); }
+.rombo.exito.on i { background: var(--teal); box-shadow: 0 0 8px rgba(134, 224, 212, 0.6); }
+.rombo.fallo i { border-color: var(--danger); }
+.rombo.fallo.on i { background: var(--danger); box-shadow: 0 0 8px rgba(229, 138, 138, 0.6); }
+.condicion {
+  min-height: 40px; padding: 0 12px;
+  background: var(--panel); color: var(--muted);
+  border: 1px solid var(--borde); border-radius: 2px;
+  font-size: 15px;
+}
+.condicion.on { color: var(--bg); background: var(--danger); border-color: var(--danger); font-weight: 700; }
+
 /* ===== Barra inferior de dados y selector segmentado ===== */
 .barra {
   position: fixed; left: 0; right: 0; bottom: 0;

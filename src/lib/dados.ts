@@ -9,6 +9,38 @@ export function dado(caras: number) {
   return (a[0] % caras) + 1;
 }
 
+/**
+ * Tira una fórmula como "1d8+3", "2d6", "1d4 + 1d6 - 1".
+ * Con crítico, se tiran el doble de dados (los números fijos no se duplican).
+ * Devuelve null si la fórmula no se entiende.
+ */
+export function tirarFormula(formula: string, critico = false): { total: number; detalle: string } | null {
+  const limpia = formula.replace(/\s+/g, "").toLowerCase();
+  if (!limpia || !/^[+-]?(\d*d\d+|\d+)([+-](\d*d\d+|\d+))*$/.test(limpia)) return null;
+  let total = 0;
+  const trozos: string[] = [];
+  for (const parte of limpia.match(/[+-]?[^+-]+/g) ?? []) {
+    const signo = parte.startsWith("-") ? -1 : 1;
+    const t = parte.replace(/^[+-]/, "");
+    const m = t.match(/^(\d*)d(\d+)$/);
+    const pre = trozos.length === 0 ? (signo < 0 ? "−" : "") : signo < 0 ? " − " : " + ";
+    if (m) {
+      const cantidad = Number(m[1] || 1) * (critico ? 2 : 1);
+      const caras = Number(m[2]);
+      if (cantidad < 1 || cantidad > 40 || caras < 2 || caras > 1000) return null;
+      const r = Array.from({ length: cantidad }, () => dado(caras));
+      total += signo * r.reduce((x, y) => x + y, 0);
+      trozos.push(`${pre}${cantidad}d${caras} (${r.join(", ")})`);
+    } else {
+      total += signo * Number(t);
+      trozos.push(`${pre}${t}`);
+    }
+  }
+  return { total, detalle: trozos.join("") };
+}
+
+export const formulaValida = (f: string) => tirarFormula(f) !== null;
+
 export type TiradaSala = {
   id: string;
   campaign_id: string;
