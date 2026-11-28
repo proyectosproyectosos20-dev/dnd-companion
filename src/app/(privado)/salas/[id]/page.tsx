@@ -4,7 +4,7 @@ import { Suspense, useCallback, useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
-import { compartirTirada, hora, type Resultado, type TiradaSala } from "@/lib/dados";
+import { compartirTirada, type Resultado, type TiradaSala } from "@/lib/dados";
 import { useAviso } from "@/components/Avisos";
 import { useUsuario } from "@/components/Sesion";
 import Boton from "@/components/Boton";
@@ -18,9 +18,11 @@ import PanelProgreso, { BarraXp, type Modo } from "./PanelProgreso";
 import MesaDM from "./MesaDM";
 import AjustesSala from "./AjustesSala";
 import Iniciativa, { type EstadoIniciativa } from "./Iniciativa";
+import ChatMesa from "./ChatMesa";
+import NotasSesion from "./NotasSesion";
 import { modificador } from "@/lib/reglas";
 
-type Sala = { id: string; name: string; code: string; dm_id: string; progress_mode: Modo; iniciativa?: EstadoIniciativa };
+type Sala = { id: string; name: string; code: string; dm_id: string; progress_mode: Modo; iniciativa?: EstadoIniciativa; notas?: string };
 type Miembro = {
   user_id: string; display_name: string | null; is_dm: boolean;
   character_id: string | null; character_name: string | null;
@@ -51,6 +53,8 @@ function SalaJuego() {
   const avisar = useAviso();
   const [enVivo, setEnVivo] = useState(false);
   const [secreta, setSecreta] = useState(false);
+  // Quién tiene la sala abierta ahora mismo (presencia de Realtime, no se guarda en la base de datos).
+  const [conectados, setConectados] = useState<Set<string>>(new Set());
 
   const cargarMiembros = useCallback(async () => {
     const { data, error } = await supabase.rpc("campaign_roster", { p_campaign: id });
@@ -66,7 +70,9 @@ function SalaJuego() {
 
   const cargarSala = useCallback(async () => {
     // Con la columna de iniciativa; si aún no existe (SQL sin ejecutar), sin ella.
-    let r = await supabase.from("campaigns").select("id, name, code, dm_id, progress_mode, iniciativa").eq("id", id).single();
+    // Columnas opcionales (iniciativa, notas): si su SQL aún no se ejecutó, se carga sin ellas.
+    let r = await supabase.from("campaigns").select("id, name, code, dm_id, progress_mode, iniciativa, notas").eq("id", id).single();
+    if (r.error && /notas/.test(r.error.message)) r = await supabase.from("campaigns").select("id, name, code, dm_id, progress_mode, iniciativa").eq("id", id).single();
     if (r.error && /iniciativa/.test(r.error.message)) r = await supabase.from("campaigns").select("id, name, code, dm_id, progress_mode").eq("id", id).single();
     const { data, error } = r;
     if (error || !data) { setError("No encontramos esta sala o no perteneces a ella."); return false; }
@@ -90,7 +96,8 @@ function SalaJuego() {
   // Tiradas en tiempo real.
   useEffect(() => {
     const canal = supabase
-      .channel(`sala-${id}`)
+      .channel(`sala-${id}`, { config: { presence: { key: yo } } })
+      .on("presence", { event: "sync" }, () => setConectados(new Set(Object.keys(canal.presenceState()))))
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "rolls", filter: `campaign_id=eq.${id}` },
         (p) => {
           const t = p.new as TiradaSala;
@@ -102,10 +109,10 @@ function SalaJuego() {
         (p) => setSala((s) => (s ? { ...s, ...(p.new as Partial<Sala>) } : s)))
       .subscribe((estado) => {
         setEnVivo(estado === "SUBSCRIBED");
-        if (estado === "SUBSCRIBED") cargarTiradas();
+        if (estado === "SUBSCRIBED") { cargarTiradas(); canal.track({ desde: new Date().toISOString() }); }
       });
     return () => { supabase.removeChannel(canal); };
-  }, [id, supabase, cargarTiradas, cargarMiembros]);
+  }, [id, yo, supabase, cargarTiradas, cargarMiembros]);
 
   if (error) return (
     <Pantalla centrada>
@@ -162,7 +169,7 @@ function SalaJuego() {
     <Pantalla>
       <Encabezado
         volver={{ href: "/salas", texto: "Salas" }}
-        sobretitulo={soyDm ? "Eres el DM" : `DM: ${dm?.display_name ?? "..."}`}
+        sobretitulo={soyDm ? `Eres el DM · ${conectados.size} conectado${conectados.size === 1 ? "" : "s"}` : <>DM: {dm?.display_name ?? "..."}{dm && conectados.has(dm.user_id) && <span className="punto-vivo" title="Conectado ahora" />}</>}
         titulo={sala.name}
       />
 
@@ -184,13 +191,19 @@ function SalaJuego() {
         </Tarjeta>
       )}
 
-      <Tarjeta lista titulo={`Jugadores (${jugadores.length})`}>
+      <NotasSesion key={soyDm ? "dm" : "jugador"} salaId={id} soyDm={soyDm} notas={sala.notas} />
+
+      <Tarjeta lista titulo={`Jugadores (${jugadores.length})`}
+        extra={<span className="apagado">{jugadores.filter((j) => conectados.has(j.user_id)).length} conectados</span>}>
         {jugadores.length === 0 && (
           <p className="fila fila-texto apagado italic">Comparte el código para que entren.</p>
         )}
         {jugadores.map((m) => (
           <div key={m.user_id} className="fila fila-texto flex-col items-start!">
-            <div className="text-lg">{m.character_name ?? <i className="apagado">Sin personaje</i>}</div>
+            <div className="text-lg">
+              {m.character_name ?? <i className="apagado">Sin personaje</i>}
+              {conectados.has(m.user_id) ? <span className="punto-vivo" title="Conectado ahora" aria-label="conectado" /> : <span className="punto-ausente" title="No está en la sala ahora" aria-label="desconectado" />}
+            </div>
             <div className="apagado text-sm">
               {m.display_name}{m.user_id === yo ? " (tú)" : ""}
               {m.character_name && ` · ${[m.character_race, m.character_class].filter(Boolean).join(" ")} · Nivel ${m.character_level}`}
@@ -233,28 +246,7 @@ function SalaJuego() {
         <BandejaDados onTirada={compartir} />
       </Tarjeta>
 
-      <Tarjeta lista titulo="Tiradas"
-        extra={<span className={enVivo ? "resaltado" : "apagado"}>{enVivo ? "● En vivo" : "○ Conectando"}</span>}>
-        {tiradas.length === 0 && (
-          <p className="fila fila-texto apagado italic">Nadie ha tirado todavía.</p>
-        )}
-        {tiradas.map((t) => (
-          <div key={t.id} className="fila fila-texto justify-between gap-3 py-2!">
-            <div className="min-w-0">
-              <div>
-                <b>{t.character_name}</b> · {t.label}
-                {t.secret && <span className="chip ml-1" title={soyDm ? "Solo la ves tú" : "Solo la ven tú y el DM"}>Secreta</span>}
-              </div>
-              <div className="apagado text-sm">
-                {t.detail} · {hora(t.created_at)}
-                {t.natural_roll === 20 && <span className="resaltado"> · ¡20 natural!</span>}
-                {t.natural_roll === 1 && <span className="peligro"> · Pifia</span>}
-              </div>
-            </div>
-            <div className={`numero text-3xl ${t.natural_roll === 20 ? "resaltado" : ""}`}>{t.total}</div>
-          </div>
-        ))}
-      </Tarjeta>
+      <ChatMesa salaId={id} yo={yo} soyDm={soyDm} miNombre={miNombre} tiradas={tiradas} enVivo={enVivo} />
 
       {yoMiembro && <Boton variante="piedra" onClick={salir}>Salir de la sala</Boton>}
       {soyDm && <AjustesSala sala={sala} jugadores={jugadores} alCambiar={() => { cargarSala(); cargarMiembros(); }} />}

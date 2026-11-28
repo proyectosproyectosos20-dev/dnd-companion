@@ -358,6 +358,12 @@ button:not(:disabled), select { cursor: pointer; }
 .en-turno .numero { color: var(--teal); }
 @media (prefers-reduced-motion: reduce) { .turno-actual.mio { animation: none; } }
 
+/* ===== Presencia y chat ===== */
+.punto-vivo, .punto-ausente { display: inline-block; width: 9px; height: 9px; margin-left: 8px; transform: rotate(45deg); vertical-align: middle; }
+.punto-vivo { background: var(--teal); box-shadow: 0 0 8px rgba(134, 224, 212, 0.8); }
+.punto-ausente { border: 1.5px solid var(--muted); opacity: 0.5; }
+.mensaje-mio { background: rgba(207, 167, 79, 0.06); }
+
 /* ===== Barra inferior de dados y selector segmentado ===== */
 .barra {
   position: fixed; left: 0; right: 0; bottom: 0;
