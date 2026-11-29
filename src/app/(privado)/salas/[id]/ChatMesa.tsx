@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { hora, type TiradaSala } from "@/lib/dados";
+import { selloDeRaza } from "@/lib/razas/sellos";
+import SelloRaza from "@/components/SelloRaza";
 import { useAviso } from "@/components/Avisos";
 import Tarjeta from "@/components/Tarjeta";
 
@@ -15,12 +17,14 @@ type Props = {
   miNombre: string;
   tiradas: TiradaSala[];
   enVivo: boolean;
+  /** Raza del personaje de cada jugador (user_id → raza), para el sello junto a su tirada. */
+  razas?: Record<string, string | null>;
 };
 
 type Elemento = { tipo: "tirada"; t: TiradaSala; fecha: string } | { tipo: "mensaje"; m: Mensaje; fecha: string };
 
 // La mesa: chat del grupo con las tiradas intercaladas, lo más nuevo arriba.
-export default function ChatMesa({ salaId, yo, soyDm, miNombre, tiradas, enVivo }: Props) {
+export default function ChatMesa({ salaId, yo, soyDm, miNombre, tiradas, enVivo, razas = {} }: Props) {
   const [supabase] = useState(createClient);
   const avisar = useAviso();
   const [mensajes, setMensajes] = useState<Mensaje[]>([]);
@@ -91,7 +95,9 @@ export default function ChatMesa({ salaId, yo, soyDm, miNombre, tiradas, enVivo 
         <div key={"t" + el.t.id} className="fila fila-texto justify-between gap-3 py-2!">
           <div className="min-w-0">
             <div>
-              <span className="runa resaltado mr-1" aria-hidden>ᛞ</span>
+              {selloDeRaza(razas[el.t.user_id])
+                ? <span className="tirada-sello" aria-hidden><SelloRaza raza={razas[el.t.user_id]} tam={24} decorativo /></span>
+                : <span className="runa resaltado mr-1" aria-hidden>ᛞ</span>}
               <b>{el.t.character_name}</b> · {el.t.label}
               {el.t.secret && <span className="chip ml-1" title={soyDm ? "Solo la ves tú" : "Solo la ven tú y el DM"}>Secreta</span>}
             </div>

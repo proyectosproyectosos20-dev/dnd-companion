@@ -80,7 +80,8 @@ src/
                                    la app tira), corrige números, Empezar/Siguiente/Atrás/Terminar;
                                    aviso y vibración "¡Es tu turno!". Tirar Iniciativa en la hoja
                                    con una sala elegida también la anota (ini_entrar)
-      salas/[id]/ChatMesa.tsx      chat del grupo con las tiradas intercaladas (tabla messages,
+      salas/[id]/ChatMesa.tsx      chat del grupo con las tiradas intercaladas (sello de raza de
+                                   24 px de quien tiró, prop razas user_id → raza; tabla messages,
                                    Realtime; cada uno borra lo suyo, el DM cualquiera)
       salas/[id]/NotasSesion.tsx   notas de sesión: el DM escribe (se guardan solas), todos leen
                                    en vivo (campaigns.notas)
@@ -107,7 +108,10 @@ src/
                          soloLectura? (no guarda nada ni muestra la guía de nivel);
                          pestañas, barra de dados (ResultadoDado + ventaja + "Más dados")
       hoja.ts            tipo Pj, COLUMNAS_PJ, calculos() (aplica overrides), ajuste(), AYUDA
-      PestanaPrincipal.tsx   piedras, datos, grupos plegables por atributo
+      PestanaPrincipal.tsx   piedras (runa de la raza pequeña sobre la vida), datos, grupos
+                         plegables por atributo; SeparadorRuna entre anillo, datos y grupos
+      SeparadorRuna.tsx  línea fina con la runa de la raza al centro (◆ si no hay); decorativo.
+                         También entre la cabecera y las pestañas
       PestanaCombate.tsx     vida, salvaciones contra muerte, ataques, condiciones, agotamiento
       Descansos.tsx          corto (dados de golpe, pacto) y largo
       PestanaHistoria.tsx    personalidad, monedas, equipo, notas con guardado automático

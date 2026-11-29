@@ -1,5 +1,7 @@
 import { ATRIBUTOS, HABILIDADES, texto } from "@/lib/reglas";
 import { Pulsable, type TextoAyuda } from "@/components/Ayuda";
+import { selloDeRaza } from "@/lib/razas/sellos";
+import SeparadorRuna from "./SeparadorRuna";
 import { AYUDA, ajuste, ayudaAtributo, ayudaSalvacion, calculos, type PropsPestana } from "./hoja";
 
 // Posición de las 6 piedras alrededor de la vida (lienzo de 330 × 330).
@@ -26,6 +28,7 @@ export default function PestanaPrincipal({ pj, guardar, tirar, irA }: PropsPesta
   return (
     <>
       <div className="relative mx-auto h-[330px] w-[330px] flex-none" data-recorrido="piedras">
+        {selloDeRaza(pj.race) && <span className="anillo-runa runa" aria-hidden>{selloDeRaza(pj.race)!.runa}</span>}
         <Pulsable ayuda={AYUDA.vida} onTocar={() => irA("combate")} className="vida" data-recorrido="vida" aria-label={`Vida ${pj.hp_current} de ${pj.hp_max}. Toca para ir a Combate`}>
           <span>
             <span className="etiqueta resaltado">Vida</span>
@@ -53,6 +56,8 @@ export default function PestanaPrincipal({ pj, guardar, tirar, irA }: PropsPesta
         ))}
       </div>
 
+      <SeparadorRuna raza={pj.race} />
+
       <div className="grid grid-cols-3 gap-2">
         <Dato etiqueta="CA" valor={pj.armor_class} ayuda={AYUDA.ca} />
         <Dato etiqueta="Iniciativa" valor={texto(c.iniciativa)} manual={c.manual("iniciativa")} onTocar={() => tirar("Iniciativa", c.iniciativa)}
@@ -65,6 +70,8 @@ export default function PestanaPrincipal({ pj, guardar, tirar, irA }: PropsPesta
           ayuda={{ ...AYUDA.pasiva, ajuste: ajuste(pj, guardar, "pasiva", c.pasivaAuto, false) }} />
         <Dato etiqueta="Velocidad" valor={`${Number(pj.speed_m).toLocaleString("es")} m`} ayuda={AYUDA.velocidad} />
       </div>
+
+      <SeparadorRuna raza={pj.race} />
 
       <p className="apagado -mb-2 text-center text-sm">Toca para tirar · mantén pulsado para saber qué es</p>
 

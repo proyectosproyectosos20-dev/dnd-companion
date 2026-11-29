@@ -8,6 +8,7 @@ import { useAviso } from "@/components/Avisos";
 import { ProveedorAyuda } from "@/components/Ayuda";
 import BandejaDados, { SelectorModo } from "@/components/BandejaDados";
 import CabeceraPj from "./CabeceraPj";
+import SeparadorRuna from "./SeparadorRuna";
 import Pantalla from "@/components/Pantalla";
 import ResultadoDado from "@/components/ResultadoDado";
 import type { Pj } from "./hoja";
@@ -126,6 +127,8 @@ function Hoja({ pj, guardar: guardarReal, volver, enlaceEditar, salas = [], comp
           <span className="flex-1 text-left">¡Subiste a nivel {pj.level}! Toca para repasar los cambios.</span>
         </button>
       )}
+
+      <SeparadorRuna raza={pj.race} />
 
       <nav className="pestanas" role="tablist" aria-label="Secciones de la hoja" data-recorrido="pestanas">
         {PESTANAS.map((p) => (

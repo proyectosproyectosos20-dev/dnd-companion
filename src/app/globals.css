@@ -203,6 +203,14 @@ button:not(:disabled), select { cursor: pointer; }
 }
 @keyframes aparecer-retrato { from { opacity: 0; transform: scale(0.94); } to { opacity: 1; transform: none; } }
 
+/* Detalles rúnicos de la raza (decorativos) */
+.separador-runa { display: flex; align-items: center; gap: 10px; color: var(--gold); opacity: 0.55; font-size: 14px; line-height: 1; }
+.separador-runa::before, .separador-runa::after { content: ""; flex: 1; height: 1px; }
+.separador-runa::before { background: linear-gradient(90deg, transparent, rgba(207, 167, 79, 0.45)); }
+.separador-runa::after { background: linear-gradient(90deg, rgba(207, 167, 79, 0.45), transparent); }
+.anillo-runa { position: absolute; left: 50%; top: 82px; transform: translateX(-50%); color: var(--gold); opacity: 0.6; font-size: 15px; line-height: 1; pointer-events: none; }
+.tirada-sello { flex: none; display: inline-block; vertical-align: -6px; margin-right: 6px; }
+
 /* ===== Emblema del personaje (piedra con inicial o runa) ===== */
 .emblema { position: relative; display: inline-block; flex: none; }
 .emblema > span {

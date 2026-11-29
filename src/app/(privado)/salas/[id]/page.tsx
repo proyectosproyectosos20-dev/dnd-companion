@@ -265,7 +265,8 @@ function SalaJuego() {
         <BandejaDados onTirada={compartir} />
       </Tarjeta>
 
-      <ChatMesa salaId={id} yo={yo} soyDm={soyDm} miNombre={miNombre} tiradas={tiradas} enVivo={enVivo} />
+      <ChatMesa salaId={id} yo={yo} soyDm={soyDm} miNombre={miNombre} tiradas={tiradas} enVivo={enVivo}
+        razas={Object.fromEntries(miembros.map((m) => [m.user_id, m.character_race]))} />
 
       {yoMiembro && <Boton variante="piedra" onClick={salir}>Salir de la sala</Boton>}
       {soyDm && <AjustesSala sala={sala} jugadores={jugadores} alCambiar={() => { cargarSala(); cargarMiembros(); }} />}
