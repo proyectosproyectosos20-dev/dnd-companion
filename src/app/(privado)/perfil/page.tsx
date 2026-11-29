@@ -10,6 +10,7 @@ import Encabezado from "@/components/Encabezado";
 import Pantalla from "@/components/Pantalla";
 import { useUsuario } from "@/components/Sesion";
 import { BotonInstalar } from "@/components/AppInstalable";
+import { olvidarRecorrido } from "@/components/Recorrido";
 import Tarjeta from "@/components/Tarjeta";
 
 export default function Perfil() {
@@ -86,6 +87,13 @@ export default function Perfil() {
           <div className="apagado text-sm">Correo (solo lo ves tú)</div>
           <div className="break-all">{usuario.email}</div>
         </div>
+      </Tarjeta>
+
+      <Tarjeta titulo="Ayuda">
+        <Boton href="/como-jugar" variante="piedra">Cómo jugar (guía para principiantes)</Boton>
+        <Boton variante="magia" onClick={() => { olvidarRecorrido("hoja"); avisar("Listo: verás el recorrido la próxima vez que abras una hoja.", "exito"); }}>
+          Repetir el recorrido de la hoja
+        </Boton>
       </Tarjeta>
 
       <BotonInstalar />

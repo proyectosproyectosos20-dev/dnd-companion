@@ -1,8 +1,9 @@
 // Modo rápido: sin cuenta, todo guardado en el dispositivo.
 import { expect, test } from "@playwright/test";
-import { crearPersonaje, principal } from "./ayudantes";
+import { crearPersonaje, principal, sinRecorrido } from "./ayudantes";
 
 test("hoja temporal sin cuenta que se mantiene al recargar", async ({ page }) => {
+  await sinRecorrido(page);
   await page.goto("/");
   await principal(page).getByRole("link", { name: /Jugar rápido/ }).click();
   await page.waitForURL(/\/rapido$/);

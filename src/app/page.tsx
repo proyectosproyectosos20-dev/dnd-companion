@@ -20,6 +20,7 @@ export default function Home() {
       <Boton href="/login?modo=registro" variante="piedra">Crear cuenta</Boton>
       <Boton href="/rapido" variante="magia">Jugar rápido, sin cuenta</Boton>
       <BotonInstalar />
+      <Boton href="/como-jugar" variante="magia">¿Cómo se juega?</Boton>
     </Pantalla>
   );
 }

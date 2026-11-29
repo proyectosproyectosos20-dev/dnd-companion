@@ -25,8 +25,8 @@ export default function PestanaPrincipal({ pj, guardar, tirar, irA }: PropsPesta
 
   return (
     <>
-      <div className="relative mx-auto h-[330px] w-[330px] flex-none">
-        <Pulsable ayuda={AYUDA.vida} onTocar={() => irA("combate")} className="vida" aria-label={`Vida ${pj.hp_current} de ${pj.hp_max}. Toca para ir a Combate`}>
+      <div className="relative mx-auto h-[330px] w-[330px] flex-none" data-recorrido="piedras">
+        <Pulsable ayuda={AYUDA.vida} onTocar={() => irA("combate")} className="vida" data-recorrido="vida" aria-label={`Vida ${pj.hp_current} de ${pj.hp_max}. Toca para ir a Combate`}>
           <span>
             <span className="etiqueta resaltado">Vida</span>
             <b className="numero text-3xl">{pj.hp_current}<small className="apagado text-base"> / {pj.hp_max}</small></b>

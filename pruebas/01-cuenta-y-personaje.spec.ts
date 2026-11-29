@@ -1,8 +1,9 @@
 // Cuenta nueva, creador de personajes y hoja.
 import { expect, test } from "@playwright/test";
-import { CLAVE, correoPrueba, crearPersonaje, principal } from "./ayudantes";
+import { CLAVE, correoPrueba, crearPersonaje, principal, sinRecorrido } from "./ayudantes";
 
 test("crear cuenta, crear un personaje y tirar desde su hoja", async ({ page }) => {
+  await sinRecorrido(page);
   const correo = correoPrueba("cuenta");
   await page.goto("/");
   await principal(page).getByRole("link", { name: "Crear cuenta" }).click();
@@ -28,6 +29,7 @@ test("crear cuenta, crear un personaje y tirar desde su hoja", async ({ page }) 
 });
 
 test("la vida y las condiciones se guardan al recargar", async ({ page }) => {
+  await sinRecorrido(page);
   await page.goto("/login?modo=registro");
   await principal(page).getByLabel("Correo").fill(correoPrueba("vida"));
   await principal(page).getByLabel("Contraseña", { exact: true }).fill(CLAVE);

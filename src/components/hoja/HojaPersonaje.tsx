@@ -17,6 +17,18 @@ import PestanaCombate from "./PestanaCombate";
 import PestanaHistoria from "./PestanaHistoria";
 import PestanaConjuros from "./PestanaConjuros";
 import SubidaNivel, { hayNivelPendiente } from "./SubidaNivel";
+import Recorrido, { useRecorridoVisto, type PasoRecorrido } from "@/components/Recorrido";
+
+/** Recorrido guiado la primera vez que alguien abre una hoja en este dispositivo. */
+const pasosRecorrido = (nombre: string): PasoRecorrido[] => [
+  { titulo: "¡Esta es tu hoja!", texto: `Aquí está todo sobre ${nombre}: lo que sabe hacer, su vida, sus armas y su magia. Te enseño lo básico en medio minuto.` },
+  { objetivo: "piedras", titulo: "Tus 6 atributos", texto: "Cada piedra es un atributo. El número grande es lo que sumas al dado. Tócala y la app tira 1d20 por ti." },
+  { objetivo: "vida", titulo: "Tu vida", texto: "Tus puntos de golpe. Si llegan a 0 caes inconsciente. Tócala para ir a Combate, donde recibes daño o te curas." },
+  { objetivo: "pestanas", titulo: "Las 4 pestañas", texto: "Principal (atributos y habilidades), Combate (vida, armas, descansos), Historia (personalidad, equipo, monedas) y Conjuros." },
+  { objetivo: "barra", titulo: "Aquí sale el resultado", texto: "Cada tirada aparece abajo. Elige Ventaja o Desventaja antes de tirar si el DM te lo dice. Si estás en una sala, todos ven tus tiradas." },
+  { objetivo: "mas-dados", titulo: "Más dados", texto: "Para tirar cualquier otro dado o una fórmula como 2d6+3." },
+  { titulo: "Mantén pulsado para aprender", texto: "Si no sabes qué es algo, mantenlo pulsado medio segundo y te lo explica. ¡Ya estás listo para jugar!" },
+];
 
 const PESTANAS = [
   { clave: "principal", nombre: "Principal", runa: "ᚨ" },
@@ -66,6 +78,9 @@ function Hoja({ pj, guardar: guardarReal, volver, enlaceEditar, salas = [], comp
   // La guía de subida de nivel se abre sola si el DM subió de nivel al personaje.
   const [verSubida, setVerSubida] = useState(() => !soloLectura && hayNivelPendiente(pj));
   const pendiente = !soloLectura && hayNivelPendiente(pj);
+  const recorridoVisto = useRecorridoVisto("hoja");
+  const [recorridoCerrado, setRecorridoCerrado] = useState(false);
+  const verRecorrido = !soloLectura && !recorridoVisto && !recorridoCerrado && !(pendiente && verSubida) && pestana === "principal";
 
   /** Muestra la tirada abajo, la guarda en el historial y la comparte en la sala elegida. */
   function anunciar(r: Resultado, yaRegistrada = false) {
@@ -115,6 +130,9 @@ function Hoja({ pj, guardar: guardarReal, volver, enlaceEditar, salas = [], comp
       </div>
 
       {aviso}
+      {!soloLectura && (
+        <Link href="/como-jugar" className="resaltado toque -my-3 self-end text-sm">¿Cómo se juega? ›</Link>
+      )}
 
       {pendiente && !verSubida && (
         <button type="button" className="aviso-nivel" onClick={() => setVerSubida(true)}>
@@ -123,7 +141,7 @@ function Hoja({ pj, guardar: guardarReal, volver, enlaceEditar, salas = [], comp
         </button>
       )}
 
-      <nav className="pestanas" role="tablist" aria-label="Secciones de la hoja">
+      <nav className="pestanas" role="tablist" aria-label="Secciones de la hoja" data-recorrido="pestanas">
         {PESTANAS.map((p) => (
           <button key={p.clave} type="button" role="tab" id={`tab-${p.clave}`} aria-controls="panel-hoja"
             aria-selected={pestana === p.clave} className={pestana === p.clave ? "on" : ""} onClick={() => irA(p.clave)}>
@@ -140,7 +158,7 @@ function Hoja({ pj, guardar: guardarReal, volver, enlaceEditar, salas = [], comp
         {pestana === "conjuros" && <PestanaConjuros {...props} />}
       </div>
 
-      <div className="barra">
+      <div className="barra" data-recorrido="barra">
         <ResultadoDado r={ultima} compacto vacio="Toca una piedra, salvación o habilidad para tirar el dado" />
         {salas.length > 0 && (
           <div className="mt-2 flex items-center gap-2">
@@ -154,11 +172,13 @@ function Hoja({ pj, guardar: guardarReal, volver, enlaceEditar, salas = [], comp
         )}
         <div className="flex items-end gap-2">
           <div className="flex-1"><SelectorModo modo={modo} cambiar={setModo} /></div>
-          <button type="button" className="mini w-auto! px-3 text-sm! numero" onClick={() => setBandeja(true)} aria-label="Abrir la bandeja de dados">
+          <button type="button" className="mini w-auto! px-3 text-sm! numero" onClick={() => setBandeja(true)} aria-label="Abrir la bandeja de dados" data-recorrido="mas-dados">
             Más dados
           </button>
         </div>
       </div>
+
+      {verRecorrido && <Recorrido clave="hoja" pasos={pasosRecorrido(pj.name)} onTerminar={() => setRecorridoCerrado(true)} />}
 
       {pendiente && verSubida && (
         <div className="ayuda-fondo" onClick={() => setVerSubida(false)}>

@@ -8,8 +8,12 @@ export const principal = (p: Page) => p.locator("main:visible").first();
 export const correoPrueba = (quien: string) => `prueba.e2e.${quien}.${Date.now()}${Math.floor(Math.random() * 1000)}@example.com`;
 export const CLAVE = "PruebaDicehall123!";
 
+/** Marca el recorrido de la hoja como visto (para que no tape la pantalla en las pruebas). */
+export const sinRecorrido = (p: Page) => p.addInitScript(() => localStorage.setItem("dicehall:recorrido:hoja", "visto"));
+
 /** Crea una cuenta nueva y deja la página en "Mis personajes". */
 export async function registrar(p: Page, quien: string) {
+  await sinRecorrido(p);
   await p.goto("/login?modo=registro");
   const m = principal(p);
   await m.getByLabel("Correo").fill(correoPrueba(quien));

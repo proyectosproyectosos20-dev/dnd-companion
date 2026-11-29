@@ -8,10 +8,10 @@
 //
 // Al cambiar algo importante de este archivo, sube VERSION para limpiar las copias viejas.
 
-const VERSION = "v2";
+const VERSION = "v3";
 const CACHE = `dicehall-${VERSION}`;
 const SIN_CONEXION = "/sin-conexion";
-const PRECARGA = [SIN_CONEXION, "/", "/rapido", "/rapido/hoja", "/rapido/nuevo", "/manifest.webmanifest", "/iconos/icono-192.png", "/iconos/icono-512.png"];
+const PRECARGA = [SIN_CONEXION, "/", "/rapido", "/rapido/hoja", "/rapido/nuevo", "/como-jugar", "/manifest.webmanifest", "/iconos/icono-192.png", "/iconos/icono-512.png"];
 
 // Guarda una página y también los archivos /_next/static que necesita para verse bien.
 async function guardarConRecursos(cache, url) {

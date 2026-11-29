@@ -286,6 +286,35 @@ button:not(:disabled), select { cursor: pointer; }
 @keyframes latido { 50% { box-shadow: 0 0 18px rgba(134, 224, 212, 0.35); } }
 @media (prefers-reduced-motion: reduce) { .aviso-nivel { animation: none; } }
 
+/* ===== Recorrido guiado ===== */
+.recorrido { position: fixed; inset: 0; z-index: 70; }
+.recorrido-fondo { position: fixed; inset: 0; background: rgba(10, 7, 18, 0.78); }
+.recorrido-foco {
+  position: fixed; border-radius: 6px; pointer-events: none;
+  box-shadow: 0 0 0 9999px rgba(10, 7, 18, 0.78), 0 0 0 2px var(--teal), 0 0 24px rgba(134, 224, 212, 0.6);
+  transition: top 0.25s, left 0.25s, width 0.25s, height 0.25s;
+}
+.recorrido-tarjeta {
+  position: fixed; left: 50%; transform: translateX(-50%); width: min(92vw, 26rem);
+  display: flex; flex-direction: column; gap: 8px; padding: 16px 18px;
+  background: var(--panel); border: 1px solid var(--teal); outline: none;
+  clip-path: var(--corte); box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6);
+}
+@media (prefers-reduced-motion: reduce) { .recorrido-foco { transition: none; } }
+
+/* ===== Guía "Cómo jugar" ===== */
+.guia { gap: 10px; line-height: 1.5; }
+.piedra-ejemplo {
+  position: relative; display: inline-block; flex: none; width: 76px; height: 76px;
+  background: linear-gradient(150deg, #e4c26a, #8a6a28);
+}
+.piedra-ejemplo > span {
+  position: absolute; inset: 2px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  background: radial-gradient(circle at 50% 30%, #2d2742, #1b1727);
+}
+.piedra-ejemplo .mod { font-family: var(--font-numeros), serif; color: var(--teal); line-height: 1.1; }
+.piedra-ejemplo small { font-size: 11px; color: var(--muted); }
+
 /* ===== Pestañas de la hoja (fijas arriba al bajar) ===== */
 .pestanas {
   position: sticky; top: 0; z-index: 30;

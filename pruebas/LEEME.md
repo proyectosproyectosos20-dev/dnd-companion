@@ -6,7 +6,7 @@ Un robot abre la app en un celular simulado y hace lo mismo que harían tus juga
 
 1. En la terminal del Codespace escribe `npm run pruebas` y pulsa Enter.
 2. Espera unos 2 minutos (primero compila la app y la arranca).
-3. Al final verás `11 passed` si todo está bien. Si sale `failed`, mira qué prueba falló.
+3. Al final verás `13 passed` si todo está bien. Si sale `failed`, mira qué prueba falló.
 
 Otras opciones:
 
@@ -21,6 +21,7 @@ Otras opciones:
 | `01-cuenta-y-personaje` | crear cuenta, crear personaje con el asistente, tirar desde la hoja, que la vida y las condiciones se guarden, error claro con contraseña mala |
 | `02-sala` | DM y jugador a la vez: unirse con código, tiradas y chat en vivo, tiradas secretas, iniciativa y turnos |
 | `03-modo-rapido` | hoja temporal sin cuenta que se guarda en el dispositivo, fórmulas de dados |
+| `05-guia` | la página Cómo jugar y el recorrido guiado de la primera vez en la hoja |
 | `04-seguridad` | que nadie pueda subirse de nivel, ver hojas ajenas, dar XP sin ser DM ni entrar en salas ajenas |
 
 Las pruebas crean cuentas `prueba.e2e.…@example.com`. Para borrarlas, ejecuta `supabase/limpiar_pruebas.sql` en Supabase.

@@ -54,6 +54,8 @@ src/
       page.tsx           hoja temporal (abrir / crear otra) + BandejaDados con historial
       nuevo/page.tsx     <Asistente> que guarda en el dispositivo
       hoja/page.tsx      <HojaPersonaje> con datos de lib/hojaLocal y aviso "Guardar en mi cuenta"
+    como-jugar/page.tsx  guía para principiantes (qué es, la hoja, cómo tirar, sala, combate,
+                         glosario); pública y precargada en el SW (VERSION v3)
     sin-conexion/page.tsx  la muestra el service worker si no hay red y la página no está guardada
     manifest.ts          manifest de la PWA (nombre, colores, iconos, accesos directos)
     icon.svg, apple-icon.png   favicon e icono de iOS (convención de archivos de Next.js)
@@ -131,6 +133,10 @@ src/
     Opcion.tsx           tarjeta elegible (radio o checkbox; prop compacta)
     Ayuda.tsx            ProveedorAyuda + Pulsable: tocar = acción; mantener 0,5 s = explicación;
                          si la ayuda trae `ajuste`, muestra el panel para fijar el valor a mano
+    Recorrido.tsx        recorrido guiado: ilumina [data-recorrido="…"] paso a paso; se recuerda
+                         en localStorage (dicehall:recorrido:<clave>); useRecorridoVisto(),
+                         olvidarRecorrido(). La hoja lo muestra la primera vez (7 pasos);
+                         Perfil tiene "Repetir el recorrido de la hoja"
     Emblema.tsx          piedra de 10 lados con inicial o runa en el color del personaje
     Avisos.tsx           ProveedorAvisos (en layout) y useAviso(): avisar(texto, "info"|"exito"|"error")
   lib/
@@ -152,7 +158,8 @@ pruebas/                 pruebas automáticas con Playwright (ver pruebas/LEEME.
                          npm run pruebas (compila, arranca en :3100 y prueba), pruebas:vercel,
                          pruebas:informe. ayudantes.ts: registrar, crearPersonaje, crearSala,
                          unirseASala, otroDispositivo, principal (main visible), tarjeta(título).
-                         11 pruebas: cuenta y hoja, sala con 2 dispositivos, modo rápido, seguridad.
+                         13 pruebas: cuenta y hoja, sala con 2 dispositivos, modo rápido, seguridad,
+                         guía y recorrido. sinRecorrido(page) evita que el recorrido tape la hoja.
 playwright.config.ts     Pixel 7, 1 worker, carga .env.local; PRUEBAS_URL para probar otra URL
 public/
   sw.js                  service worker escrito a mano (páginas: red primero; /_next/static:
