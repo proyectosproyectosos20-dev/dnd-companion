@@ -76,7 +76,7 @@ Datos útiles ya comprobados: `equipment` es texto (no JSON); `coins` usa las cl
 
 ## Fase 6 · Calidad y lanzamiento
 
-- [ ] **6.1 Revisión de experiencia**
+- [x] **6.1 Revisión de experiencia**
   > Revisa toda la app en tamaño celular y tableta: textos, contraste, botones de al menos 44 px, mensajes vacíos y de error, y tiempos de carga. Arregla lo que encuentres y dame una lista de cambios.
 
 - [ ] **6.2 Pruebas automáticas**

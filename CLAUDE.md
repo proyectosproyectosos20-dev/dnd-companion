@@ -36,7 +36,10 @@ El proyecto usa `src/`. En `tsconfig.json` el atajo es `"@/*": ["./src/*"]`. (Hu
 ```
 src/
   app/
-    globals.css          colores en :root y clases del estilo rúnico. Utilidades de color:
+    globals.css          colores en :root y clases del estilo rúnico. Accesibilidad: todo control
+                         táctil mide ≥ 44 px (clase .toque para enlaces/botones de texto,
+                         .rejilla-44 para casillas); en ≥ 640 px la columna pasa a 36rem.
+                         Utilidades de color:
                          .apagado .resaltado .peligro .runa. Nota: estas clases no están en
                          una capa de Tailwind, así que ganan a utilidades como `flex` o
                          `text-center`; para forzar una utilidad usar `!` al final (text-center!).
