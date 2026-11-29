@@ -219,8 +219,12 @@ src/
                          Leccion { id único, titulo, minutos, bloques }, Capitulo { id, titulo,
                          runa, descripcion, lecciones }
       contenido.ts       CAPITULOS (6): La mesa ᚷ, El d20 ᛈ, Tu hoja ᛖ, Combate ᚺ, Magia y
-                         descanso ᛃ, Tu primer combate ᛊ. Lecciones provisionales ("Pronto")
-                         hasta T4–T6
+                         descanso ᛃ, Tu primer combate ᛊ. Reúne las lecciones de capitulos/;
+                         los capítulos sin escribir tienen una provisional ("Pronto")
+      capitulos/mesa.ts  cap. 1 (T4.1): mesa-1 Qué es un juego de rol, mesa-2 El DM y los
+                         jugadores, mesa-3 Cómo fluye una partida (pruébalo: forzar la puerta,
+                         CD 10), mesa-4 Jugar en Dicehall. Reglas de escritura en PLAN_TUTORIAL
+                         (T4): tuteo, 3–6 min, ≤ 250 palabras, interactivo + enApp
       progreso.ts        progreso en localStorage "dicehall:tutorial": Progreso { estado
                          pendiente|omitido|en_curso|completado, hechas[], ultima?, actualizado
                          ISO }; leerProgreso, guardarProgreso, marcarHecha (la última → completado),
@@ -334,7 +338,7 @@ Referencias: **boceto A** (Hextech dorado con cian, esquinas HUD) y **boceto B**
 ## 8. Pendientes, en orden
 
 > El plan detallado de mejoras, con un prompt por paso, está en `docs/PLAN_MEJORAS.md`.
-> **Plan actual:** `docs/PLAN_TUTORIAL.md` — fase P (sellos y marcos por raza, cabecera tipo retrato, simplificar la hoja) **terminada**; sigue la fase T (tutorial "La Senda del Aventurero" en /aprender): T1, T2 y T3 hechos; sigue T4.1. Se hace un subpaso a la vez; sus reglas generales están en ese archivo.
+> **Plan actual:** `docs/PLAN_TUTORIAL.md` — fase P (sellos y marcos por raza, cabecera tipo retrato, simplificar la hoja) **terminada**; sigue la fase T (tutorial "La Senda del Aventurero" en /aprender): T1–T3 y T4.1 hechos; sigue T4.2. Se hace un subpaso a la vez; sus reglas generales están en ese archivo.
 
 1. ~~Confirmar SQL de salas~~ (hecho). ~~Parte 2 de salas: pantallas~~ (hecho). SQL parte 2 ejecutado. Falta: probar con amigos.
 3. ~~Simplificar la hoja~~ (hecho en P4.4, 29-nov-2026: barra de tiradas compacta con la tirada explicada en palabras y botón de modo, y tarjeta "Lo que se te da bien"). Quedó sin hacer la propuesta 2 de P4.3: reducir los 5 cuadros de datos a 3 (Defensa, Iniciativa, Velocidad) y plegar Competencia y Percepción pasiva en "Más datos".

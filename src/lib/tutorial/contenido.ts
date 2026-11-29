@@ -1,9 +1,11 @@
 // Contenido de "La Senda del Aventurero". Solo reglas del SRD 5.1, con palabras propias.
-// Por ahora cada capítulo tiene una lección provisional; el contenido real llega en T4–T6.
+// Cada capítulo con contenido vive en capitulos/<id>.ts; los que faltan tienen una lección
+// provisional hasta T4–T6.
 //
 // Runas de los capítulos (futhark antiguo, sin repetir las de atributos ni razas):
 // ᚷ encuentro · ᛈ azar · ᛖ compañero · ᚺ tormenta · ᛃ ciclo · ᛊ victoria
 import type { Capitulo } from "./tipos";
+import { LECCIONES_MESA } from "./capitulos/mesa";
 
 
 /** Lección de relleno hasta que el capítulo tenga su contenido. */
@@ -15,7 +17,7 @@ const provisional = (id: string) => ({
 });
 
 export const CAPITULOS: Capitulo[] = [
-  { id: "mesa", titulo: "La mesa", runa: "ᚷ", descripcion: "Qué es D&D, quién es el DM y cómo se juega en grupo.", lecciones: [provisional("mesa")] },
+  { id: "mesa", titulo: "La mesa", runa: "ᚷ", descripcion: "Qué es un juego de rol, quién es el DM y cómo se juega en grupo.", lecciones: LECCIONES_MESA },
   { id: "d20", titulo: "El d20", runa: "ᛈ", descripcion: "El dado de veinte caras decide si lo intentas y lo consigues.", lecciones: [provisional("d20")] },
   { id: "hoja", titulo: "Tu hoja", runa: "ᛖ", descripcion: "Atributos, habilidades y salvaciones: lo que tu personaje sabe hacer.", lecciones: [provisional("hoja")] },
   { id: "combate", titulo: "Combate", runa: "ᚺ", descripcion: "Iniciativa, turnos, ataques, daño y qué pasa al llegar a 0.", lecciones: [provisional("combate")] },
