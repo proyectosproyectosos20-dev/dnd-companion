@@ -57,7 +57,7 @@ src/
     como-jugar/page.tsx  guía para principiantes (qué es, la hoja, cómo tirar, sala, combate,
                          glosario) y al final <CreditoSrd>; pública y precargada en el SW
     aprender/page.tsx    "La Senda del Aventurero" (pública, sin cuenta también): Encabezado,
-                         <MapaSenda> y <CreditoSrd>
+                         <MapaSenda> y <CreditoSrd>. Precargada en el SW con todas sus lecciones
     aprender/[leccion]/page.tsx  lección (generateStaticParams: todas prerenderizadas); en
                          Suspense pinta <VisorLeccion id> (la lección se busca en el navegador
                          porque los bloques interactivos llevan funciones)
@@ -220,8 +220,7 @@ src/
                          runa, descripcion, lecciones }
       contenido.ts       CAPITULOS (6): La mesa ᚷ, El d20 ᛈ, Tu hoja ᛖ, Combate ᚺ, Magia y
                          descanso ᛃ, Tu primer combate ᛊ. Lecciones provisionales ("Pronto")
-                         hasta T4–T6. TEMPORAL: lección "prueba-bloques" (un bloque de cada
-                         tipo) en el capítulo 1; se quita en T3.4
+                         hasta T4–T6
       progreso.ts        progreso en localStorage "dicehall:tutorial": Progreso { estado
                          pendiente|omitido|en_curso|completado, hechas[], ultima?, actualizado
                          ISO }; leerProgreso, guardarProgreso, marcarHecha (la última → completado),
@@ -250,10 +249,12 @@ playwright.config.ts     Pixel 7, 1 worker, carga .env.local; PRUEBAS_URL para p
 public/
   sw.js                  service worker escrito a mano (páginas: red primero; /_next/static:
                          caché primero). Si cambia su lógica, subir VERSION. No pasa por Supabase.
+                         VERSION v7: precarga /aprender y, con guardarLecciones(), cada
+                         /aprender/<id> que enlace el mapa (las lecciones nuevas se guardan solas)
   razas/                 sellos de raza (300×300): enano, elfo, mediano, draconato, gnomo,
                          semielfo, semiorco, tiefling (.png) y humano.svg. Precargados en el SW
     marcos/              marcos de retrato por raza: marco-<archivo del sello>.png (512×512,
-                         fondo transparente, centro vacío ≈55 %). Precargados en el SW (VERSION v6)
+                         fondo transparente, centro vacío ≈55 %). Precargados en el SW
   iconos/                sello.svg y sello-maskable.svg (fuente) + PNG 192/512 normales y maskable
     reglas.ts            datos SRD 5.1 en español y cálculos:
                          ATRIBUTOS (con runa), HABILIDADES, tipos ClaveAtributo/ClaveHabilidad;
@@ -333,7 +334,7 @@ Referencias: **boceto A** (Hextech dorado con cian, esquinas HUD) y **boceto B**
 ## 8. Pendientes, en orden
 
 > El plan detallado de mejoras, con un prompt por paso, está en `docs/PLAN_MEJORAS.md`.
-> **Plan actual:** `docs/PLAN_TUTORIAL.md` — fase P (sellos y marcos por raza, cabecera tipo retrato, simplificar la hoja) **terminada**; sigue la fase T (tutorial "La Senda del Aventurero" en /aprender): T1, T2 y T3.1–T3.3 hechos; sigue T3.4. Se hace un subpaso a la vez; sus reglas generales están en ese archivo.
+> **Plan actual:** `docs/PLAN_TUTORIAL.md` — fase P (sellos y marcos por raza, cabecera tipo retrato, simplificar la hoja) **terminada**; sigue la fase T (tutorial "La Senda del Aventurero" en /aprender): T1, T2 y T3 hechos; sigue T4.1. Se hace un subpaso a la vez; sus reglas generales están en ese archivo.
 
 1. ~~Confirmar SQL de salas~~ (hecho). ~~Parte 2 de salas: pantallas~~ (hecho). SQL parte 2 ejecutado. Falta: probar con amigos.
 3. ~~Simplificar la hoja~~ (hecho en P4.4, 29-nov-2026: barra de tiradas compacta con la tirada explicada en palabras y botón de modo, y tarjeta "Lo que se te da bien"). Quedó sin hacer la propuesta 2 de P4.3: reducir los 5 cuadros de datos a 3 (Defensa, Iniciativa, Velocidad) y plegar Competencia y Percepción pasiva en "Más datos".

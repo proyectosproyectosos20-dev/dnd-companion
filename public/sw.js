@@ -8,14 +8,14 @@
 //
 // Al cambiar algo importante de este archivo, sube VERSION para limpiar las copias viejas.
 
-const VERSION = "v6";
+const VERSION = "v7";
 const CACHE = `dicehall-${VERSION}`;
 const SIN_CONEXION = "/sin-conexion";
 // Sellos de raza (src/lib/razas/sellos.ts): se guardan desde el principio para usarlos sin conexión.
 const SELLOS = ["enano.png", "elfo.png", "mediano.png", "humano.svg", "draconato.png", "gnomo.png", "semielfo.png", "semiorco.png", "tiefling.png"].map((a) => `/razas/${a}`);
 // Marcos de retrato por raza (mismos nombres que los sellos, con "marco-" delante).
 const MARCOS = ["enano", "elfo", "mediano", "humano", "draconato", "gnomo", "semielfo", "semiorco", "tiefling"].map((a) => `/razas/marcos/marco-${a}.png`);
-const PRECARGA = [SIN_CONEXION, "/", "/rapido", "/rapido/hoja", "/rapido/nuevo", "/como-jugar", "/manifest.webmanifest", "/iconos/icono-192.png", "/iconos/icono-512.png", ...SELLOS, ...MARCOS];
+const PRECARGA = [SIN_CONEXION, "/", "/rapido", "/rapido/hoja", "/rapido/nuevo", "/como-jugar", "/aprender", "/manifest.webmanifest", "/iconos/icono-192.png", "/iconos/icono-512.png", ...SELLOS, ...MARCOS];
 
 // Guarda una página y también los archivos /_next/static que necesita para verse bien.
 async function guardarConRecursos(cache, url) {
@@ -28,10 +28,21 @@ async function guardarConRecursos(cache, url) {
   await Promise.all(recursos.map((r) => cache.add(r).catch(() => {})));
 }
 
+// La Senda del Aventurero: las lecciones se sacan de los enlaces del mapa (/aprender),
+// así las nuevas se guardan solas sin tocar este archivo.
+async function guardarLecciones(cache) {
+  const resp = await cache.match("/aprender");
+  if (!resp) return;
+  const html = await resp.text();
+  const lecciones = [...new Set(html.match(/\/aprender\/[a-z0-9-]+/g) || [])];
+  await Promise.all(lecciones.map((u) => guardarConRecursos(cache, u).catch(() => {})));
+}
+
 self.addEventListener("install", (evento) => {
   evento.waitUntil(
     caches.open(CACHE)
-      .then((cache) => Promise.all(PRECARGA.map((u) => guardarConRecursos(cache, u).catch(() => {}))))
+      .then((cache) => Promise.all(PRECARGA.map((u) => guardarConRecursos(cache, u).catch(() => {})))
+        .then(() => guardarLecciones(cache).catch(() => {})))
       .then(() => self.skipWaiting())
   );
 });
