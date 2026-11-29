@@ -20,12 +20,14 @@ export default function MarcoRaza({ raza, tam = 160, children, className = "" }:
   const sello = selloDeRaza(raza);
   const interior = Math.round(tam * 0.55);
   return (
-    <div className={`marco-raza ${className}`.trim()} style={{ width: tam, height: tam }}>
+    // El tamaño va en la variable --marco para que una clase (con !important) pueda cambiarlo
+    // según la pantalla; el centro mide siempre el 55 % y el sello lo llena.
+    <div className={`marco-raza ${className}`.trim()} style={{ ["--marco" as string]: `${tam}px` }}>
       {sello ? (
         <Image src={sello.marco} alt="" width={tam} height={tam} unoptimized aria-hidden
           className="marco-raza-imagen" draggable={false} />
       ) : (
-        <span className="marco-raza-anillo" aria-hidden style={{ width: interior + 12, height: interior + 12 }} />
+        <span className="marco-raza-anillo" aria-hidden />
       )}
       <div className="marco-raza-centro">
         {children ?? <SelloRaza raza={raza} tam={interior} respaldo={{ nombre: raza || "?" }} />}

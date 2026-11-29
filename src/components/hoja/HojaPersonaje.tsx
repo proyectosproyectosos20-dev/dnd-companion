@@ -7,8 +7,7 @@ import { registrar } from "@/lib/bandeja";
 import { useAviso } from "@/components/Avisos";
 import { ProveedorAyuda } from "@/components/Ayuda";
 import BandejaDados, { SelectorModo } from "@/components/BandejaDados";
-import Emblema from "@/components/Emblema";
-import Encabezado from "@/components/Encabezado";
+import CabeceraPj from "./CabeceraPj";
 import Pantalla from "@/components/Pantalla";
 import ResultadoDado from "@/components/ResultadoDado";
 import type { Pj } from "./hoja";
@@ -112,22 +111,9 @@ function Hoja({ pj, guardar: guardarReal, volver, enlaceEditar, salas = [], comp
   }
 
   const props = { pj, guardar, tirar, tirarDados };
-  const emblema = <Emblema nombre={pj.name} raza={pj.race} colorClave={pj.details?.color} emblema={pj.details?.emblema} tam={60} />;
-
   return (
     <Pantalla espacioAbajo>
-      <div className="flex items-end gap-3">
-        <div className="min-w-0 flex-1">
-          <Encabezado volver={volver} titulo={pj.name}
-            sobretitulo={`${[pj.race, pj.class].filter(Boolean).join(" · ")} · Nivel ${pj.level}`} />
-        </div>
-        {enlaceEditar ? (
-          <Link href={enlaceEditar} className="flex flex-col items-center gap-1" aria-label="Editar personaje">
-            {emblema}
-            <span className="etiqueta resaltado">Editar</span>
-          </Link>
-        ) : emblema}
-      </div>
+      <CabeceraPj pj={pj} volver={volver} enlaceEditar={enlaceEditar} />
 
       {aviso}
       {!soloLectura && (

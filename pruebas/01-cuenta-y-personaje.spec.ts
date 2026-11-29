@@ -19,7 +19,10 @@ test("crear cuenta, crear un personaje y tirar desde su hoja", async ({ page }) 
   await page.waitForURL(/\/personajes\/[0-9a-f-]{36}$/);
   const hoja = principal(page);
   await expect(hoja.getByRole("heading", { name: "Thorin" })).toBeVisible();
-  await expect(hoja.getByText("Enano · Guerrero · Nivel 1")).toBeVisible();
+  // Cabecera tipo retrato: marco del enano, "Enano · Guerrero" y el nivel en su piedra.
+  await expect(hoja.getByText("Enano · Guerrero", { exact: true })).toBeVisible();
+  await expect(hoja.locator(".cabecera-pj-nivel")).toHaveText(/1\s*Nivel/);
+  await expect(hoja.locator(".cabecera-pj-retrato img").first()).toHaveAttribute("src", "/razas/marcos/marco-enano.png");
   await expect(hoja.getByRole("button", { name: /^Vida 14 de 14/ })).toBeVisible();
 
   // Tocar la piedra de Fuerza tira 1d20 + 2 y lo muestra abajo.

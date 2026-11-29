@@ -100,6 +100,9 @@ src/
       Paso*.tsx, comun.tsx   Raza (cada opción con sello de 64 px y runa), Clase, Atributos
                          (matriz/puntos/4d6), Habilidades, Resumen (sello en su MarcoRaza arriba)
     hoja/                hoja de personaje completa, sin saber de dónde vienen los datos:
+      CabeceraPj.tsx     cabecera tipo retrato: MarcoRaza (140 px; 160 px en ≥ 640 px) con el
+                         sello o el emblema elegido, runa de raza de marca de agua, filo del
+                         color del personaje, nombre, raza · clase y nivel en piedra; ≤ 1/3 de pantalla
       HojaPersonaje.tsx  props pj, guardar, volver, enlaceEditar?, salas?, compartir?, aviso?,
                          soloLectura? (no guarda nada ni muestra la guía de nivel);
                          pestañas, barra de dados (ResultadoDado + ventaja + "Más dados")
@@ -145,8 +148,9 @@ src/
     SelloRaza.tsx        sello dorado de la raza (next/image unoptimized); props raza, tam,
                          respaldo (si no hay sello, pinta el Emblema), decorativo (alt vacío)
     MarcoRaza.tsx        marco de retrato de la raza (decorativo) con children centrados encima;
-                         por defecto SelloRaza al 55 % de tam. Sin marco: anillo dorado. Se usa
-                         en el Resumen del asistente (180 px)
+                         por defecto SelloRaza al 55 % de tam. Sin marco: anillo dorado. El
+                         tamaño va en la variable CSS --marco (una clase puede cambiarlo con
+                         !important). Se usa en el Resumen del asistente (180 px) y en CabeceraPj
     Avisos.tsx           ProveedorAvisos (en layout) y useAviso(): avisar(texto, "info"|"exito"|"error")
   lib/
     dados.ts             dado(caras), tirarFormula(f, crítico, modo) con ventaja/desventaja,

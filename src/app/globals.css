@@ -177,11 +177,31 @@ button:not(:disabled), select { cursor: pointer; }
 /* Sello de raza: sin arrastrar ni seleccionar al mantener pulsado */
 .sello-raza { flex: none; user-select: none; -webkit-user-drag: none; -webkit-touch-callout: none; }
 
-/* Marco de retrato por raza (MarcoRaza): marco de fondo y contenido centrado encima. */
-.marco-raza { position: relative; display: inline-grid; place-items: center; flex: none; }
+/* Marco de retrato por raza (MarcoRaza): marco de fondo y contenido centrado encima.
+   El tamaño sale de --marco; el centro es el 55 % y el sello lo llena. */
+.marco-raza { position: relative; display: inline-grid; place-items: center; flex: none; width: var(--marco); height: var(--marco); }
 .marco-raza-imagen { position: absolute; inset: 0; width: 100%; height: 100%; user-select: none; -webkit-user-drag: none; -webkit-touch-callout: none; pointer-events: none; }
-.marco-raza-anillo { position: absolute; border-radius: 9999px; border: 4px double var(--gold); }
-.marco-raza-centro { position: relative; display: grid; place-items: center; }
+.marco-raza-anillo { position: absolute; width: 62%; height: 62%; border-radius: 9999px; border: 4px double var(--gold); }
+.marco-raza-centro { position: relative; display: grid; place-items: center; width: 55%; height: 55%; }
+.marco-raza-centro > .sello-raza { width: 100%; height: 100%; }
+
+/* Cabecera tipo retrato de la hoja (CabeceraPj). Ocupa poco: marco a la izquierda, datos a la derecha. */
+.cabecera-pj-fila { display: flex; align-items: center; gap: 14px; margin-top: 4px; }
+.cabecera-pj-retrato { position: relative; display: grid; place-items: center; flex: none; isolation: isolate; }
+.cabecera-pj-retrato > :not(.cabecera-pj-marca) { z-index: 1; }
+.cabecera-pj-retrato .marco-raza { --marco: 140px !important; }
+@media (min-width: 640px) { .cabecera-pj-retrato .marco-raza { --marco: 160px !important; } }
+.cabecera-pj-marca {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); pointer-events: none;
+  font-size: 250px; line-height: 1; color: var(--gold); opacity: 0.08; z-index: 0;
+}
+.cabecera-pj-filo { position: absolute; width: 59%; height: 59%; border-radius: 9999px; border: 2px solid; opacity: 0.85; pointer-events: none; }
+.cabecera-pj-nivel { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+.cabecera-pj-nivel .emblema > span { font-family: var(--font-numeros), serif; font-weight: 700; font-size: 17px; color: var(--text); }
+@media (prefers-reduced-motion: no-preference) {
+  .cabecera-pj-retrato .marco-raza { animation: aparecer-retrato 0.4s ease-out; }
+}
+@keyframes aparecer-retrato { from { opacity: 0; transform: scale(0.94); } to { opacity: 1; transform: none; } }
 
 /* ===== Emblema del personaje (piedra con inicial o runa) ===== */
 .emblema { position: relative; display: inline-block; flex: none; }
