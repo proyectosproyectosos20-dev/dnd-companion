@@ -3,9 +3,10 @@
 import Link from "next/link";
 import Tarjeta from "@/components/Tarjeta";
 import type { Bloque } from "@/lib/tutorial/tipos";
+import { BloquePregunta, BloquePruebalo, BloqueTuPersonaje } from "./BloquesInteractivos";
 
 // Piezas con las que se arma cada lección de la Senda. Bloques elige la que toca según el tipo.
-// Los bloques interactivos (pruebalo, pregunta, tuPersonaje) llegan en T3.3; hasta entonces no se ven.
+// Los interactivos (pruebalo, pregunta, tuPersonaje) están en BloquesInteractivos.tsx.
 
 /** Párrafo normal. */
 export function BloqueTexto({ texto }: { texto: string }) {
@@ -52,7 +53,10 @@ export default function Bloques({ bloques, runa }: { bloques: Bloque[]; runa: st
           case "ejemplo": return <BloqueEjemplo key={i} titulo={b.titulo} texto={b.texto} />;
           case "regla": return <BloqueRegla key={i} texto={b.texto} runa={runa} />;
           case "enApp": return <BloqueEnApp key={i} texto={b.texto} href={b.href} />;
-          default: return null; // pruebalo, pregunta y tuPersonaje: en T3.3
+          case "pruebalo": return <BloquePruebalo key={i} formula={b.formula} etiqueta={b.etiqueta} modo={b.modo} explicar={b.explicar} />;
+          case "pregunta": return <BloquePregunta key={i} pregunta={b.pregunta} opciones={b.opciones} correcta={b.correcta} porque={b.porque} />;
+          case "tuPersonaje": return <BloqueTuPersonaje key={i} texto={b.texto} />;
+          default: return null;
         }
       })}
     </div>

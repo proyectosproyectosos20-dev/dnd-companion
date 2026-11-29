@@ -637,3 +637,11 @@ button:not(:disabled), select { cursor: pointer; }
   border: 1px dashed rgba(207, 167, 79, 0.5); background: rgba(207, 167, 79, 0.05);
 }
 .leccion-fin-runa { display: block; font-size: 44px; line-height: 1.1; text-shadow: 0 0 14px rgba(134, 224, 212, 0.6); }
+.leccion-pruebalo, .leccion-pregunta, .leccion-tupj {
+  display: flex; flex-direction: column; gap: 10px; padding: 14px 16px;
+  background: var(--panel); border: 1px solid rgba(207, 167, 79, 0.45); clip-path: var(--corte);
+}
+.leccion-explicacion { padding-left: 12px; border-left: 2px solid var(--gold); line-height: 1.5; }
+.leccion-acierto { color: var(--teal); line-height: 1.5; }
+.leccion-fallo { color: var(--text); line-height: 1.5; }
+.leccion-fallo b { color: var(--gold); }
