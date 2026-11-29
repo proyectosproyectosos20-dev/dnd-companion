@@ -57,7 +57,10 @@ src/
     como-jugar/page.tsx  guía para principiantes (qué es, la hoja, cómo tirar, sala, combate,
                          glosario) y al final <CreditoSrd>; pública y precargada en el SW
     aprender/page.tsx    "La Senda del Aventurero" (pública, sin cuenta también): Encabezado,
-                         <MapaSenda> y <CreditoSrd>. Las lecciones /aprender/[id] llegan en T3.2
+                         <MapaSenda> y <CreditoSrd>
+    aprender/[leccion]/page.tsx  lección (generateStaticParams: todas prerenderizadas); en
+                         Suspense pinta <VisorLeccion id> (la lección se busca en el navegador
+                         porque los bloques interactivos llevan funciones)
     sin-conexion/page.tsx  la muestra el service worker si no hay red y la página no está guardada
     manifest.ts          manifest de la PWA (nombre, colores, iconos, accesos directos)
     icon.svg, apple-icon.png   favicon e icono de iOS (convención de archivos de Next.js)
@@ -175,6 +178,13 @@ src/
                          hecha = teal, siguiente = oro con pulso sin reduced-motion, resto
                          apagada), rótulo de cada capítulo con su runa; cada piedra es un <Link>
                          a /aprender/[id] con aria-label "Lección: título[, hecha]"
+      Bloques.tsx        BloqueTexto, BloqueEjemplo (Tarjeta tipo escena), BloqueRegla (con la runa
+                         del capítulo, .leccion-regla), BloqueEnApp ("En Dicehall" + enlace) y
+                         Bloques (elige por tipo; pruebalo/pregunta/tuPersonaje aún no pintan)
+      VisorLeccion.tsx   título, "Capítulo N · nombre · min", bloques y "Lección completada"
+                         (marcarHecha) → "Siguiente lección" (la de después en orden) y "Volver a
+                         la Senda"; fin de capítulo con su runa; abrirLeccion al entrar; id
+                         desconocido = "Lección no encontrada" con vuelta a /aprender
       SincronizarTutorial.tsx  invisible, en (privado)/layout: sincroniza el progreso del
                          tutorial con la cuenta al entrar a cualquier página con sesión
   lib/
@@ -316,7 +326,7 @@ Referencias: **boceto A** (Hextech dorado con cian, esquinas HUD) y **boceto B**
 ## 8. Pendientes, en orden
 
 > El plan detallado de mejoras, con un prompt por paso, está en `docs/PLAN_MEJORAS.md`.
-> **Plan actual:** `docs/PLAN_TUTORIAL.md` — fase P (sellos y marcos por raza, cabecera tipo retrato, simplificar la hoja) **terminada**; sigue la fase T (tutorial "La Senda del Aventurero" en /aprender): T1, T2 y T3.1 hechos; sigue T3.2. Se hace un subpaso a la vez; sus reglas generales están en ese archivo.
+> **Plan actual:** `docs/PLAN_TUTORIAL.md` — fase P (sellos y marcos por raza, cabecera tipo retrato, simplificar la hoja) **terminada**; sigue la fase T (tutorial "La Senda del Aventurero" en /aprender): T1, T2, T3.1 y T3.2 hechos; sigue T3.3. Se hace un subpaso a la vez; sus reglas generales están en ese archivo.
 
 1. ~~Confirmar SQL de salas~~ (hecho). ~~Parte 2 de salas: pantallas~~ (hecho). SQL parte 2 ejecutado. Falta: probar con amigos.
 3. ~~Simplificar la hoja~~ (hecho en P4.4, 29-nov-2026: barra de tiradas compacta con la tirada explicada en palabras y botón de modo, y tarjeta "Lo que se te da bien"). Quedó sin hacer la propuesta 2 de P4.3: reducir los 5 cuadros de datos a 3 (Defensa, Iniciativa, Velocidad) y plegar Competencia y Percepción pasiva en "Más datos".
