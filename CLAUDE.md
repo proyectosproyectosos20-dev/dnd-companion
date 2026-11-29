@@ -240,7 +240,11 @@ src/
                          ronda ≈ 6 s), combate-2 Tu turno (movimiento partible, acción, acción
                          adicional solo si algo la da, reacción y ataque de oportunidad),
                          combate-3 Las acciones (Atacar, Correr, Destrabarse, Esquivar, Ayudar,
-                         Esconderse, Preparar). T5.3 añadirá la segunda mitad
+                         Esconderse, Preparar), combate-4 Atacar y hacer daño (pruébalo ataque
+                         vs CA 15, daño 1d8+3 vs 7 PG del goblin y crítico 2d8+3), combate-5 Caer a
+                         0 (salvaciones contra muerte; pruébalo 1d20 con 1 y 20 naturales;
+                         Medicina CD 10), combate-6 Las condiciones (derribado, envenenado,
+                         asustado, agarrado, cegado, inconsciente)
       progreso.ts        progreso en localStorage "dicehall:tutorial": Progreso { estado
                          pendiente|omitido|en_curso|completado, hechas[], ultima?, actualizado
                          ISO }; leerProgreso, guardarProgreso, marcarHecha (la última → completado),
@@ -354,7 +358,7 @@ Referencias: **boceto A** (Hextech dorado con cian, esquinas HUD) y **boceto B**
 ## 8. Pendientes, en orden
 
 > El plan detallado de mejoras, con un prompt por paso, está en `docs/PLAN_MEJORAS.md`.
-> **Plan actual:** `docs/PLAN_TUTORIAL.md` — fase P (sellos y marcos por raza, cabecera tipo retrato, simplificar la hoja) **terminada**; sigue la fase T (tutorial "La Senda del Aventurero" en /aprender): T1–T4, T5.1 y T5.2 hechos; sigue T5.3. Se hace un subpaso a la vez; sus reglas generales están en ese archivo.
+> **Plan actual:** `docs/PLAN_TUTORIAL.md` — fase P (sellos y marcos por raza, cabecera tipo retrato, simplificar la hoja) **terminada**; sigue la fase T (tutorial "La Senda del Aventurero" en /aprender): T1–T4 y T5.1–T5.3 hechos; sigue T5.4. Se hace un subpaso a la vez; sus reglas generales están en ese archivo.
 
 1. ~~Confirmar SQL de salas~~ (hecho). ~~Parte 2 de salas: pantallas~~ (hecho). SQL parte 2 ejecutado. Falta: probar con amigos.
 3. ~~Simplificar la hoja~~ (hecho en P4.4, 29-nov-2026: barra de tiradas compacta con la tirada explicada en palabras y botón de modo, y tarjeta "Lo que se te da bien"). Quedó sin hacer la propuesta 2 de P4.3: reducir los 5 cuadros de datos a 3 (Defensa, Iniciativa, Velocidad) y plegar Competencia y Percepción pasiva en "Más datos".

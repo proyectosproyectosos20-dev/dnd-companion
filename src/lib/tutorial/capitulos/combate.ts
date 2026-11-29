@@ -1,5 +1,5 @@
-// Capítulo 4 "Combate": iniciativa, el turno y las acciones (T5.2). T5.3 añade ataques,
-// daño, caer a 0 y condiciones. Reglas revisadas contra el SRD 5.1 (CC BY 4.0).
+// Capítulo 4 "Combate": iniciativa, el turno, las acciones, atacar, caer a 0 PG y las
+// condiciones. Reglas revisadas contra el SRD 5.1 (CC BY 4.0).
 import { calculos } from "@/components/hoja/hoja";
 import { texto as conSigno } from "@/lib/reglas";
 import type { Leccion } from "../tipos";
@@ -82,6 +82,92 @@ export const LECCIONES_COMBATE: Leccion[] = [
           : `Total ${r.total}: asoma tu codo por detrás de los barriles. El goblin señala: «¡Ahí!».`,
       },
       { tipo: "enApp", texto: "Para Esconderse, en tu hoja abre Destreza y toca Sigilo. Para Atacar, usa los botones de tu arma en la pestaña Combate.", href: "/como-jugar#combate" },
+    ],
+  },
+  {
+    id: "combate-4",
+    titulo: "Atacar y hacer daño",
+    minutos: 5,
+    bloques: [
+      { tipo: "texto", texto: "Atacar tiene dos tiradas: primero ves si aciertas y, si aciertas, cuánto daño haces." },
+      { tipo: "regla", texto: "Ataque = d20 + modificador + competencia (si dominas el arma). Si iguala o supera la CA del enemigo, aciertas. Daño = el dado del arma + el mismo modificador (aquí no se suma competencia)." },
+      { tipo: "texto", texto: "Con armas cuerpo a cuerpo usas Fuerza; con arcos y armas arrojadizas a distancia, Destreza. Las armas sutiles, como la daga o el estoque, te dejan elegir." },
+      {
+        tipo: "pruebalo", formula: "1d20+5", etiqueta: "Espadazo al goblin (CA 15)",
+        explicar: (r) => r.nat === 20 ? "¡20 natural! Impacto crítico: en el daño tirarás el doble de dados."
+          : r.nat === 1 ? "1 natural: fallo seguro. La espada se clava en la mesa de la taberna."
+          : r.total >= 15 ? `Total ${r.total}: supera la CA 15. ¡Le das! Ahora, el daño.`
+          : `Total ${r.total}: no llega a la CA 15. El goblin se agacha a tiempo.`,
+      },
+      {
+        tipo: "pruebalo", formula: "1d8+3", etiqueta: "Daño de espada larga",
+        explicar: (r) => `${r.total} de daño. El goblin tenía 7 puntos de golpe: ${r.total >= 7 ? "¡cae derrotado!" : `le quedan ${7 - r.total}. Sigue en pie… de momento.`}`,
+      },
+      { tipo: "texto", texto: "En un crítico tiras el doble de dados de daño, pero el modificador se suma una sola vez: con una espada larga, 2d8 + 3 en lugar de 1d8 + 3." },
+      {
+        tipo: "pruebalo", formula: "2d8+3", etiqueta: "Daño crítico",
+        explicar: (r) => `¡${r.total} de daño! Con el doble de dados, un crítico casi siempre tumba a un goblin.`,
+      },
+      {
+        tipo: "tuPersonaje",
+        texto: (pj) => {
+          const armas = Array.isArray(pj.attacks) ? pj.attacks : [];
+          return armas.length
+            ? `${pj.name} tiene ${armas.length === 1 ? "un ataque preparado" : `${armas.length} ataques preparados`}: ${armas.map((a) => a.nombre).join(", ")}.`
+            : `${pj.name} todavía no tiene armas en su hoja: añádelas en la pestaña Combate con «+ Añadir».`;
+        },
+      },
+      { tipo: "enApp", texto: "En la pestaña Combate, cada arma tiene dos botones: Atacar (d20) y Daño. Si sacas un 20 natural, el botón de daño cambia a «¡Daño crítico!» y dobla los dados por ti.", href: "/como-jugar#combate" },
+    ],
+  },
+  {
+    id: "combate-5",
+    titulo: "Caer a 0 y salvar el pellejo",
+    minutos: 5,
+    bloques: [
+      { tipo: "texto", texto: "Si tus puntos de golpe llegan a 0, caes inconsciente. No es el final: empieza una cuenta atrás muy emocionante." },
+      { tipo: "regla", texto: "Al empezar cada uno de tus turnos tiras una salvación contra muerte: 1d20 sin sumar nada. Con 10 o más, un éxito; con menos, un fallo. 3 éxitos y te estabilizas; 3 fallos y mueres." },
+      { tipo: "texto", texto: "Dos tiradas especiales: un **1 natural** cuenta como dos fallos, y con un **20 natural** recuperas 1 punto de golpe y te despiertas. Si te hacen daño mientras estás a 0, sumas un fallo (dos si es un crítico)." },
+      { tipo: "texto", texto: "Tus compañeros pueden salvarte: cualquier curación te despierta, y alguien a tu lado puede estabilizarte con una prueba de Sabiduría (Medicina) de CD 10." },
+      {
+        tipo: "pruebalo", formula: "1d20", etiqueta: "Salvación contra muerte",
+        explicar: (r) => r.nat === 20 ? "¡20 natural! Recuperas 1 punto de golpe y abres los ojos. ¡De vuelta a la pelea!"
+          : r.nat === 1 ? "1 natural: cuenta como DOS fallos. ¡Que alguien te cure ya!"
+          : r.total >= 10 ? `${r.total}: un éxito. Uno más cerca de estabilizarte.`
+          : `${r.total}: un fallo. Aguanta…`,
+      },
+      {
+        tipo: "pregunta", pregunta: "Llevas 2 éxitos y 1 fallo en tus salvaciones contra muerte. Sacas un 14. ¿Qué pasa?",
+        opciones: ["Te despiertas con 1 PG", "Te estabilizas: sigues inconsciente, pero ya no tiras más", "Sumas un fallo"],
+        correcta: 1,
+        porque: "14 es un éxito, y con 3 éxitos te estabilizas. Sigues a 0 PG e inconsciente, pero ya no corres peligro de morir. Solo el 20 natural te despierta.",
+      },
+      {
+        tipo: "tuPersonaje",
+        texto: (pj) => `${pj.name} tiene ${pj.hp_max} puntos de golpe como máximo. Si llegan a 0, empezará a tirar salvaciones contra muerte en sus turnos.`,
+      },
+      { tipo: "enApp", texto: "Cuando tu vida llega a 0, la pestaña Combate muestra las salvaciones contra muerte: marca cada éxito y cada fallo tocando sus casillas.", href: "/como-jugar#combate" },
+    ],
+  },
+  {
+    id: "combate-6",
+    titulo: "Las condiciones",
+    minutos: 4,
+    bloques: [
+      { tipo: "texto", texto: "Algunos golpes, venenos o hechizos te dejan una condición: un estado que cambia lo que puedes hacer hasta que se pasa. Estas son las que más verás:" },
+      { tipo: "texto", texto: "**Derribado:** estás en el suelo. Te mueves arrastrándote, atacas con desventaja y levantarte cuesta la mitad de tu movimiento. Quien te ataca a tu lado tiene ventaja; desde lejos, desventaja.\n**Envenenado:** desventaja en ataques y pruebas de característica.\n**Asustado:** desventaja en pruebas y ataques mientras veas lo que te asusta, y no puedes acercarte a ello.\n**Agarrado:** tu velocidad es 0 hasta que te sueltes.\n**Cegado:** no ves; atacas con desventaja y te atacan con ventaja.\n**Inconsciente:** no te mueves ni te enteras de nada; es lo que pasa al caer a 0." },
+      { tipo: "regla", texto: "Una condición dura hasta que el efecto que la causó dice que termina, o hasta que haces algo para quitártela (por ejemplo, levantarte del suelo)." },
+      {
+        tipo: "pregunta", pregunta: "Un ogro te tira al suelo de un empujón. En tu turno, ¿qué te cuesta levantarte?",
+        opciones: ["Tu acción", "La mitad de tu movimiento", "Nada: es gratis"],
+        correcta: 1,
+        porque: "Levantarse de derribado gasta la mitad de tu velocidad. Con el resto puedes moverte y aún te queda la acción.",
+      },
+      {
+        tipo: "pruebalo", formula: "1d20+3", etiqueta: "Ataque envenenado", modo: "desventaja",
+        explicar: (r) => `Envenenado, atacas con desventaja: te quedas con el peor de los dos d20. Total ${r.total}${r.total >= 13 ? ": aun así aciertas (CA 13)." : ": fallas (CA 13). El veneno te nubla la vista."}`,
+      },
+      { tipo: "enApp", texto: "En la pestaña Combate, en «Condiciones», toca las que tengas para marcarlas: cada una explica qué hace. Si estás en una sala, el DM las ve en su mesa al momento.", href: "/como-jugar#combate" },
     ],
   },
 ];
