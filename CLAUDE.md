@@ -184,6 +184,13 @@ src/
     apariencia.ts        COLORES (7) y EMBLEMAS ("raza", "inicial" + 12 runas) guardados en details.
                          Los personajes nuevos usan emblema "raza"; los viejos no cambian
     instalar.ts          guarda el evento beforeinstallprompt para el botón "Instalar app"
+    tutorial/            "La Senda del Aventurero" (fase T de docs/PLAN_TUTORIAL.md):
+      tipos.ts           Bloque (texto, ejemplo, regla, pruebalo, pregunta, enApp, tuPersonaje),
+                         Leccion { id único, titulo, minutos, bloques }, Capitulo { id, titulo,
+                         runa, descripcion, lecciones }
+      contenido.ts       CAPITULOS (6): La mesa ᚷ, El d20 ᛈ, Tu hoja ᛖ, Combate ᚺ, Magia y
+                         descanso ᛃ, Tu primer combate ᛊ. Lecciones provisionales ("Pronto")
+                         hasta T4–T6
 pruebas/                 pruebas automáticas con Playwright (ver pruebas/LEEME.md):
                          npm run pruebas (compila, arranca en :3100 y prueba), pruebas:vercel,
                          pruebas:informe. ayudantes.ts: registrar, crearPersonaje, crearSala,
