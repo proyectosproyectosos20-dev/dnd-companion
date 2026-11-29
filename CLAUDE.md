@@ -137,7 +137,9 @@ src/
                          en localStorage (dicehall:recorrido:<clave>); useRecorridoVisto(),
                          olvidarRecorrido(). La hoja lo muestra la primera vez (7 pasos);
                          Perfil tiene "Repetir el recorrido de la hoja"
-    Emblema.tsx          piedra de 10 lados con inicial o runa en el color del personaje
+    Emblema.tsx          emblema del personaje: sello de su raza (emblema "raza", con halo del
+                         color del personaje; necesita la prop raza) o piedra de 10 lados con
+                         inicial o runa en su color
     SelloRaza.tsx        sello dorado de la raza (next/image unoptimized); props raza, tam,
                          respaldo (si no hay sello, pinta el Emblema)
     Avisos.tsx           ProveedorAvisos (en layout) y useAviso(): avisar(texto, "info"|"exito"|"error")
@@ -156,7 +158,8 @@ src/
                          (rasgos SRD de niveles 2–5 explicados; luego aviso genérico)
     razas/sellos.ts      SELLOS por clave de RAZAS (archivo en public/razas/ y runa de raza),
                          selloDeRaza(nombre) (acepta "Draconato"/"Tiefling"), ARCHIVOS_SELLOS
-    apariencia.ts        COLORES (7) y EMBLEMAS (inicial + 12 runas) guardados en details
+    apariencia.ts        COLORES (7) y EMBLEMAS ("raza", "inicial" + 12 runas) guardados en details.
+                         Los personajes nuevos usan emblema "raza"; los viejos no cambian
     instalar.ts          guarda el evento beforeinstallprompt para el botón "Instalar app"
 pruebas/                 pruebas automáticas con Playwright (ver pruebas/LEEME.md):
                          npm run pruebas (compila, arranca en :3100 y prueba), pruebas:vercel,

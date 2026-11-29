@@ -173,6 +173,7 @@ button:not(:disabled), select { cursor: pointer; }
 .rombo i { width: 10px; height: 10px; transform: rotate(45deg); border: 1.5px solid var(--gold); }
 .rombo.on i { background: var(--gold); }
 
+.emblema-sello { position: relative; display: inline-flex; flex: none; }
 /* Sello de raza: sin arrastrar ni seleccionar al mantener pulsado */
 .sello-raza { flex: none; user-select: none; -webkit-user-drag: none; -webkit-touch-callout: none; }
 

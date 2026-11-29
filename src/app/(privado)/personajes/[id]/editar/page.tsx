@@ -10,6 +10,7 @@ import Boton from "@/components/Boton";
 import { Campo, Selector } from "@/components/Campo";
 import Cargando from "@/components/Cargando";
 import Emblema from "@/components/Emblema";
+import SelloRaza from "@/components/SelloRaza";
 import Encabezado from "@/components/Encabezado";
 import Pantalla from "@/components/Pantalla";
 import Tarjeta from "@/components/Tarjeta";
@@ -96,7 +97,7 @@ function Editar() {
       <Encabezado volver={{ href: `/personajes/${id}`, texto: "Volver a la hoja" }} titulo="Editar personaje" />
 
       <div className="flex justify-center">
-        <Emblema nombre={d.name || "?"} colorClave={d.details.color} emblema={d.details.emblema} tam={96} />
+        <Emblema nombre={d.name || "?"} raza={d.race} colorClave={d.details.color} emblema={d.details.emblema} tam={96} />
       </div>
 
       <form onSubmit={guardar} className="flex flex-col gap-4">
@@ -122,10 +123,11 @@ function Editar() {
               const on = (d.details.emblema ?? "inicial") === e;
               return (
                 <button key={e} type="button" role="radio" aria-checked={on}
-                  aria-label={e === "inicial" ? "Inicial del nombre" : `Runa ${e}`}
+                  aria-label={e === "raza" ? "Sello de raza" : e === "inicial" ? "Inicial del nombre" : `Runa ${e}`}
+                  title={e === "raza" ? "Sello de raza" : undefined}
                   onClick={() => cambiarDetalle({ emblema: e })}
-                  className={`mini w-full! ${on ? "brillo-on" : ""} ${e === "inicial" ? "titulo" : "runa"}`}>
-                  {simbolo(d.name || "?", e)}
+                  className={`mini w-full! ${on ? "brillo-on" : ""} ${e === "inicial" ? "titulo" : e === "raza" ? "p-0!" : "runa"}`}>
+                  {e === "raza" ? <SelloRaza raza={d.race} tam={34} respaldo={{ nombre: d.name || "?" }} /> : simbolo(d.name || "?", e)}
                 </button>
               );
             })}

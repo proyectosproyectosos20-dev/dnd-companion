@@ -61,7 +61,7 @@ export default function Personajes() {
         return (
           <Tarjeta key={p.id} href={`/personajes/${p.id}`}>
             <div className="flex items-center gap-4">
-              <Emblema nombre={p.name} colorClave={p.details?.color} emblema={p.details?.emblema} />
+              <Emblema nombre={p.name} raza={p.race} colorClave={p.details?.color} emblema={p.details?.emblema} />
               <div className="min-w-0 flex-1">
                 <div className="titulo truncate text-2xl">{p.name}</div>
                 <div className="apagado truncate">

@@ -112,7 +112,7 @@ function Hoja({ pj, guardar: guardarReal, volver, enlaceEditar, salas = [], comp
   }
 
   const props = { pj, guardar, tirar, tirarDados };
-  const emblema = <Emblema nombre={pj.name} colorClave={pj.details?.color} emblema={pj.details?.emblema} tam={60} />;
+  const emblema = <Emblema nombre={pj.name} raza={pj.race} colorClave={pj.details?.color} emblema={pj.details?.emblema} tam={60} />;
 
   return (
     <Pantalla espacioAbajo>

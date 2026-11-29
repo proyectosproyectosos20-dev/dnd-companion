@@ -9,12 +9,12 @@ import Tarjeta from "@/components/Tarjeta";
 import type { Detalles } from "@/components/hoja/hoja";
 
 type Resumen = {
-  id: string; name: string; class: string; level: number;
+  id: string; name: string; race: string; class: string; level: number;
   hp_current: number; hp_max: number; hp_temp: number; armor_class: number;
   inspiration: boolean; details: Detalles | null;
 };
 
-const COLUMNAS = "id, name, class, level, hp_current, hp_max, hp_temp, armor_class, inspiration, details";
+const COLUMNAS = "id, name, race, class, level, hp_current, hp_max, hp_temp, armor_class, inspiration, details";
 
 function colorVida(actual: number, max: number) {
   const p = max > 0 ? actual / max : 0;
@@ -61,7 +61,7 @@ export default function MesaDM({ salaId, idsPersonajes }: { salaId: string; idsP
         return (
           <Link key={p.id} href={`/salas/${salaId}/jugador/${p.id}`} className="fila fila-texto flex-col items-stretch! gap-1.5 hover:bg-[#241f36]">
             <div className="flex items-center gap-3">
-              <Emblema nombre={p.name} colorClave={p.details?.color} emblema={p.details?.emblema} tam={40} />
+              <Emblema nombre={p.name} raza={p.race} colorClave={p.details?.color} emblema={p.details?.emblema} tam={40} />
               <div className="min-w-0 flex-1">
                 <div className="truncate font-bold">{p.name} {p.inspiration && <span className="runa resaltado" title="Tiene inspiración">ᚷ</span>}</div>
                 <div className="apagado text-xs">{p.class} · Nivel {p.level}</div>

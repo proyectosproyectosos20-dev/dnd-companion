@@ -18,7 +18,9 @@ type Props = {
 export default function SelloRaza({ raza, tam = 56, respaldo, className = "" }: Props) {
   const sello = selloDeRaza(raza);
   if (!sello) {
-    return <Emblema nombre={respaldo?.nombre ?? raza ?? "?"} colorClave={respaldo?.colorClave} emblema={respaldo?.emblema} tam={tam} />;
+    // Sin sello: el emblema de siempre (nunca "raza", para no volver aquí).
+    const emblema = respaldo?.emblema === "raza" ? "inicial" : respaldo?.emblema;
+    return <Emblema nombre={respaldo?.nombre ?? raza ?? "?"} colorClave={respaldo?.colorClave} emblema={emblema} tam={tam} />;
   }
   const nombre = buscarRaza(raza ?? "")?.nombre ?? raza;
   return (

@@ -31,7 +31,7 @@ export default function Rapido() {
         {pj ? (
           <>
             <Link href="/rapido/hoja" className="flex items-center gap-4">
-              <Emblema nombre={pj.name} colorClave={pj.details?.color} emblema={pj.details?.emblema} />
+              <Emblema nombre={pj.name} raza={pj.race} colorClave={pj.details?.color} emblema={pj.details?.emblema} />
               <span className="min-w-0 flex-1">
                 <span className="titulo block truncate text-2xl">{pj.name}</span>
                 <span className="apagado block">{[pj.race, pj.class].filter(Boolean).join(" · ")} · Vida {pj.hp_current}/{pj.hp_max}</span>

@@ -40,7 +40,7 @@ export default function Importar() {
         <>
           <Tarjeta>
             <div className="flex items-center gap-4">
-              <Emblema nombre={pj.name} colorClave={pj.details?.color} emblema={pj.details?.emblema} />
+              <Emblema nombre={pj.name} raza={pj.race} colorClave={pj.details?.color} emblema={pj.details?.emblema} />
               <div className="min-w-0">
                 <div className="titulo truncate text-2xl">{pj.name}</div>
                 <div className="apagado">{[pj.race, pj.class].filter(Boolean).join(" · ")} · Nivel {pj.level}</div>

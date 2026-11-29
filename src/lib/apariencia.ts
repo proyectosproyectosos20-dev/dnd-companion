@@ -11,8 +11,9 @@ export const COLORES = [
   { clave: "plata", nombre: "Plata", claro: "#e6e6ee", oscuro: "#6f6f80" },
 ] as const;
 
-// "inicial" usa la primera letra del nombre; el resto son runas del futhark antiguo.
-export const EMBLEMAS = ["inicial", "ᚢ", "ᚱ", "ᛁ", "ᚨ", "ᛞ", "ᚠ", "ᛟ", "ᛉ", "ᛏ", "ᛊ", "ᚦ", "ᛗ"];
+// "raza" es el sello de su raza (public/razas/), "inicial" la primera letra del nombre
+// y el resto son runas del futhark antiguo.
+export const EMBLEMAS = ["raza", "inicial", "ᚢ", "ᚱ", "ᛁ", "ᚨ", "ᛞ", "ᚠ", "ᛟ", "ᛉ", "ᛏ", "ᛊ", "ᚦ", "ᛗ"];
 
 export type Apariencia = { color?: string; emblema?: string };
 
@@ -20,6 +21,6 @@ export const color = (clave?: string) => COLORES.find((c) => c.clave === clave) 
 
 /** Lo que se dibuja dentro del emblema. */
 export function simbolo(nombre: string, emblema?: string) {
-  if (!emblema || emblema === "inicial") return (nombre.trim()[0] ?? "?").toUpperCase();
+  if (!emblema || emblema === "inicial" || emblema === "raza") return (nombre.trim()[0] ?? "?").toUpperCase();
   return emblema;
 }
