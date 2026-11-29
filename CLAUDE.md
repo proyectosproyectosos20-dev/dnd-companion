@@ -191,6 +191,12 @@ src/
       contenido.ts       CAPITULOS (6): La mesa ᚷ, El d20 ᛈ, Tu hoja ᛖ, Combate ᚺ, Magia y
                          descanso ᛃ, Tu primer combate ᛊ. Lecciones provisionales ("Pronto")
                          hasta T4–T6
+      progreso.ts        progreso en localStorage "dicehall:tutorial": Progreso { estado
+                         pendiente|omitido|en_curso|completado, hechas[], ultima?, actualizado
+                         ISO }; leerProgreso, guardarProgreso, marcarHecha (la última → completado),
+                         abrirLeccion, reiniciarProgreso, omitir (conserva lo hecho),
+                         siguienteLeccion, porcentaje; hook useProgresoTutorial() (inicial hasta
+                         montar, se sincroniza entre componentes y pestañas)
 pruebas/                 pruebas automáticas con Playwright (ver pruebas/LEEME.md):
                          npm run pruebas (compila, arranca en :3100 y prueba), pruebas:vercel,
                          pruebas:informe. ayudantes.ts: registrar, crearPersonaje, crearSala,
