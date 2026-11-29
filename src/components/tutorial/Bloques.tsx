@@ -9,12 +9,17 @@ import { BloquePregunta, BloquePruebalo, BloqueTuPersonaje } from "./BloquesInte
 // Los interactivos (pruebalo, pregunta, tuPersonaje) están en BloquesInteractivos.tsx.
 
 /**
- * Pinta un texto de lección: las runas (ᚠ…) van con la letra rúnica, porque la del texto
- * no las tiene, y los saltos de línea ("\n") se respetan (clase .leccion-lineas).
+ * Pinta un texto de lección:
+ * - las runas (ᚠ…) van con la letra rúnica, porque la del texto no las tiene;
+ * - **así** se resalta una palabra (en negrita y dorado);
+ * - los saltos de línea ("\n") se respetan (clase .leccion-lineas).
  */
 export function conRunas(texto: string) {
-  return texto.split(/([\u16A0-\u16FF]+)/).map((trozo, i) =>
-    /[\u16A0-\u16FF]/.test(trozo) ? <span key={i} className="runa resaltado" aria-hidden>{trozo}</span> : trozo);
+  return texto.split(/(\*\*[^*]+\*\*)/).flatMap((parte, i) => {
+    if (/^\*\*[^*]+\*\*$/.test(parte)) return [<b key={`b${i}`} className="resaltado">{parte.slice(2, -2)}</b>];
+    return parte.split(/([\u16A0-\u16FF]+)/).map((trozo, j) =>
+      /[\u16A0-\u16FF]/.test(trozo) ? <span key={`${i}-${j}`} className="runa resaltado" aria-hidden>{trozo}</span> : trozo);
+  });
 }
 
 /** Párrafo normal. */
