@@ -148,6 +148,12 @@ src/
                          (rasgos SRD de niveles 2–5 explicados; luego aviso genérico)
     apariencia.ts        COLORES (7) y EMBLEMAS (inicial + 12 runas) guardados en details
     instalar.ts          guarda el evento beforeinstallprompt para el botón "Instalar app"
+pruebas/                 pruebas automáticas con Playwright (ver pruebas/LEEME.md):
+                         npm run pruebas (compila, arranca en :3100 y prueba), pruebas:vercel,
+                         pruebas:informe. ayudantes.ts: registrar, crearPersonaje, crearSala,
+                         unirseASala, otroDispositivo, principal (main visible), tarjeta(título).
+                         11 pruebas: cuenta y hoja, sala con 2 dispositivos, modo rápido, seguridad.
+playwright.config.ts     Pixel 7, 1 worker, carga .env.local; PRUEBAS_URL para probar otra URL
 public/
   sw.js                  service worker escrito a mano (páginas: red primero; /_next/static:
                          caché primero). Si cambia su lógica, subir VERSION. No pasa por Supabase.

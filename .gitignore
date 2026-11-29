@@ -42,3 +42,8 @@ next-env.d.ts
 
 # pruebas de navegador
 .playwright-mcp/
+
+# resultados de las pruebas automáticas
+/test-results/
+/pruebas-informe/
+/playwright/.cache/

@@ -6,7 +6,10 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "pruebas": "playwright test",
+    "pruebas:vercel": "PRUEBAS_URL=https://dnd-companion-lac.vercel.app playwright test",
+    "pruebas:informe": "playwright show-report pruebas-informe"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
@@ -16,6 +19,7 @@
     "react-dom": "19.3.0"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.1",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^20",
     "@types/react": "^19",

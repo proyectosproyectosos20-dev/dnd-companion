@@ -79,7 +79,7 @@ Datos útiles ya comprobados: `equipment` es texto (no JSON); `coins` usa las cl
 - [x] **6.1 Revisión de experiencia**
   > Revisa toda la app en tamaño celular y tableta: textos, contraste, botones de al menos 44 px, mensajes vacíos y de error, y tiempos de carga. Arregla lo que encuentres y dame una lista de cambios.
 
-- [ ] **6.2 Pruebas automáticas**
+- [x] **6.2 Pruebas automáticas**
   > Agrega pruebas con Playwright para los flujos principales (registro, crear personaje, crear sala, unirse, tirar y ver la tirada en la otra cuenta) y un comando simple para ejecutarlas.
 
 - [ ] **6.3 Guía para jugadores**
