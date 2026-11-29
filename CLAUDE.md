@@ -225,6 +225,10 @@ src/
                          jugadores, mesa-3 Cómo fluye una partida (pruébalo: forzar la puerta,
                          CD 10), mesa-4 Jugar en Dicehall. Reglas de escritura en PLAN_TUTORIAL
                          (T4): tuteo, 3–6 min, ≤ 250 palabras, interactivo + enApp
+      capitulos/d20.ts   cap. 2 (T4.2): d20-1 Los dados (2d6, 1d100), d20-2 La prueba de
+                         característica (CD 5/10/15/20/25/30; pruébalo 1d20+3 contra 10/15/20;
+                         tuPersonaje), d20-3 Ventaja y desventaja (no se acumulan, se anulan).
+                         T4.3 añadirá d20-4 y d20-5
       progreso.ts        progreso en localStorage "dicehall:tutorial": Progreso { estado
                          pendiente|omitido|en_curso|completado, hechas[], ultima?, actualizado
                          ISO }; leerProgreso, guardarProgreso, marcarHecha (la última → completado),
@@ -338,7 +342,7 @@ Referencias: **boceto A** (Hextech dorado con cian, esquinas HUD) y **boceto B**
 ## 8. Pendientes, en orden
 
 > El plan detallado de mejoras, con un prompt por paso, está en `docs/PLAN_MEJORAS.md`.
-> **Plan actual:** `docs/PLAN_TUTORIAL.md` — fase P (sellos y marcos por raza, cabecera tipo retrato, simplificar la hoja) **terminada**; sigue la fase T (tutorial "La Senda del Aventurero" en /aprender): T1–T3 y T4.1 hechos; sigue T4.2. Se hace un subpaso a la vez; sus reglas generales están en ese archivo.
+> **Plan actual:** `docs/PLAN_TUTORIAL.md` — fase P (sellos y marcos por raza, cabecera tipo retrato, simplificar la hoja) **terminada**; sigue la fase T (tutorial "La Senda del Aventurero" en /aprender): T1–T3, T4.1 y T4.2 hechos; sigue T4.3. Se hace un subpaso a la vez; sus reglas generales están en ese archivo.
 
 1. ~~Confirmar SQL de salas~~ (hecho). ~~Parte 2 de salas: pantallas~~ (hecho). SQL parte 2 ejecutado. Falta: probar con amigos.
 3. ~~Simplificar la hoja~~ (hecho en P4.4, 29-nov-2026: barra de tiradas compacta con la tirada explicada en palabras y botón de modo, y tarjeta "Lo que se te da bien"). Quedó sin hacer la propuesta 2 de P4.3: reducir los 5 cuadros de datos a 3 (Defensa, Iniciativa, Velocidad) y plegar Competencia y Percepción pasiva en "Más datos".
