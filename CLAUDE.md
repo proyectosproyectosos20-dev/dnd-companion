@@ -68,7 +68,7 @@ src/
                                    borrar con confirmación escribiendo el nombre
       personajes/importar/         pasa la hoja temporal del modo rápido a la cuenta
       salas/page.tsx               crear sala, unirse con código, mis salas
-      salas/[id]/page.tsx          sala: código, jugadores (con barra de XP), personaje,
+      salas/[id]/page.tsx          sala: código, jugadores (sello de raza 40 px y barra de XP), personaje,
                                    BandejaDados compartida, tiradas en vivo
       salas/[id]/PanelProgreso.tsx solo DM: modo XP/hitos, dar XP (a todos o a uno), subir/bajar
                                    nivel; usa dm_dar_xp y dm_cambiar_nivel; BarraXp
@@ -86,7 +86,8 @@ src/
                                    en vivo (campaigns.notas)
                                    Presencia: el canal de la sala usa Realtime presence (clave =
                                    user id) para el rombo "conectado" de cada jugador y del DM;
-                                   cada cambio de presencia recarga la lista de jugadores
+                                   cada cambio de presencia recarga la lista de jugadores; al elegir
+                                   personaje se vuelve a anunciar (track) para que los demás lo vean
       salas/[id]/jugador/[pj]/     hoja de un jugador para el DM (HojaPersonaje soloLectura, en vivo)
                                    La sala tiene interruptor "Tirada secreta" (rolls.secret)
       dados/page.tsx               BandejaDados con historial (privado, funciona sin internet)

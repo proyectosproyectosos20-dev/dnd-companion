@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useCallback, useEffect, useState } from "react";
+import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
@@ -14,6 +14,7 @@ import BandejaDados from "@/components/BandejaDados";
 import Encabezado from "@/components/Encabezado";
 import Pantalla from "@/components/Pantalla";
 import Tarjeta from "@/components/Tarjeta";
+import SelloRaza from "@/components/SelloRaza";
 import PanelProgreso, { BarraXp, type Modo } from "./PanelProgreso";
 import MesaDM from "./MesaDM";
 import AjustesSala from "./AjustesSala";
@@ -93,6 +94,9 @@ function SalaJuego() {
     cargar();
   }, [id]);
 
+  // Canal de la sala (se guarda para volver a anunciar la presencia al cambiar de personaje).
+  const canalRef = useRef<ReturnType<typeof supabase.channel> | null>(null);
+
   // Tiradas en tiempo real.
   useEffect(() => {
     const canal = supabase
@@ -114,7 +118,8 @@ function SalaJuego() {
         setEnVivo(estado === "SUBSCRIBED");
         if (estado === "SUBSCRIBED") { cargarTiradas(); canal.track({ desde: new Date().toISOString() }); }
       });
-    return () => { supabase.removeChannel(canal); };
+    canalRef.current = canal;
+    return () => { canalRef.current = null; supabase.removeChannel(canal); };
   }, [id, yo, supabase, cargarTiradas, cargarMiembros]);
 
   if (error) return (
@@ -146,7 +151,12 @@ function SalaJuego() {
       .update({ character_id: characterId || null })
       .eq("campaign_id", id).eq("user_id", yo);
     if (error) avisar("No se pudo elegir el personaje: " + error.message, "error");
-    else { setMiFila({ character_id: characterId || null }); cargarMiembros(); }
+    else {
+      setMiFila({ character_id: characterId || null });
+      cargarMiembros();
+      // Volver a anunciarse hace que los demás reciban "sync" y recarguen la lista de jugadores.
+      canalRef.current?.track({ desde: new Date().toISOString(), pj: characterId || null });
+    }
   }
 
   async function copiarCodigo() {
@@ -202,18 +212,24 @@ function SalaJuego() {
           <p className="fila fila-texto apagado italic">Comparte el código para que entren.</p>
         )}
         {jugadores.map((m) => (
-          <div key={m.user_id} className="fila fila-texto flex-col items-start!">
-            <div className="text-lg">
-              {m.character_name ?? <i className="apagado">Sin personaje</i>}
-              {conectados.has(m.user_id) ? <span className="punto-vivo" role="img" title="Conectado ahora" aria-label="conectado" /> : <span className="punto-ausente" role="img" title="No está en la sala ahora" aria-label="desconectado" />}
-            </div>
-            <div className="apagado text-sm">
-              {m.display_name}{m.user_id === yo ? " (tú)" : ""}
-              {m.character_name && ` · ${[m.character_race, m.character_class].filter(Boolean).join(" ")} · Nivel ${m.character_level}`}
-            </div>
-            {m.character_name && sala.progress_mode === "xp" && m.character_experience !== undefined && (
-              <div className="mt-1 w-full"><BarraXp nivel={m.character_level ?? 1} xp={m.character_experience ?? 0} /></div>
+          <div key={m.user_id} className="fila fila-texto items-start! gap-3">
+            {/* La lista de la sala solo conoce la raza: todos se ven con su sello de raza. */}
+            {m.character_name && (
+              <SelloRaza raza={m.character_race} tam={40} decorativo className="mt-0.5" respaldo={{ nombre: m.character_name }} />
             )}
+            <div className="min-w-0 flex-1">
+              <div className="text-lg">
+                {m.character_name ?? <i className="apagado">Sin personaje</i>}
+                {conectados.has(m.user_id) ? <span className="punto-vivo" role="img" title="Conectado ahora" aria-label="conectado" /> : <span className="punto-ausente" role="img" title="No está en la sala ahora" aria-label="desconectado" />}
+              </div>
+              <div className="apagado text-sm">
+                {m.display_name}{m.user_id === yo ? " (tú)" : ""}
+                {m.character_name && ` · ${[m.character_race, m.character_class].filter(Boolean).join(" ")} · Nivel ${m.character_level}`}
+              </div>
+              {m.character_name && sala.progress_mode === "xp" && m.character_experience !== undefined && (
+                <div className="mt-1 w-full"><BarraXp nivel={m.character_level ?? 1} xp={m.character_experience ?? 0} /></div>
+              )}
+            </div>
           </div>
         ))}
       </Tarjeta>
