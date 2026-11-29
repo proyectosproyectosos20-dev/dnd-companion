@@ -245,6 +245,11 @@ src/
                          0 (salvaciones contra muerte; pruébalo 1d20 con 1 y 20 naturales;
                          Medicina CD 10), combate-6 Las condiciones (derribado, envenenado,
                          asustado, agarrado, cegado, inconsciente)
+      capitulos/magia.ts cap. 5 (T5.4): magia-1 Trucos y conjuros (espacios por nivel; brujo
+                         recupera en descanso corto), magia-2 CD (8 + comp. + mod) y ataque de
+                         conjuro, magia-3 La concentración (CD 10 o mitad del daño), magia-4
+                         Descansar (corto ≥ 1 h con dados de golpe; largo ≥ 8 h), magia-5 Subir de
+                         nivel (XP o hitos). magiaDe(pj) respeta overrides cd/ataque_conjuros
       progreso.ts        progreso en localStorage "dicehall:tutorial": Progreso { estado
                          pendiente|omitido|en_curso|completado, hechas[], ultima?, actualizado
                          ISO }; leerProgreso, guardarProgreso, marcarHecha (la última → completado),
@@ -358,7 +363,7 @@ Referencias: **boceto A** (Hextech dorado con cian, esquinas HUD) y **boceto B**
 ## 8. Pendientes, en orden
 
 > El plan detallado de mejoras, con un prompt por paso, está en `docs/PLAN_MEJORAS.md`.
-> **Plan actual:** `docs/PLAN_TUTORIAL.md` — fase P (sellos y marcos por raza, cabecera tipo retrato, simplificar la hoja) **terminada**; sigue la fase T (tutorial "La Senda del Aventurero" en /aprender): T1–T4 y T5.1–T5.3 hechos; sigue T5.4. Se hace un subpaso a la vez; sus reglas generales están en ese archivo.
+> **Plan actual:** `docs/PLAN_TUTORIAL.md` — fase P (sellos y marcos por raza, cabecera tipo retrato, simplificar la hoja) **terminada**; sigue la fase T (tutorial "La Senda del Aventurero" en /aprender): T1–T5 hechos (capítulos 1–5 escritos: 25 lecciones + 1 provisional); sigue T6.1. Se hace un subpaso a la vez; sus reglas generales están en ese archivo.
 
 1. ~~Confirmar SQL de salas~~ (hecho). ~~Parte 2 de salas: pantallas~~ (hecho). SQL parte 2 ejecutado. Falta: probar con amigos.
 3. ~~Simplificar la hoja~~ (hecho en P4.4, 29-nov-2026: barra de tiradas compacta con la tirada explicada en palabras y botón de modo, y tarjeta "Lo que se te da bien"). Quedó sin hacer la propuesta 2 de P4.3: reducir los 5 cuadros de datos a 3 (Defensa, Iniciativa, Velocidad) y plegar Competencia y Percepción pasiva en "Más datos".
