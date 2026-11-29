@@ -115,7 +115,7 @@ export default function PanelProgreso({ salaId, modo, jugadores, alCambiar }: Pr
         <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); if (nTodos) aTodos("dm_dar_xp", nTodos); }}>
           <input className="campo campo-chico numero flex-1" type="number" inputMode="numeric" placeholder="XP para cada uno"
             aria-label="XP para cada personaje" value={xpTodos} onChange={(e) => setXpTodos(e.target.value)} />
-          <button type="submit" className="btn btn-oro w-auto! min-h-10! px-3! text-xs!" disabled={!nTodos || ocupado}>Dar a todos</button>
+          <button type="submit" className="btn btn-oro w-auto! min-h-11! px-3! text-xs!" disabled={!nTodos || ocupado}>Dar a todos</button>
         </form>
       )}
       {conPj.length > 1 && modo === "hitos" && (
@@ -140,14 +140,14 @@ export default function PanelProgreso({ salaId, modo, jugadores, alCambiar }: Pr
                   <input className="campo campo-chico numero flex-1" type="number" inputMode="numeric" placeholder="XP (negativo para quitar)"
                     aria-label={`XP para ${j.character_name}`} value={xpUno[j.user_id] ?? ""}
                     onChange={(e) => setXpUno((x) => ({ ...x, [j.user_id]: e.target.value }))} />
-                  <button type="submit" className="btn btn-piedra w-auto! min-h-10! px-3! text-xs!" disabled={!n || ocupado}>Dar</button>
+                  <button type="submit" className="btn btn-piedra w-auto! min-h-11! px-3! text-xs!" disabled={!n || ocupado}>Dar</button>
                 </form>
               </>
             ) : (
               <div className="grid grid-cols-2 gap-2">
-                <button type="button" className="btn btn-oro min-h-10! text-xs!" disabled={ocupado || nivel >= 20}
+                <button type="button" className="btn btn-oro min-h-11! text-xs!" disabled={ocupado || nivel >= 20}
                   onClick={() => aUno(j, "dm_cambiar_nivel", 1)} aria-label={`Subir de nivel a ${j.character_name}`}>Subir nivel</button>
-                <button type="button" className="btn btn-piedra min-h-10! text-xs!" disabled={ocupado || nivel <= 1}
+                <button type="button" className="btn btn-piedra min-h-11! text-xs!" disabled={ocupado || nivel <= 1}
                   onClick={() => aUno(j, "dm_cambiar_nivel", -1)} aria-label={`Bajar de nivel a ${j.character_name}`}>Bajar</button>
               </div>
             )}

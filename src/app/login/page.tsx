@@ -87,7 +87,7 @@ function Login() {
             value={password} onChange={(e) => setPassword(e.target.value)} />
         )}
         {modo === "entrar" && (
-          <button type="button" className="resaltado -mt-2 self-end text-sm" onClick={() => cambiar("recuperar")}>
+          <button type="button" className="resaltado toque -my-2 self-end text-sm" onClick={() => cambiar("recuperar")}>
             Olvidé mi contraseña
           </button>
         )}
@@ -106,7 +106,7 @@ function Login() {
             {modo === "entrar" ? "No tengo cuenta" : "Ya tengo cuenta"}
           </Boton>
         )}
-        <Link href="/" className="apagado text-center">Volver al inicio</Link>
+        <Link href="/" className="apagado toque self-center">Volver al inicio</Link>
       </form>
     </Pantalla>
   );

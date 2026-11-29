@@ -85,7 +85,7 @@ export default function BandejaDados({ onTirada, conHistorial, modo: modoFuera, 
         <input className="campo campo-chico numero flex-1" aria-label="Fórmula de dados" placeholder="Fórmula: 2d6+3"
           autoComplete="off" autoCapitalize="none" value={formula} onChange={(e) => setFormula(e.target.value)} />
         {formula && <button type="button" className="mini" aria-label="Borrar fórmula" onClick={() => setFormula("")}>×</button>}
-        <button type="submit" className="btn btn-oro w-auto! min-h-10! px-4! text-sm!" disabled={!formula.trim()}>Tirar</button>
+        <button type="submit" className="btn btn-oro w-auto! min-h-11! px-4! text-sm!" disabled={!formula.trim()}>Tirar</button>
       </form>
       {formula.trim()
         ? <p className="apagado -mt-1 text-xs">Toca un dado para añadirlo a la fórmula. Ejemplo: 1d8+1d6+2.</p>
@@ -99,7 +99,7 @@ export default function BandejaDados({ onTirada, conHistorial, modo: modoFuera, 
       <SelectorModo modo={modo} cambiar={setModo} />
 
       {hayVibracion && (
-        <label className="apagado flex items-center gap-2 text-sm">
+        <label className="apagado flex min-h-11 items-center gap-2 text-sm">
           <input type="checkbox" className="h-4 w-4 accent-[var(--teal)]" checked={vibrar} onChange={(e) => cambiarVibrar(e.target.checked)} />
           Vibrar al tirar (más fuerte con críticos y pifias)
         </label>

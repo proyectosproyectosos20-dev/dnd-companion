@@ -33,6 +33,7 @@ export default function Perfil() {
       setNombre(n);
       setGuardado(n);
       setCuentas({ personajes: pjs.count ?? 0, salas: salas.count ?? 0 });
+      if (perfil.error || pjs.error || salas.error) avisar("No se pudieron cargar todos tus datos. Revisa tu conexión.", "error");
       setCargando(false);
     }
     cargar();

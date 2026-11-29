@@ -55,7 +55,7 @@ export default function AjustesSala({ sala, jugadores, alCambiar }: Props) {
     <Tarjeta titulo="Ajustes de la sala (solo tú)">
       <form onSubmit={guardarNombre} className="flex gap-2">
         <Campo aria-label="Nombre de la sala" className="campo-chico" maxLength={60} value={nombre} onChange={(e) => setNombre(e.target.value)} />
-        <button type="submit" className="btn btn-piedra w-auto! min-h-10! px-3! text-xs!" disabled={!nombre.trim() || nombre.trim() === sala.name}>Guardar</button>
+        <button type="submit" className="btn btn-piedra w-auto! min-h-11! px-3! text-xs!" disabled={!nombre.trim() || nombre.trim() === sala.name}>Guardar</button>
       </form>
       <Boton variante="piedra" cargando={ocupado} onClick={nuevoCodigo}>Crear código nuevo</Boton>
       {jugadores.length > 0 && (
@@ -64,7 +64,7 @@ export default function AjustesSala({ sala, jugadores, alCambiar }: Props) {
           {jugadores.map((j) => (
             <div key={j.user_id} className="flex items-center justify-between gap-2">
               <span className="min-w-0 truncate">{j.display_name}{j.character_name ? <span className="apagado"> · {j.character_name}</span> : null}</span>
-              <button type="button" className="peligro shrink-0 text-sm font-bold" disabled={ocupado}
+              <button type="button" className="peligro toque shrink-0 text-sm font-bold" disabled={ocupado}
                 onClick={() => expulsar(j)} aria-label={`Expulsar a ${j.display_name}`}>Expulsar</button>
             </div>
           ))}

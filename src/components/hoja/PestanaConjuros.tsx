@@ -136,7 +136,7 @@ export default function PestanaConjuros({ pj, guardar, tirar, tirarDados }: Prop
 
       {/* ===== Lista ===== */}
       <Tarjeta lista titulo="Mis conjuros"
-        extra={!editando && <button type="button" className="resaltado" onClick={() => setEditando("nuevo")}>+ Añadir</button>}>
+        extra={!editando && <button type="button" className="resaltado toque -my-3" onClick={() => setEditando("nuevo")}>+ Añadir</button>}>
         <p className="apagado -mt-1 px-[18px] pb-2 text-xs">
           {limite.prepara ? "Preparados" : "Conocidos"}: <b className={cuenta > limite.cantidad ? "peligro" : "resaltado"}>{cuenta} de {limite.cantidad}</b>
           {limite.trucos > 0 && <> · Trucos: <b className={trucos > limite.trucos ? "peligro" : "resaltado"}>{trucos} de {limite.trucos}</b></>}
@@ -166,7 +166,7 @@ export default function PestanaConjuros({ pj, guardar, tirar, tirarDados }: Prop
                     </div>
                     {x.descripcion && <div className="mt-0.5 text-sm">{x.descripcion}</div>}
                   </div>
-                  <button type="button" className="etiqueta resaltado shrink-0 pt-1" onClick={() => setEditando(x.id)}>Cambiar</button>
+                  <button type="button" className="etiqueta resaltado toque -mt-2 shrink-0" onClick={() => setEditando(x.id)}>Cambiar</button>
                 </div>
                 {limite.prepara && x.nivel > 0 && (
                   <label className="flex items-center gap-2 text-sm">
@@ -177,15 +177,15 @@ export default function PestanaConjuros({ pj, guardar, tirar, tirarDados }: Prop
                 )}
                 <div className="flex flex-wrap gap-2">
                   {x.nivel > 0 && (
-                    <button type="button" className="btn btn-oro min-h-10! w-auto! flex-1 text-xs!" onClick={() => lanzar(x)}
+                    <button type="button" className="btn btn-oro min-h-11! w-auto! flex-1 text-xs!" onClick={() => lanzar(x)}
                       aria-label={`Lanzar ${x.nombre} gastando un espacio`}>Lanzar</button>
                   )}
                   {x.tipo === "ataque" && (
-                    <button type="button" className="btn btn-piedra min-h-10! w-auto! flex-1 text-xs!"
+                    <button type="button" className="btn btn-piedra min-h-11! w-auto! flex-1 text-xs!"
                       aria-label={`Tirar ataque de ${x.nombre}`} onClick={() => tirar(`Ataque: ${x.nombre}`, atq)}>Ataque</button>
                   )}
                   {x.formula && (
-                    <button type="button" className="btn btn-piedra min-h-10! w-auto! flex-1 text-xs!"
+                    <button type="button" className="btn btn-piedra min-h-11! w-auto! flex-1 text-xs!"
                       aria-label={`Tirar ${formulaConNivel(x.formula, x.nivel === 0, pj.level, mod)} de ${x.nombre}`}
                       onClick={() => tirarDados(x.nombre, formulaConNivel(x.formula!, x.nivel === 0, pj.level, mod))}>
                       {formulaConNivel(x.formula, x.nivel === 0, pj.level, mod)}

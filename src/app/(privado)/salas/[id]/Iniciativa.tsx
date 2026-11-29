@@ -131,7 +131,7 @@ export default function Iniciativa({ salaId, yo, soyDm, estado, miPj, alCambiar,
                 <span className="numero text-2xl">{x.total}</span>
               )}
               {(soyDm || esMia) && (
-                <button type="button" className="mini h-9! w-9! text-base!" disabled={ocupado}
+                <button type="button" className="mini text-base!" disabled={ocupado}
                   onClick={() => llamar("ini_quitar", { p_id: x.id })} aria-label={`Quitar a ${x.nombre} de la iniciativa`}>×</button>
               )}
             </li>
@@ -154,7 +154,7 @@ export default function Iniciativa({ salaId, yo, soyDm, estado, miPj, alCambiar,
                 maxLength={40} value={monstruo} onChange={(ev) => setMonstruo(ev.target.value)} />
               <input className="campo campo-chico numero w-16! text-center" type="number" aria-label="Bono de iniciativa del monstruo"
                 title="Bono de iniciativa (su modificador de Destreza)" value={bonoMonstruo} onChange={(ev) => setBonoMonstruo(ev.target.value)} />
-              <button type="submit" className="btn btn-piedra w-auto! min-h-10! px-3! text-xs!" disabled={ocupado}>Añadir</button>
+              <button type="submit" className="btn btn-piedra w-auto! min-h-11! px-3! text-xs!" disabled={ocupado}>Añadir</button>
             </form>
             <p className="apagado -mt-1 text-xs">El número es su bono (modificador de Destreza); la app tira el d20 por ti.</p>
             {e.entradas.length > 0 && !enCombate && (

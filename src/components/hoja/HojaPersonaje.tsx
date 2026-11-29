@@ -149,7 +149,7 @@ function Hoja({ pj, guardar: guardarReal, volver, enlaceEditar, salas = [], comp
               <option value="">Solo yo (no compartir)</option>
               {salas.map((s) => <option key={s.campaign_id} value={s.campaign_id}>Sala: {s.nombre}</option>)}
             </select>
-            {sala && <Link href={`/salas/${sala}`} className="etiqueta resaltado">Ir ›</Link>}
+            {sala && <Link href={`/salas/${sala}`} className="etiqueta resaltado toque">Ir ›</Link>}
           </div>
         )}
         <div className="flex items-end gap-2">

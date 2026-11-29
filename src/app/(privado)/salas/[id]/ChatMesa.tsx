@@ -80,7 +80,7 @@ export default function ChatMesa({ salaId, yo, soyDm, miNombre, tiradas, enVivo 
         <form onSubmit={enviar} className="fila fila-texto gap-2">
           <input className="campo campo-chico flex-1" placeholder="Escribe al grupo…" aria-label="Mensaje para la sala"
             maxLength={500} value={texto} onChange={(e) => setTexto(e.target.value)} />
-          <button type="submit" className="btn btn-oro w-auto! min-h-10! px-3! text-xs!" disabled={!texto.trim() || enviando}>Enviar</button>
+          <button type="submit" className="btn btn-oro w-auto! min-h-11! px-3! text-xs!" disabled={!texto.trim() || enviando}>Enviar</button>
         </form>
       )}
       {sinChat && <p className="fila fila-texto apagado text-xs">El chat se activa al ejecutar supabase/chat_y_notas.sql en Supabase.</p>}
@@ -113,7 +113,7 @@ export default function ChatMesa({ salaId, yo, soyDm, miNombre, tiradas, enVivo 
             <div className="break-words whitespace-pre-wrap">{el.m.body}</div>
           </div>
           {(el.m.user_id === yo || soyDm) && (
-            <button type="button" className="apagado px-1 text-lg leading-none" onClick={() => borrar(el.m)} aria-label="Borrar mensaje">×</button>
+            <button type="button" className="apagado toque -my-2 text-lg leading-none" onClick={() => borrar(el.m)} aria-label="Borrar mensaje">×</button>
           )}
         </div>
       ))}

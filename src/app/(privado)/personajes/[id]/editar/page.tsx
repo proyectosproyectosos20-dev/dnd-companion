@@ -103,7 +103,7 @@ function Editar() {
         <Campo etiqueta="Nombre" required maxLength={60} value={d.name} onChange={(e) => cambiar({ name: e.target.value })} />
 
         <Tarjeta titulo="Color">
-          <div role="radiogroup" aria-label="Color" className="grid grid-cols-7 gap-2">
+          <div role="radiogroup" aria-label="Color" className="rejilla-44">
             {COLORES.map((c) => {
               const on = (d.details.color ?? "oro") === c.clave;
               return (
@@ -117,7 +117,7 @@ function Editar() {
         </Tarjeta>
 
         <Tarjeta titulo="Emblema">
-          <div role="radiogroup" aria-label="Emblema" className="grid grid-cols-7 gap-2">
+          <div role="radiogroup" aria-label="Emblema" className="rejilla-44">
             {EMBLEMAS.map((e) => {
               const on = (d.details.emblema ?? "inicial") === e;
               return (

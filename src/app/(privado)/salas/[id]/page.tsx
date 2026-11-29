@@ -172,7 +172,7 @@ function SalaJuego() {
     <Pantalla>
       <Encabezado
         volver={{ href: "/salas", texto: "Salas" }}
-        sobretitulo={soyDm ? `Eres el DM · ${conectados.size} conectado${conectados.size === 1 ? "" : "s"}` : <>DM: {dm?.display_name ?? "..."}{dm && conectados.has(dm.user_id) && <span className="punto-vivo" title="Conectado ahora" />}</>}
+        sobretitulo={soyDm ? `Eres el DM · ${conectados.size} conectado${conectados.size === 1 ? "" : "s"}` : <>DM: {dm?.display_name ?? "..."}{dm && conectados.has(dm.user_id) && <span className="punto-vivo" role="img" title="Conectado ahora" aria-label="conectado" />}</>}
         titulo={sala.name}
       />
 
@@ -205,7 +205,7 @@ function SalaJuego() {
           <div key={m.user_id} className="fila fila-texto flex-col items-start!">
             <div className="text-lg">
               {m.character_name ?? <i className="apagado">Sin personaje</i>}
-              {conectados.has(m.user_id) ? <span className="punto-vivo" title="Conectado ahora" aria-label="conectado" /> : <span className="punto-ausente" title="No está en la sala ahora" aria-label="desconectado" />}
+              {conectados.has(m.user_id) ? <span className="punto-vivo" role="img" title="Conectado ahora" aria-label="conectado" /> : <span className="punto-ausente" role="img" title="No está en la sala ahora" aria-label="desconectado" />}
             </div>
             <div className="apagado text-sm">
               {m.display_name}{m.user_id === yo ? " (tú)" : ""}

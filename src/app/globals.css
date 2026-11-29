@@ -49,7 +49,7 @@ button:not(:disabled), select { cursor: pointer; }
 .resaltado { color: var(--teal); }
 .peligro { color: var(--danger); }
 
-.volver { color: var(--muted); display: inline-flex; gap: 6px; min-height: 32px; align-items: center; }
+.volver { color: var(--muted); display: inline-flex; gap: 6px; min-height: 44px; align-items: center; margin: -6px 0; }
 .volver:hover { color: var(--text); }
 .runas-adorno {
   font-family: var(--font-runas), serif;
@@ -108,6 +108,12 @@ button:not(:disabled), select { cursor: pointer; }
 .mini:active { background: #2a2440; }
 .mini.brillo-on { background: var(--teal); color: var(--bg); border-color: var(--teal); }
 
+/* Área táctil mínima de 44 px para enlaces y botones de texto (pautas de accesibilidad) */
+.toque { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; padding: 0 8px; }
+/* Rejilla de casillas de al menos 44 px que se reparten solas en filas (colores, emblemas) */
+.rejilla-44 { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 8px; }
+.rejilla-44 > .muestra-color { min-height: 44px; }
+
 /* ===== Campos ===== */
 .campo {
   width: 100%;
@@ -122,7 +128,7 @@ button:not(:disabled), select { cursor: pointer; }
 }
 .campo:focus { outline: 2px solid var(--teal); outline-offset: 2px; }
 .campo::placeholder { color: rgba(179, 169, 143, 0.6); }
-.campo-chico { min-height: 40px; font-size: 16px; }
+.campo-chico { min-height: 44px; font-size: 16px; }
 .campo.area { padding: 10px 14px; line-height: 1.4; resize: vertical; field-sizing: content; min-height: 84px; }
 .ojo {
   position: absolute; right: 4px; top: 4px; bottom: 4px; min-width: 72px;
@@ -319,7 +325,7 @@ button:not(:disabled), select { cursor: pointer; }
 .rombo.fallo i { border-color: var(--danger); }
 .rombo.fallo.on i { background: var(--danger); box-shadow: 0 0 8px rgba(229, 138, 138, 0.6); }
 .condicion {
-  min-height: 40px; padding: 0 12px;
+  min-height: 44px; padding: 0 12px;
   background: var(--panel); color: var(--muted);
   border: 1px solid var(--borde); border-radius: 2px;
   font-size: 15px;
@@ -343,7 +349,7 @@ button:not(:disabled), select { cursor: pointer; }
 }
 
 /* ===== Pestaña Conjuros: gemas de espacios ===== */
-.gema { width: 36px; height: 40px; background: none; border: 0; display: flex; align-items: center; justify-content: center; }
+.gema { width: 44px; height: 44px; background: none; border: 0; display: flex; align-items: center; justify-content: center; }
 .gema i { width: 16px; height: 16px; transform: rotate(45deg); border: 1.5px solid rgba(134, 224, 212, 0.45); background: transparent; }
 .gema.on i { background: linear-gradient(135deg, #c8fff6, var(--teal) 45%, #3e8f85); border-color: var(--teal); box-shadow: 0 0 8px rgba(134, 224, 212, 0.7); }
 
@@ -373,7 +379,7 @@ button:not(:disabled), select { cursor: pointer; }
 }
 .barra > * { max-width: 24rem; margin-left: auto; margin-right: auto; }
 .seg { display: flex; margin-top: 10px; background: var(--panel); border: 1px solid rgba(207, 167, 79, 0.35); border-radius: 3px; padding: 3px; }
-.seg button { flex: 1; min-height: 40px; border: 0; background: none; color: var(--muted); font-family: var(--font-numeros), serif; font-weight: 700; font-size: 12px; }
+.seg button { flex: 1; min-height: 44px; border: 0; background: none; color: var(--muted); font-family: var(--font-numeros), serif; font-weight: 700; font-size: 12px; }
 .seg button.on { background: var(--gold); color: var(--bg); }
 
 /* ===== Navegación inferior (páginas privadas) ===== */
@@ -495,4 +501,13 @@ button:not(:disabled), select { cursor: pointer; }
 
 @media (prefers-reduced-motion: reduce) {
   .cargando-anillo, .aviso { animation: none; }
+}
+
+/* ===== Tableta (≥ 640 px): columna más ancha para aprovechar la pantalla ===== */
+@media (min-width: 640px) {
+  .pantalla { max-width: 36rem; padding-left: 28px; padding-right: 28px; }
+  .pestanas { margin: 0 -28px; padding: 8px 28px; }
+  .barra > * { max-width: 36rem; }
+  .ayuda, .hoja-inferior { max-width: 36rem; }
+  body { font-size: 17px; }
 }

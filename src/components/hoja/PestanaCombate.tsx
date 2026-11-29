@@ -222,7 +222,7 @@ export default function PestanaCombate({ pj, guardar, tirar, tirarDados }: Props
       </Pulsable>
 
       {/* ===== Ataques ===== */}
-      <Tarjeta lista titulo="Ataques" extra={!editando && <button type="button" className="resaltado" onClick={() => setEditando("nuevo")}>+ Añadir</button>}>
+      <Tarjeta lista titulo="Ataques" extra={!editando && <button type="button" className="resaltado toque -my-3" onClick={() => setEditando("nuevo")}>+ Añadir</button>}>
         {ataques.length === 0 && editando !== "nuevo" && (
           <div className="fila fila-texto flex-col items-start! gap-2">
             <p className="apagado text-sm">Aún no tienes ataques. Añade tu arma para tirar ataque y daño con un toque.</p>
@@ -240,7 +240,7 @@ export default function PestanaCombate({ pj, guardar, tirar, tirarDados }: Props
                 <div className="text-lg font-bold">{a.nombre}</div>
                 <div className="apagado text-xs">{formulaDano(a)} {a.tipo}{a.notas ? ` · ${a.notas}` : ""}</div>
               </div>
-              <button type="button" className="etiqueta resaltado shrink-0 pt-1" onClick={() => setEditando(a.id)}>Cambiar</button>
+              <button type="button" className="etiqueta resaltado toque -mt-2 shrink-0" onClick={() => setEditando(a.id)}>Cambiar</button>
             </div>
             <div className="grid grid-cols-2 gap-2">
               <button type="button" className="btn btn-piedra min-h-11! text-sm!" aria-label={`Atacar con ${a.nombre} ${texto(bonoAtaque(a))}`} onClick={() => atacar(a)}>
