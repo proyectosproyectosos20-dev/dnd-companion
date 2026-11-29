@@ -8,16 +8,25 @@ import { BloquePregunta, BloquePruebalo, BloqueTuPersonaje } from "./BloquesInte
 // Piezas con las que se arma cada lección de la Senda. Bloques elige la que toca según el tipo.
 // Los interactivos (pruebalo, pregunta, tuPersonaje) están en BloquesInteractivos.tsx.
 
+/**
+ * Pinta un texto de lección: las runas (ᚠ…) van con la letra rúnica, porque la del texto
+ * no las tiene, y los saltos de línea ("\n") se respetan (clase .leccion-lineas).
+ */
+export function conRunas(texto: string) {
+  return texto.split(/([\u16A0-\u16FF]+)/).map((trozo, i) =>
+    /[\u16A0-\u16FF]/.test(trozo) ? <span key={i} className="runa resaltado" aria-hidden>{trozo}</span> : trozo);
+}
+
 /** Párrafo normal. */
 export function BloqueTexto({ texto }: { texto: string }) {
-  return <p className="leccion-texto">{texto}</p>;
+  return <p className="leccion-texto leccion-lineas">{conRunas(texto)}</p>;
 }
 
 /** Una escena de juego que muestra la regla en acción. */
 export function BloqueEjemplo({ titulo, texto }: { titulo: string; texto: string }) {
   return (
     <Tarjeta titulo={<><span className="runa mr-2" aria-hidden>ᛟ</span>{titulo}</>} className="leccion-ejemplo">
-      <p className="italic">{texto}</p>
+      <p className="leccion-lineas italic">{conRunas(texto)}</p>
     </Tarjeta>
   );
 }
@@ -27,7 +36,7 @@ export function BloqueRegla({ texto, runa }: { texto: string; runa: string }) {
   return (
     <div className="leccion-regla" role="note" aria-label="Regla">
       <span className="runa leccion-regla-runa" aria-hidden>{runa}</span>
-      <p>{texto}</p>
+      <p className="leccion-lineas">{conRunas(texto)}</p>
     </div>
   );
 }
@@ -37,7 +46,7 @@ export function BloqueEnApp({ texto, href }: { texto: string; href?: string }) {
   return (
     <div className="leccion-enapp">
       <span className="etiqueta resaltado">En Dicehall</span>
-      <p>{texto}</p>
+      <p className="leccion-lineas">{conRunas(texto)}</p>
       {href && <Link href={href} className="resaltado toque self-start">Ir a verlo ›</Link>}
     </div>
   );

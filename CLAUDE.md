@@ -178,7 +178,8 @@ src/
                          hecha = teal, siguiente = oro con pulso sin reduced-motion, resto
                          apagada), rótulo de cada capítulo con su runa; cada piedra es un <Link>
                          a /aprender/[id] con aria-label "Lección: título[, hecha]"
-      Bloques.tsx        BloqueTexto, BloqueEjemplo (Tarjeta tipo escena), BloqueRegla (con la runa
+      Bloques.tsx        conRunas(texto): runas con la letra rúnica (la del texto no las tiene)
+                         y saltos de línea "\n" respetados (.leccion-lineas). BloqueTexto, BloqueEjemplo (Tarjeta tipo escena), BloqueRegla (con la runa
                          del capítulo, .leccion-regla), BloqueEnApp ("En Dicehall" + enlace) y
                          Bloques (elige el componente según el tipo)
       BloquesInteractivos.tsx  BloquePruebalo (Boton "Tirar: …" → tirada() con modo, registrar()
@@ -231,6 +232,10 @@ src/
                          d20-4 El 20 y el 1 naturales (automáticos solo en ataques; pruébalo
                          contra CA 15 del goblin), d20-5 Pruebas enfrentadas y ayudar (empate =
                          todo sigue igual; Ayudar = ventaja)
+      capitulos/hoja.ts  cap. 3 (T5.1): hoja-1 Los seis atributos (modificador = (p−10)÷2),
+                         hoja-2 El bono de competencia (+2…+6 por nivel), hoja-3 Las habilidades,
+                         hoja-4 Las tiradas de salvación, hoja-5 Vida, armadura y velocidad. Todas
+                         con tuPersonaje (calculos()) y enApp de "mantener pulsado 0,5 s"
       progreso.ts        progreso en localStorage "dicehall:tutorial": Progreso { estado
                          pendiente|omitido|en_curso|completado, hechas[], ultima?, actualizado
                          ISO }; leerProgreso, guardarProgreso, marcarHecha (la última → completado),
@@ -344,7 +349,7 @@ Referencias: **boceto A** (Hextech dorado con cian, esquinas HUD) y **boceto B**
 ## 8. Pendientes, en orden
 
 > El plan detallado de mejoras, con un prompt por paso, está en `docs/PLAN_MEJORAS.md`.
-> **Plan actual:** `docs/PLAN_TUTORIAL.md` — fase P (sellos y marcos por raza, cabecera tipo retrato, simplificar la hoja) **terminada**; sigue la fase T (tutorial "La Senda del Aventurero" en /aprender): T1–T4 hechos; sigue T5.1. Se hace un subpaso a la vez; sus reglas generales están en ese archivo.
+> **Plan actual:** `docs/PLAN_TUTORIAL.md` — fase P (sellos y marcos por raza, cabecera tipo retrato, simplificar la hoja) **terminada**; sigue la fase T (tutorial "La Senda del Aventurero" en /aprender): T1–T4 y T5.1 hechos; sigue T5.2. Se hace un subpaso a la vez; sus reglas generales están en ese archivo.
 
 1. ~~Confirmar SQL de salas~~ (hecho). ~~Parte 2 de salas: pantallas~~ (hecho). SQL parte 2 ejecutado. Falta: probar con amigos.
 3. ~~Simplificar la hoja~~ (hecho en P4.4, 29-nov-2026: barra de tiradas compacta con la tirada explicada en palabras y botón de modo, y tarjeta "Lo que se te da bien"). Quedó sin hacer la propuesta 2 de P4.3: reducir los 5 cuadros de datos a 3 (Defensa, Iniciativa, Velocidad) y plegar Competencia y Percepción pasiva en "Más datos".

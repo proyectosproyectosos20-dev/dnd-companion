@@ -645,3 +645,4 @@ button:not(:disabled), select { cursor: pointer; }
 .leccion-acierto { color: var(--teal); line-height: 1.5; }
 .leccion-fallo { color: var(--text); line-height: 1.5; }
 .leccion-fallo b { color: var(--gold); }
+.leccion-lineas { white-space: pre-line; }
