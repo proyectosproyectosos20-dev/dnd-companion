@@ -8,7 +8,7 @@
 //
 // Al cambiar algo importante de este archivo, sube VERSION para limpiar las copias viejas.
 
-const VERSION = "v5";
+const VERSION = "v6";
 const CACHE = `dicehall-${VERSION}`;
 const SIN_CONEXION = "/sin-conexion";
 // Sellos de raza (src/lib/razas/sellos.ts): se guardan desde el principio para usarlos sin conexión.

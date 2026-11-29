@@ -180,7 +180,7 @@ public/
   razas/                 sellos de raza (300×300): enano, elfo, mediano, draconato, gnomo,
                          semielfo, semiorco, tiefling (.png) y humano.svg. Precargados en el SW
     marcos/              marcos de retrato por raza: marco-<archivo del sello>.png (512×512,
-                         fondo transparente, centro vacío ≈55 %). Precargados en el SW (VERSION v5)
+                         fondo transparente, centro vacío ≈55 %). Precargados en el SW (VERSION v6)
   iconos/                sello.svg y sello-maskable.svg (fuente) + PNG 192/512 normales y maskable
     reglas.ts            datos SRD 5.1 en español y cálculos:
                          ATRIBUTOS (con runa), HABILIDADES, tipos ClaveAtributo/ClaveHabilidad;
