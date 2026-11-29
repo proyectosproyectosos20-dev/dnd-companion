@@ -98,7 +98,7 @@ src/
       creador.ts         Borrador, calcular() (bonos, vida, CA sin armadura, velocidad,
                          salvaciones, habilidades), faltaEnPaso(), filaPersonaje()
       Paso*.tsx, comun.tsx   Raza (cada opción con sello de 64 px y runa), Clase, Atributos
-                         (matriz/puntos/4d6), Habilidades, Resumen (sello grande arriba)
+                         (matriz/puntos/4d6), Habilidades, Resumen (sello en su MarcoRaza arriba)
     hoja/                hoja de personaje completa, sin saber de dónde vienen los datos:
       HojaPersonaje.tsx  props pj, guardar, volver, enlaceEditar?, salas?, compartir?, aviso?,
                          soloLectura? (no guarda nada ni muestra la guía de nivel);
@@ -144,6 +144,9 @@ src/
                          inicial o runa en su color
     SelloRaza.tsx        sello dorado de la raza (next/image unoptimized); props raza, tam,
                          respaldo (si no hay sello, pinta el Emblema), decorativo (alt vacío)
+    MarcoRaza.tsx        marco de retrato de la raza (decorativo) con children centrados encima;
+                         por defecto SelloRaza al 55 % de tam. Sin marco: anillo dorado. Se usa
+                         en el Resumen del asistente (180 px)
     Avisos.tsx           ProveedorAvisos (en layout) y useAviso(): avisar(texto, "info"|"exito"|"error")
   lib/
     dados.ts             dado(caras), tirarFormula(f, crítico, modo) con ventaja/desventaja,
@@ -158,8 +161,9 @@ src/
                          actualizar, borrar, filaDesdeLocal() para importarla a la cuenta
     niveles.ts           SUBCLASE (nivel y nombre por clase), nivelesMejora(), novedadesClase()
                          (rasgos SRD de niveles 2–5 explicados; luego aviso genérico)
-    razas/sellos.ts      SELLOS por clave de RAZAS (archivo en public/razas/ y runa de raza),
-                         selloDeRaza(nombre) (acepta "Draconato"/"Tiefling"), ARCHIVOS_SELLOS
+    razas/sellos.ts      SELLOS por clave de RAZAS (archivo del sello, marco y runa de raza),
+                         selloDeRaza(nombre) (acepta "Draconato"/"Tiefling"), ARCHIVOS_SELLOS,
+                         ARCHIVOS_MARCOS
     apariencia.ts        COLORES (7) y EMBLEMAS ("raza", "inicial" + 12 runas) guardados en details.
                          Los personajes nuevos usan emblema "raza"; los viejos no cambian
     instalar.ts          guarda el evento beforeinstallprompt para el botón "Instalar app"
@@ -175,9 +179,8 @@ public/
                          caché primero). Si cambia su lógica, subir VERSION. No pasa por Supabase.
   razas/                 sellos de raza (300×300): enano, elfo, mediano, draconato, gnomo,
                          semielfo, semiorco, tiefling (.png) y humano.svg. Precargados en el SW
-                         (VERSION v4)
     marcos/              marcos de retrato por raza: marco-<archivo del sello>.png (512×512,
-                         fondo transparente, centro vacío ≈55 %). Aún sin usar (paso P3.3)
+                         fondo transparente, centro vacío ≈55 %). Precargados en el SW (VERSION v5)
   iconos/                sello.svg y sello-maskable.svg (fuente) + PNG 192/512 normales y maskable
     reglas.ts            datos SRD 5.1 en español y cálculos:
                          ATRIBUTOS (con runa), HABILIDADES, tipos ClaveAtributo/ClaveHabilidad;

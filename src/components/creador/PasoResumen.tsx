@@ -1,6 +1,6 @@
 import { ATRIBUTOS, bonoCompetencia, modificador, texto } from "@/lib/reglas";
 import Tarjeta from "@/components/Tarjeta";
-import SelloRaza from "@/components/SelloRaza";
+import MarcoRaza from "@/components/MarcoRaza";
 import { selloDeRaza } from "@/lib/razas/sellos";
 import { nombreAtributo, nombreHabilidad, type PropsPaso } from "./comun";
 
@@ -20,7 +20,7 @@ export default function PasoResumen({ b, k }: PropsPaso) {
   return (
     <>
       <div className="flex flex-col items-center text-center">
-        <SelloRaza raza={r.clave} tam={120} />
+        <MarcoRaza raza={r.clave} tam={180} />
         {selloDeRaza(r.clave) && <span className="runa resaltado -mt-1 text-lg" aria-hidden>{selloDeRaza(r.clave)!.runa}</span>}
         <div className="etiqueta mt-1">{[k.subraza?.nombre ?? r.nombre, c.nombre, trasfondo].filter(Boolean).join(" · ")} · Nivel 1</div>
         <h2 className="titulo text-4xl">{b.nombre.trim()}</h2>

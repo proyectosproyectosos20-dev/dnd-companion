@@ -177,6 +177,12 @@ button:not(:disabled), select { cursor: pointer; }
 /* Sello de raza: sin arrastrar ni seleccionar al mantener pulsado */
 .sello-raza { flex: none; user-select: none; -webkit-user-drag: none; -webkit-touch-callout: none; }
 
+/* Marco de retrato por raza (MarcoRaza): marco de fondo y contenido centrado encima. */
+.marco-raza { position: relative; display: inline-grid; place-items: center; flex: none; }
+.marco-raza-imagen { position: absolute; inset: 0; width: 100%; height: 100%; user-select: none; -webkit-user-drag: none; -webkit-touch-callout: none; pointer-events: none; }
+.marco-raza-anillo { position: absolute; border-radius: 9999px; border: 4px double var(--gold); }
+.marco-raza-centro { position: relative; display: grid; place-items: center; }
+
 /* ===== Emblema del personaje (piedra con inicial o runa) ===== */
 .emblema { position: relative; display: inline-block; flex: none; }
 .emblema > span {

@@ -8,12 +8,14 @@
 //
 // Al cambiar algo importante de este archivo, sube VERSION para limpiar las copias viejas.
 
-const VERSION = "v4";
+const VERSION = "v5";
 const CACHE = `dicehall-${VERSION}`;
 const SIN_CONEXION = "/sin-conexion";
 // Sellos de raza (src/lib/razas/sellos.ts): se guardan desde el principio para usarlos sin conexión.
 const SELLOS = ["enano.png", "elfo.png", "mediano.png", "humano.svg", "draconato.png", "gnomo.png", "semielfo.png", "semiorco.png", "tiefling.png"].map((a) => `/razas/${a}`);
-const PRECARGA = [SIN_CONEXION, "/", "/rapido", "/rapido/hoja", "/rapido/nuevo", "/como-jugar", "/manifest.webmanifest", "/iconos/icono-192.png", "/iconos/icono-512.png", ...SELLOS];
+// Marcos de retrato por raza (mismos nombres que los sellos, con "marco-" delante).
+const MARCOS = ["enano", "elfo", "mediano", "humano", "draconato", "gnomo", "semielfo", "semiorco", "tiefling"].map((a) => `/razas/marcos/marco-${a}.png`);
+const PRECARGA = [SIN_CONEXION, "/", "/rapido", "/rapido/hoja", "/rapido/nuevo", "/como-jugar", "/manifest.webmanifest", "/iconos/icono-192.png", "/iconos/icono-512.png", ...SELLOS, ...MARCOS];
 
 // Guarda una página y también los archivos /_next/static que necesita para verse bien.
 async function guardarConRecursos(cache, url) {
