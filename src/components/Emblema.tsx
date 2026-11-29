@@ -20,7 +20,7 @@ export default function Emblema({ nombre, colorClave, emblema, raza, tam = 56 }:
   if (emblema === "raza" && selloDeRaza(raza)) {
     return (
       <span className="emblema-sello" aria-hidden style={{ width: tam, height: tam, filter: `drop-shadow(0 0 ${Math.max(2, tam / 24)}px ${c.claro}aa)` }}>
-        <SelloRaza raza={raza} tam={tam} />
+        <SelloRaza raza={raza} tam={tam} decorativo />
       </span>
     );
   }

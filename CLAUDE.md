@@ -96,7 +96,8 @@ src/
       Asistente.tsx      pasos, progreso y validación; prop alCrear(fila) → Promise<boolean>
       creador.ts         Borrador, calcular() (bonos, vida, CA sin armadura, velocidad,
                          salvaciones, habilidades), faltaEnPaso(), filaPersonaje()
-      Paso*.tsx, comun.tsx   Raza, Clase, Atributos (matriz/puntos/4d6), Habilidades, Resumen
+      Paso*.tsx, comun.tsx   Raza (cada opción con sello de 64 px y runa), Clase, Atributos
+                         (matriz/puntos/4d6), Habilidades, Resumen (sello grande arriba)
     hoja/                hoja de personaje completa, sin saber de dónde vienen los datos:
       HojaPersonaje.tsx  props pj, guardar, volver, enlaceEditar?, salas?, compartir?, aviso?,
                          soloLectura? (no guarda nada ni muestra la guía de nivel);
@@ -130,7 +131,7 @@ src/
                          fórmula libre, Repetir recientes, SelectorModo, vibración, historial
     ResultadoDado.tsx    Dado (SVG con la forma de cada dado) y ResultadoDado animado:
                          gira ~0,5 s; 20 natural brilla, 1 natural tiembla
-    Opcion.tsx           tarjeta elegible (radio o checkbox; prop compacta)
+    Opcion.tsx           tarjeta elegible (radio o checkbox; props compacta e icono a la izquierda)
     Ayuda.tsx            ProveedorAyuda + Pulsable: tocar = acción; mantener 0,5 s = explicación;
                          si la ayuda trae `ajuste`, muestra el panel para fijar el valor a mano
     Recorrido.tsx        recorrido guiado: ilumina [data-recorrido="…"] paso a paso; se recuerda
@@ -141,7 +142,7 @@ src/
                          color del personaje; necesita la prop raza) o piedra de 10 lados con
                          inicial o runa en su color
     SelloRaza.tsx        sello dorado de la raza (next/image unoptimized); props raza, tam,
-                         respaldo (si no hay sello, pinta el Emblema)
+                         respaldo (si no hay sello, pinta el Emblema), decorativo (alt vacío)
     Avisos.tsx           ProveedorAvisos (en layout) y useAviso(): avisar(texto, "info"|"exito"|"error")
   lib/
     dados.ts             dado(caras), tirarFormula(f, crítico, modo) con ventaja/desventaja,

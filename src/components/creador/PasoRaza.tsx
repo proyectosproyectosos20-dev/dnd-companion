@@ -1,6 +1,8 @@
 import { ATRIBUTOS, RAZAS } from "@/lib/reglas";
 import { Campo } from "@/components/Campo";
 import Opcion from "@/components/Opcion";
+import SelloRaza from "@/components/SelloRaza";
+import { selloDeRaza } from "@/lib/razas/sellos";
 import { Rasgos, textoBonos, type PropsPaso } from "./comun";
 
 export default function PasoRaza({ b, k, cambiar }: PropsPaso) {
@@ -29,7 +31,9 @@ export default function PasoRaza({ b, k, cambiar }: PropsPaso) {
           const sub = x.subrazas[0];
           const elegida = b.raza === x.clave;
           return (
-            <Opcion key={x.clave} elegida={elegida} titulo={x.nombre} extra={`${x.velocidadM.toLocaleString("es")} m`}
+            <Opcion key={x.clave} elegida={elegida} extra={`${x.velocidadM.toLocaleString("es")} m`}
+              icono={<SelloRaza raza={x.clave} tam={64} decorativo />}
+              titulo={<>{x.nombre}{selloDeRaza(x.clave) && <span className="runa resaltado ml-2 text-base" aria-hidden>{selloDeRaza(x.clave)!.runa}</span>}</>}
               onElegir={() => !elegida && cambiar({ raza: x.clave, elegidosRaza: [], habilidadesRaza: [] })}>
               <span className="apagado block">{x.resumen}</span>
               <span className="mt-1 block">

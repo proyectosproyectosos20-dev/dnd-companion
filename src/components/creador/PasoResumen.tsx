@@ -1,5 +1,7 @@
 import { ATRIBUTOS, bonoCompetencia, modificador, texto } from "@/lib/reglas";
 import Tarjeta from "@/components/Tarjeta";
+import SelloRaza from "@/components/SelloRaza";
+import { selloDeRaza } from "@/lib/razas/sellos";
 import { nombreAtributo, nombreHabilidad, type PropsPaso } from "./comun";
 
 function Dato({ etiqueta, valor, nota }: { etiqueta: string; valor: string | number; nota?: string }) {
@@ -17,8 +19,10 @@ export default function PasoResumen({ b, k }: PropsPaso) {
   const trasfondo = b.trasfondo === "otro" ? b.trasfondoTexto.trim() : k.trasfondo?.nombre;
   return (
     <>
-      <div className="text-center">
-        <div className="etiqueta">{[k.subraza?.nombre ?? r.nombre, c.nombre, trasfondo].filter(Boolean).join(" · ")} · Nivel 1</div>
+      <div className="flex flex-col items-center text-center">
+        <SelloRaza raza={r.clave} tam={120} />
+        {selloDeRaza(r.clave) && <span className="runa resaltado -mt-1 text-lg" aria-hidden>{selloDeRaza(r.clave)!.runa}</span>}
+        <div className="etiqueta mt-1">{[k.subraza?.nombre ?? r.nombre, c.nombre, trasfondo].filter(Boolean).join(" · ")} · Nivel 1</div>
         <h2 className="titulo text-4xl">{b.nombre.trim()}</h2>
       </div>
 

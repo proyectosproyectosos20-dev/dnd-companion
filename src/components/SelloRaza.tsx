@@ -11,11 +11,13 @@ type Props = {
   /** Si la raza no tiene sello, se muestra el Emblema del personaje con estos datos. */
   respaldo?: { nombre: string; colorClave?: string; emblema?: string };
   className?: string;
+  /** Decorativo: sin texto alternativo (cuando el nombre de la raza ya está escrito al lado). */
+  decorativo?: boolean;
 };
 
 // Sello dorado de la raza. Las imágenes son pequeñas (300 px) y ya están optimizadas,
 // así que no pasan por el optimizador de Vercel (unoptimized): también funcionan sin conexión.
-export default function SelloRaza({ raza, tam = 56, respaldo, className = "" }: Props) {
+export default function SelloRaza({ raza, tam = 56, respaldo, className = "", decorativo }: Props) {
   const sello = selloDeRaza(raza);
   if (!sello) {
     // Sin sello: el emblema de siempre (nunca "raza", para no volver aquí).
@@ -24,7 +26,7 @@ export default function SelloRaza({ raza, tam = 56, respaldo, className = "" }: 
   }
   const nombre = buscarRaza(raza ?? "")?.nombre ?? raza;
   return (
-    <Image src={sello.archivo} alt={`Sello de ${nombre}`} width={tam} height={tam} unoptimized
+    <Image src={sello.archivo} alt={decorativo ? "" : `Sello de ${nombre}`} width={tam} height={tam} unoptimized
       className={`sello-raza ${className}`.trim()} draggable={false} />
   );
 }
