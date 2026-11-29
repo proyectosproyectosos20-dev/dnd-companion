@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import Boton from "@/components/Boton";
 import Encabezado from "@/components/Encabezado";
 import Pantalla from "@/components/Pantalla";
+import CreditoSrd from "@/components/tutorial/CreditoSrd";
 import { Dado } from "@/components/ResultadoDado";
 
 export const metadata = { title: "Cómo jugar · Dicehall" };
@@ -138,7 +139,7 @@ export default function ComoJugar() {
       </Seccion>
 
       <Boton href="/personajes">¡A jugar!</Boton>
-      <p className="apagado text-center text-xs">Reglas basadas en el SRD 5.1 de Dungeons &amp; Dragons (licencia Creative Commons BY 4.0).</p>
+      <CreditoSrd />
     </Pantalla>
   );
 }

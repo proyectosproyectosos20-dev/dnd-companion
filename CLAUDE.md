@@ -55,7 +55,7 @@ src/
       nuevo/page.tsx     <Asistente> que guarda en el dispositivo
       hoja/page.tsx      <HojaPersonaje> con datos de lib/hojaLocal y aviso "Guardar en mi cuenta"
     como-jugar/page.tsx  guía para principiantes (qué es, la hoja, cómo tirar, sala, combate,
-                         glosario); pública y precargada en el SW (VERSION v3)
+                         glosario) y al final <CreditoSrd>; pública y precargada en el SW
     sin-conexion/page.tsx  la muestra el service worker si no hay red y la página no está guardada
     manifest.ts          manifest de la PWA (nombre, colores, iconos, accesos directos)
     icon.svg, apple-icon.png   favicon e icono de iOS (convención de archivos de Next.js)
@@ -163,6 +163,9 @@ src/
                          tamaño va en la variable CSS --marco (una clase puede cambiarlo con
                          !important). Se usa en el Resumen del asistente (180 px) y en CabeceraPj
     Avisos.tsx           ProveedorAvisos (en layout) y useAviso(): avisar(texto, "info"|"exito"|"error")
+    tutorial/            piezas del tutorial "La Senda del Aventurero":
+      CreditoSrd.tsx     crédito del SRD 5.1 (español + inglés, enlaces de 44 px); al final de
+                         /como-jugar
   lib/
     dados.ts             dado(caras), tirarFormula(f, crítico, modo) con ventaja/desventaja,
                          tirada() → Resultado { etiqueta, formula, total, detalle, nat, caras,
@@ -197,6 +200,8 @@ src/
                          abrirLeccion, reiniciarProgreso, omitir (conserva lo hecho),
                          siguienteLeccion, porcentaje; hook useProgresoTutorial() (inicial hasta
                          montar, se sincroniza entre componentes y pestañas)
+      creditos.ts        crédito del SRD 5.1: CREDITO_ES (frase corta), CREDITO_EN (texto de la
+                         licencia, sin cambios), URL_SRD, URL_LICENCIA
 pruebas/                 pruebas automáticas con Playwright (ver pruebas/LEEME.md):
                          npm run pruebas (compila, arranca en :3100 y prueba), pruebas:vercel,
                          pruebas:informe. ayudantes.ts: registrar, crearPersonaje, crearSala,
