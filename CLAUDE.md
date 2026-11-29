@@ -166,6 +166,8 @@ src/
     tutorial/            piezas del tutorial "La Senda del Aventurero":
       CreditoSrd.tsx     crédito del SRD 5.1 (español + inglés, enlaces de 44 px); al final de
                          /como-jugar
+      SincronizarTutorial.tsx  invisible, en (privado)/layout: sincroniza el progreso del
+                         tutorial con la cuenta al entrar a cualquier página con sesión
   lib/
     dados.ts             dado(caras), tirarFormula(f, crítico, modo) con ventaja/desventaja,
                          tirada() → Resultado { etiqueta, formula, total, detalle, nat, caras,
@@ -199,16 +201,25 @@ src/
                          ISO }; leerProgreso, guardarProgreso, marcarHecha (la última → completado),
                          abrirLeccion, reiniciarProgreso, omitir (conserva lo hecho),
                          siguienteLeccion, porcentaje; hook useProgresoTutorial() (inicial hasta
-                         montar, se sincroniza entre componentes y pestañas)
+                         montar, se sincroniza entre componentes y pestañas).
+                         Con sesión (getSession, también fuera de Guardian) se sincroniza con
+                         profiles.tutorial: mezclar() une "hechas" y el estado/ultima los pone el
+                         "actualizado" más reciente; guardar = local y luego subir(). Sin red no
+                         avisa: deja "dicehall:tutorial:pendiente" = "1" y reintenta al cargar o al
+                         volver la red; otros errores con traducirError + useAviso. El campo local
+                         `cuenta` evita mezclar el progreso de otra cuenta (lo hecho sin cuenta
+                         sí se suma). useSincronizacion() engancha todo
       creditos.ts        crédito del SRD 5.1: CREDITO_ES (frase corta), CREDITO_EN (texto de la
                          licencia, sin cambios), URL_SRD, URL_LICENCIA
 pruebas/                 pruebas automáticas con Playwright (ver pruebas/LEEME.md):
                          npm run pruebas (compila, arranca en :3100 y prueba), pruebas:vercel,
-                         pruebas:informe. ayudantes.ts: registrar, crearPersonaje, crearSala,
+                         pruebas:informe. ayudantes.ts: registrar (devuelve el correo), entrar,
+                         crearPersonaje, crearSala,
                          unirseASala, otroDispositivo, principal (main visible), tarjeta(título).
-                         16 pruebas: cuenta y hoja, sala con 2 dispositivos, modo rápido, seguridad,
+                         17 pruebas: cuenta y hoja, sala con 2 dispositivos, modo rápido, seguridad,
                          guía y recorrido, sellos y marcos de raza, cabecera de la hoja con
-                         marco y sello + "Lo que se te da bien" + barra clara. sinRecorrido(page) evita que el recorrido tape la hoja.
+                         marco y sello + "Lo que se te da bien" + barra clara, progreso del
+                         tutorial entre dos dispositivos (07-tutorial). sinRecorrido(page) evita que el recorrido tape la hoja.
 playwright.config.ts     Pixel 7, 1 worker, carga .env.local; PRUEBAS_URL para probar otra URL
 public/
   sw.js                  service worker escrito a mano (páginas: red primero; /_next/static:
@@ -296,7 +307,7 @@ Referencias: **boceto A** (Hextech dorado con cian, esquinas HUD) y **boceto B**
 ## 8. Pendientes, en orden
 
 > El plan detallado de mejoras, con un prompt por paso, está en `docs/PLAN_MEJORAS.md`.
-> **Plan actual:** `docs/PLAN_TUTORIAL.md` — fase P (sellos y marcos por raza, cabecera tipo retrato, simplificar la hoja) **terminada**; sigue la fase T (tutorial "La Senda del Aventurero" en /aprender): T1 y T2.1–T2.2 hechos; sigue T2.3. Se hace un subpaso a la vez; sus reglas generales están en ese archivo.
+> **Plan actual:** `docs/PLAN_TUTORIAL.md` — fase P (sellos y marcos por raza, cabecera tipo retrato, simplificar la hoja) **terminada**; sigue la fase T (tutorial "La Senda del Aventurero" en /aprender): T1 y T2 hechos; sigue T3.1. Se hace un subpaso a la vez; sus reglas generales están en ese archivo.
 
 1. ~~Confirmar SQL de salas~~ (hecho). ~~Parte 2 de salas: pantallas~~ (hecho). SQL parte 2 ejecutado. Falta: probar con amigos.
 3. ~~Simplificar la hoja~~ (hecho en P4.4, 29-nov-2026: barra de tiradas compacta con la tirada explicada en palabras y botón de modo, y tarjeta "Lo que se te da bien"). Quedó sin hacer la propuesta 2 de P4.3: reducir los 5 cuadros de datos a 3 (Defensa, Iniciativa, Velocidad) y plegar Competencia y Percepción pasiva en "Más datos".

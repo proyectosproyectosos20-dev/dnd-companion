@@ -11,12 +11,25 @@ export const CLAVE = "PruebaDicehall123!";
 /** Marca el recorrido de la hoja como visto (para que no tape la pantalla en las pruebas). */
 export const sinRecorrido = (p: Page) => p.addInitScript(() => localStorage.setItem("dicehall:recorrido:hoja", "visto"));
 
-/** Crea una cuenta nueva y deja la página en "Mis personajes". */
+/** Crea una cuenta nueva, deja la página en "Mis personajes" y devuelve el correo. */
 export async function registrar(p: Page, quien: string) {
   await sinRecorrido(p);
   await p.goto("/login?modo=registro");
   const m = principal(p);
-  await m.getByLabel("Correo").fill(correoPrueba(quien));
+  const correo = correoPrueba(quien);
+  await m.getByLabel("Correo").fill(correo);
+  await m.getByLabel("Contraseña", { exact: true }).fill(CLAVE);
+  await m.locator("button[type=submit]").click();
+  await p.waitForURL(/\/personajes$/);
+  return correo;
+}
+
+/** Entra con una cuenta que ya existe y deja la página en "Mis personajes". */
+export async function entrar(p: Page, correo: string) {
+  await sinRecorrido(p);
+  await p.goto("/login");
+  const m = principal(p);
+  await m.getByLabel("Correo").fill(correo);
   await m.getByLabel("Contraseña", { exact: true }).fill(CLAVE);
   await m.locator("button[type=submit]").click();
   await p.waitForURL(/\/personajes$/);

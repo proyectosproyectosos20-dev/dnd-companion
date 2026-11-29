@@ -1,7 +1,12 @@
-// Progreso de "La Senda del Aventurero", guardado en el dispositivo (localStorage).
-// Funciona sin cuenta y sin internet. En el paso T2 se copiará también a la cuenta.
-import { useSyncExternalStore } from "react";
+// Progreso de "La Senda del Aventurero".
+// - Siempre se guarda primero en el dispositivo (localStorage): funciona sin cuenta y sin internet.
+// - Con sesión, además se copia a profiles.tutorial y se mezcla con lo que haya en la cuenta,
+//   así el progreso pasa de un dispositivo a otro. Si no hay red, se sube la próxima vez.
+import { useEffect, useSyncExternalStore } from "react";
 import { useMontado } from "@/components/useMontado";
+import { useAviso } from "@/components/Avisos";
+import { createClient } from "@/lib/supabase/client";
+import { traducirError } from "@/lib/errores";
 import { CAPITULOS } from "./contenido";
 import type { Capitulo, Leccion } from "./tipos";
 
@@ -15,9 +20,13 @@ export type Progreso = {
   ultima?: string;
   /** Fecha ISO del último cambio (para saber cuál es más nuevo al sincronizar). */
   actualizado: string;
+  /** Solo en el dispositivo: id de la cuenta con la que se mezcló (no se sube). */
+  cuenta?: string;
 };
 
 const CLAVE = "dicehall:tutorial";
+/** "1" si hay cambios que no se pudieron subir a la cuenta (sin red). */
+const CLAVE_PENDIENTE = "dicehall:tutorial:pendiente";
 const INICIAL: Progreso = { estado: "pendiente", hechas: [], actualizado: "1970-01-01T00:00:00.000Z" };
 
 /** Todas las lecciones en orden, con su capítulo. */
@@ -50,11 +59,17 @@ export function leerProgreso(): Progreso {
   return cache!;
 }
 
-/** Guarda el progreso tal cual (pone la fecha de ahora). */
-export function guardarProgreso(p: Progreso) {
-  cache = { ...p, actualizado: new Date().toISOString() };
-  try { localStorage.setItem(CLAVE, JSON.stringify(cache)); } catch { /* sin espacio o modo privado: sigue en memoria */ }
+/** Escribe en el dispositivo sin tocar la fecha (lo usa también la sincronización). */
+function escribirLocal(p: Progreso) {
+  cache = p;
+  try { localStorage.setItem(CLAVE, JSON.stringify(p)); } catch { /* sin espacio o modo privado: sigue en memoria */ }
   avisar();
+}
+
+/** Guarda el progreso: primero en el dispositivo (con la fecha de ahora) y luego en la cuenta. */
+export function guardarProgreso(p: Progreso) {
+  escribirLocal({ ...p, actualizado: new Date().toISOString() });
+  void subir();
 }
 
 /** Marca una lección como hecha. Si era la última que faltaba, la Senda queda completada. */
@@ -73,7 +88,9 @@ export function abrirLeccion(idLeccion: string) {
 
 /** Borra todo y vuelve a empezar. */
 export function reiniciarProgreso() {
-  guardarProgreso({ ...INICIAL });
+  // Se conserva la cuenta para que la próxima sincronización no vuelva a sumar lo de antes:
+  // como este cambio es el más nuevo, al subirlo reemplaza lo que había en la cuenta.
+  guardarProgreso({ ...INICIAL, cuenta: leerProgreso().cuenta });
 }
 
 /** "Ahora no": no se vuelve a ofrecer, pero se conservan las lecciones hechas. */
@@ -93,11 +110,131 @@ export function porcentaje(p: Progreso = leerProgreso()): number {
   return Math.round((hechas / TODAS.length) * 100);
 }
 
+// ----- Sincronización con la cuenta (profiles.tutorial) -----
+
+/** Cuenta con sesión en este momento (null = sin sesión: todo queda en el dispositivo). */
+let cuentaActual: string | null = null;
+/** Cómo mostrar un error que sí importa (lo pone el hook con useAviso). */
+let alError: ((texto: string) => void) | null = null;
+let ultimaSync = { cuenta: "", hora: 0 };
+
+const EPOCA = INICIAL.actualizado;
+const pendienteDeSubir = () => { try { return localStorage.getItem(CLAVE_PENDIENTE) === "1"; } catch { return false; } };
+const marcarPendiente = (si: boolean) => {
+  try { if (si) localStorage.setItem(CLAVE_PENDIENTE, "1"); else localStorage.removeItem(CLAVE_PENDIENTE); } catch { /* nada */ }
+};
+const esDeRed = (e: { message?: string } | null | undefined) =>
+  (typeof navigator !== "undefined" && !navigator.onLine) || /failed to fetch|network|load failed|fetch/i.test(e?.message ?? "");
+
+/** Lo que se guarda en la cuenta (sin el campo "cuenta", que es solo del dispositivo). */
+const paraCuenta = (p: Progreso) => ({ estado: p.estado, hechas: p.hechas, ultima: p.ultima, actualizado: p.actualizado });
+
+/**
+ * Mezcla dos progresos: las lecciones hechas se unen y, para el estado y la última lección,
+ * gana el que tenga la fecha "actualizado" más reciente.
+ */
+export function mezclar(local: Progreso, remoto: Partial<Progreso> | null | undefined): Progreso {
+  const r = { ...INICIAL, ...(remoto ?? {}), hechas: Array.isArray(remoto?.hechas) ? remoto!.hechas : [] };
+  const hechas = [...local.hechas, ...r.hechas.filter((id) => !local.hechas.includes(id))];
+  const nuevo = (r.actualizado ?? EPOCA) > (local.actualizado ?? EPOCA) ? r : local;
+  let estado: EstadoTutorial = nuevo.estado;
+  const completa = TODAS.every((x) => hechas.includes(x.leccion.id));
+  if (completa) estado = "completado";
+  else if (estado === "completado" || (estado === "pendiente" && hechas.length > 0)) estado = "en_curso";
+  return {
+    estado, hechas,
+    ultima: nuevo.ultima ?? local.ultima ?? r.ultima,
+    actualizado: [local.actualizado, r.actualizado ?? EPOCA].sort().at(-1)!,
+    cuenta: local.cuenta,
+  };
+}
+
+/** Sube el progreso del dispositivo a la cuenta. Sin red: queda pendiente, sin avisar. */
+async function subir() {
+  const cuenta = cuentaActual;
+  if (!cuenta) return;
+  const p = leerProgreso();
+  try {
+    const { data, error } = await createClient().from("profiles")
+      .update({ tutorial: paraCuenta(p) }).eq("id", cuenta).select("id");
+    if (error || !data?.length) {
+      marcarPendiente(true);
+      if (!esDeRed(error)) alError?.(traducirError(error, "No se pudo guardar tu progreso del tutorial en la cuenta."));
+      return;
+    }
+    marcarPendiente(false);
+  } catch (e) {
+    marcarPendiente(true);
+    if (!esDeRed(e as Error)) alError?.("No se pudo guardar tu progreso del tutorial en la cuenta.");
+  }
+}
+
+/**
+ * Al entrar con una cuenta: lee profiles.tutorial, lo mezcla con el dispositivo y sube el
+ * resultado si hace falta. Si el dispositivo tenía el progreso de OTRA cuenta, no se mezcla.
+ */
+export async function sincronizarConCuenta(cuenta: string, forzar = false) {
+  if (!forzar && ultimaSync.cuenta === cuenta && Date.now() - ultimaSync.hora < 5000) return;
+  ultimaSync = { cuenta, hora: Date.now() };
+  cuentaActual = cuenta;
+  const guardado = leerProgreso();
+  // El progreso hecho sin cuenta se suma; el de otra cuenta no.
+  const base = guardado.cuenta && guardado.cuenta !== cuenta ? { ...INICIAL } : guardado;
+  try {
+    const { data, error } = await createClient().from("profiles").select("tutorial").eq("id", cuenta).single();
+    if (error) {
+      if (base !== guardado) escribirLocal({ ...base, cuenta });
+      if (!esDeRed(error)) alError?.(traducirError(error, "No se pudo leer tu progreso del tutorial."));
+      return;
+    }
+    const remoto = (data?.tutorial ?? null) as Partial<Progreso> | null;
+    const mezclado = { ...mezclar(base, remoto), cuenta };
+    escribirLocal(mezclado);
+    const distinto = JSON.stringify(paraCuenta(mezclado)) !== JSON.stringify(paraCuenta(mezclar({ ...INICIAL }, remoto)));
+    if (distinto || pendienteDeSubir()) await subir();
+  } catch (e) {
+    if (!esDeRed(e as Error)) alError?.("No se pudo leer tu progreso del tutorial.");
+  }
+}
+
+/** Sin sesión: lo siguiente se guarda solo en el dispositivo. */
+export function olvidarCuenta() {
+  cuentaActual = null;
+}
+
+/** Engancha la sincronización: al cargar, al entrar o salir de la cuenta y al volver la red. */
+export function useSincronizacion() {
+  const avisarUI = useAviso();
+  useEffect(() => {
+    alError = (texto) => avisarUI(texto, "error");
+    const supabase = createClient();
+    let vivo = true;
+    const revisar = (forzar: boolean) => supabase.auth.getSession().then(({ data }) => {
+      if (!vivo) return;
+      if (data.session) void sincronizarConCuenta(data.session.user.id, forzar);
+      else olvidarCuenta();
+    });
+    void revisar(false);
+    const { data: escucha } = supabase.auth.onAuthStateChange((evento, sesion) => {
+      if (evento === "SIGNED_IN" && sesion) void sincronizarConCuenta(sesion.user.id);
+      if (evento === "SIGNED_OUT") olvidarCuenta();
+    });
+    const alVolverLaRed = () => void revisar(true);
+    window.addEventListener("online", alVolverLaRed);
+    return () => {
+      vivo = false;
+      escucha.subscription.unsubscribe();
+      window.removeEventListener("online", alVolverLaRed);
+    };
+  }, [avisarUI]);
+}
+
 /**
  * Progreso del tutorial para usar en componentes. Antes de montar (HTML del servidor)
  * devuelve el progreso inicial, para no romper la hidratación.
  */
 export function useProgresoTutorial() {
+  useSincronizacion();
   const montado = useMontado();
   const guardado = useSyncExternalStore(suscribir, leerProgreso, () => INICIAL);
   const progreso = montado ? guardado : INICIAL;
