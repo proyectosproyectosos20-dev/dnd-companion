@@ -1,4 +1,5 @@
-// Capítulo 2 "El d20": los dados, la prueba de característica y la ventaja/desventaja.
+// Capítulo 2 "El d20": los dados, la prueba de característica, la ventaja/desventaja,
+// el 20 y el 1 naturales, las pruebas enfrentadas y la acción Ayudar.
 // Reglas revisadas contra el SRD 5.1 (CC BY 4.0), con texto propio y sencillo.
 import { calculos } from "@/components/hoja/hoja";
 import type { Resultado } from "@/lib/dados";
@@ -106,6 +107,61 @@ export const LECCIONES_D20: Leccion[] = [
         porque: "Si hay al menos una ventaja y una desventaja, se cancelan sin contar cuántas hay de cada una.",
       },
       { tipo: "enApp", texto: "En la barra de abajo de tu hoja, el botón «Normal» cambia a Ventaja (▲) o Desventaja (▼). Elígelo antes de tirar.", href: "/como-jugar#tirar" },
+    ],
+  },
+  {
+    id: "d20-4",
+    titulo: "El 20 y el 1 naturales",
+    minutos: 4,
+    bloques: [
+      { tipo: "texto", texto: "Un «20 natural» es cuando el dado muestra un 20, antes de sumar nada. Un «1 natural», lo mismo con el 1. ¿Son siempre un éxito y un desastre? Depende de qué estés tirando." },
+      { tipo: "regla", texto: "Solo en las tiradas de ataque: un 20 natural acierta siempre y es un crítico (tiras el doble de dados de daño), y un 1 natural falla siempre." },
+      { tipo: "texto", texto: "En las pruebas de característica y en las salvaciones no hay nada automático: sumas tu modificador como siempre y comparas con la CD. Un 20 natural con +2 es un 22: si la CD era 25, no llega." },
+      {
+        tipo: "pruebalo", formula: "1d20+4", etiqueta: "Atacar al goblin (CA 15)",
+        explicar: (r) => r.nat === 20 ? `¡20 natural! Aciertas pase lo que pase y es un crítico: al tirar el daño, doble de dados.`
+          : r.nat === 1 ? `1 natural: fallas pase lo que pase, aunque tu total sea ${r.total}.`
+          : r.total >= 15 ? `Total ${r.total}: iguala o supera la CA 15 del goblin. ¡Le das! Ahora tocaría tirar el daño.`
+          : `Total ${r.total}: no llega a la CA 15. El goblin esquiva tu golpe.`,
+      },
+      {
+        tipo: "pregunta", pregunta: "Intentas doblar una reja de hierro (prueba de Fuerza, CD 25). Sacas un 20 natural y tu modificador es +2. ¿Qué pasa?",
+        opciones: ["La doblas: un 20 natural siempre funciona", "Total 22: no llega a 25, la reja aguanta", "Repites la tirada"],
+        correcta: 1,
+        porque: "El éxito automático con 20 es solo para ataques. En una prueba de característica cuenta el total contra la CD.",
+      },
+      { tipo: "enApp", texto: "Cuando sale un 20 natural, el dado brilla y dice «¡20 natural!»; con un 1, tiembla. Si fue un ataque, en la pestaña Combate el botón de daño pasa a «¡Daño crítico!» y dobla los dados por ti.", href: "/como-jugar#combate" },
+    ],
+  },
+  {
+    id: "d20-5",
+    titulo: "Pruebas enfrentadas y ayudar",
+    minutos: 4,
+    bloques: [
+      { tipo: "texto", texto: "A veces no luchas contra una CD, sino contra otra persona: un pulso, tirar de la misma cuerda, colarte mientras un guardia vigila. Eso es una prueba enfrentada." },
+      { tipo: "regla", texto: "En una prueba enfrentada, los dos tiran su prueba y gana el total más alto. Si empatan, todo sigue como estaba." },
+      {
+        tipo: "pruebalo", formula: "1d20+2", etiqueta: "Pulso contra el bandido",
+        explicar: (r) => r.total > 13 ? `Tu total es ${r.total} y el bandido sacó 13: ¡le tumbas el brazo sobre la mesa!`
+          : r.total === 13 ? `Tu total es 13, igual que el bandido: empate. Los brazos siguen temblando en el centro… nada cambia.`
+          : `Tu total es ${r.total} y el bandido sacó 13: gana él. La taberna entera se ríe.`,
+      },
+      {
+        tipo: "pregunta", pregunta: "En un pulso, los dos sacáis un total de 16. ¿Qué pasa?",
+        opciones: ["Gana quien tenga más Fuerza", "Todo sigue como estaba", "Gana quien tiró primero"],
+        correcta: 1,
+        porque: "Con empate en una prueba enfrentada, la situación no cambia: nadie gana el pulso (todavía).",
+      },
+      { tipo: "texto", texto: "También podéis trabajar en equipo. Si ayudas a un compañero en algo que tú también podrías intentar, él tiene ventaja en su siguiente prueba para esa tarea. En combate, ayudar a un aliado le da ventaja en su primer ataque contra un enemigo que esté a 1,5 m de ti." },
+      {
+        tipo: "pruebalo", formula: "1d20+2", etiqueta: "Abrir el cofre con ayuda", modo: "ventaja",
+        explicar: (r) => {
+          const d = dosDados(r);
+          const base = d ? `Gracias a la ayuda tiras dos dados (${d.a} y ${d.b}) y te quedas el ${d.cuenta}. ` : "";
+          return `${base}Total ${r.total}: ${r.total >= 15 ? "¡el cofre cruje y se abre (CD 15)!" : "la tapa no cede (CD 15). Otra vez será."}`;
+        },
+      },
+      { tipo: "enApp", texto: "Cuando un compañero te ayude, pon el botón de la barra de tu hoja en «Ventaja» (▲) antes de tirar.", href: "/como-jugar#tirar" },
     ],
   },
 ];
