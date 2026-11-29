@@ -28,7 +28,7 @@ test("crear cuenta, crear un personaje y tirar desde su hoja", async ({ page }) 
   // Tocar la piedra de Fuerza tira 1d20 + 2 y lo muestra abajo.
   await hoja.getByRole("button", { name: /^Fuerza/ }).click();
   await expect(page.locator(".barra .resultado")).toContainText("Fuerza", { ignoreCase: true });
-  await expect(page.locator(".barra .resultado")).toContainText(/1d20 \(\d+\) \+ 2/);
+  await expect(page.locator(".barra .resultado")).toContainText(/Sacaste \d+ \+ 2 de bono/);
 });
 
 test("la vida y las condiciones se guardan al recargar", async ({ page }) => {

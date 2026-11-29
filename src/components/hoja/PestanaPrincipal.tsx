@@ -1,5 +1,6 @@
 import { ATRIBUTOS, HABILIDADES, texto } from "@/lib/reglas";
 import { Pulsable, type TextoAyuda } from "@/components/Ayuda";
+import Tarjeta from "@/components/Tarjeta";
 import { selloDeRaza } from "@/lib/razas/sellos";
 import SeparadorRuna from "./SeparadorRuna";
 import { AYUDA, ajuste, ayudaAtributo, ayudaSalvacion, calculos, type PropsPestana } from "./hoja";
@@ -18,6 +19,17 @@ function Dato({ etiqueta, valor, ayuda, onTocar, manual }: { etiqueta: string; v
 
 export default function PestanaPrincipal({ pj, guardar, tirar, irA }: PropsPestana & { irA: (p: string) => void }) {
   const c = calculos(pj);
+
+  // Salvaciones y habilidades con competencia, de mayor a menor bono: lo que más se pide en la mesa.
+  const fuertes = [
+    ...ATRIBUTOS.filter((a) => pj.proficiencies.saves.includes(a.clave)).map((a) => ({
+      clave: `salv:${a.clave}`, runa: a.runa, nombre: `Salvación de ${a.nombre}`, bono: c.salvacion(a.clave), ayuda: ayudaSalvacion(a.nombre),
+    })),
+    ...HABILIDADES.filter((h) => pj.proficiencies.skills.includes(h.clave)).map((h) => ({
+      clave: `hab:${h.clave}`, runa: ATRIBUTOS.find((a) => a.clave === h.attr)?.runa ?? "", nombre: h.nombre, bono: c.habilidad(h),
+      ayuda: { titulo: h.nombre, texto: h.descripcion } as TextoAyuda,
+    })),
+  ].sort((x, y) => y.bono - x.bono);
 
   function alternar(tipo: "saves" | "skills", clave: string) {
     const actual = pj.proficiencies[tipo];
@@ -75,6 +87,19 @@ export default function PestanaPrincipal({ pj, guardar, tirar, irA }: PropsPesta
 
       <p className="apagado -mb-2 text-center text-sm">Toca para tirar · mantén pulsado para saber qué es</p>
 
+      <Tarjeta lista titulo="Lo que se te da bien">
+        {fuertes.length === 0 ? (
+          <p className="fila fila-texto apagado text-sm">Marca el rombo ◆ de una salvación o habilidad (abajo) y aparecerá aquí.</p>
+        ) : fuertes.map((f) => (
+          <div key={f.clave} className="fila">
+            <span className="runa resaltado w-5 text-center" aria-hidden>{f.runa}</span>
+            <Pulsable onTocar={() => tirar(f.nombre, f.bono)} className="dado" ayuda={f.ayuda}>
+              <span>{f.nombre}</span><b>{texto(f.bono)}</b>
+            </Pulsable>
+          </div>
+        ))}
+      </Tarjeta>
+
       <div className="flex flex-col gap-2">
         {ATRIBUTOS.map((a) => {
           const habs = HABILIDADES.filter((h) => h.attr === a.clave);
@@ -88,8 +113,8 @@ export default function PestanaPrincipal({ pj, guardar, tirar, irA }: PropsPesta
                   <span className="block text-lg">{a.nombre}</span>
                   <span className="apagado block text-xs">
                     {competentes.length + (salvaComp ? 1 : 0) > 0
-                      ? [salvaComp && "Salvación", ...competentes.map((h) => h.nombre)].filter(Boolean).join(" · ")
-                      : `${habs.length === 0 ? "Sin habilidades" : habs.length === 1 ? "1 habilidad" : `${habs.length} habilidades`} · salvación`}
+                      ? `Bueno en: ${[salvaComp && "Salvación", ...competentes.map((h) => h.nombre)].filter(Boolean).join(", ")}`
+                      : `${habs.length === 0 ? "Solo salvación" : `Salvación y ${habs.length === 1 ? "1 habilidad" : `${habs.length} habilidades`}`}, sin competencia`}
                   </span>
                 </span>
                 <b className="numero resaltado text-xl">{texto(c.mod(a.clave))}</b>

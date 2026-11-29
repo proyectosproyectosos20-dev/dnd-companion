@@ -6,7 +6,7 @@ import { conBono, tirada, type Modo, type Resultado } from "@/lib/dados";
 import { registrar } from "@/lib/bandeja";
 import { useAviso } from "@/components/Avisos";
 import { ProveedorAyuda } from "@/components/Ayuda";
-import BandejaDados, { SelectorModo } from "@/components/BandejaDados";
+import BandejaDados, { BotonModo } from "@/components/BandejaDados";
 import CabeceraPj from "./CabeceraPj";
 import SeparadorRuna from "./SeparadorRuna";
 import Pantalla from "@/components/Pantalla";
@@ -25,7 +25,7 @@ const pasosRecorrido = (nombre: string): PasoRecorrido[] => [
   { objetivo: "piedras", titulo: "Tus 6 atributos", texto: "Cada piedra es un atributo. El número grande es lo que sumas al dado. Tócala y la app tira 1d20 por ti." },
   { objetivo: "vida", titulo: "Tu vida", texto: "Tus puntos de golpe. Si llegan a 0 caes inconsciente. Tócala para ir a Combate, donde recibes daño o te curas." },
   { objetivo: "pestanas", titulo: "Las 4 pestañas", texto: "Principal (atributos y habilidades), Combate (vida, armas, descansos), Historia (personalidad, equipo, monedas) y Conjuros." },
-  { objetivo: "barra", titulo: "Aquí sale el resultado", texto: "Cada tirada aparece abajo. Elige Ventaja o Desventaja antes de tirar si el DM te lo dice. Si estás en una sala, todos ven tus tiradas." },
+  { objetivo: "barra", titulo: "Aquí sale el resultado", texto: "Cada tirada aparece abajo, explicada. Si el DM te da ventaja o desventaja, toca el botón «Normal» para cambiarlo antes de tirar. Si eliges una sala, todos ven tus tiradas." },
   { objetivo: "mas-dados", titulo: "Más dados", texto: "Para tirar cualquier otro dado o una fórmula como 2d6+3." },
   { titulo: "Mantén pulsado para aprender", texto: "Si no sabes qué es algo, mantenlo pulsado medio segundo y te lo explica. ¡Ya estás listo para jugar!" },
 ];
@@ -147,20 +147,20 @@ function Hoja({ pj, guardar: guardarReal, volver, enlaceEditar, salas = [], comp
         {pestana === "conjuros" && <PestanaConjuros {...props} />}
       </div>
 
-      <div className="barra" data-recorrido="barra">
-        <ResultadoDado r={ultima} compacto vacio="Toca una piedra, salvación o habilidad para tirar el dado" />
-        {salas.length > 0 && (
-          <div className="mt-2 flex items-center gap-2">
-            <label htmlFor="ver-en" className="etiqueta">Ver en</label>
-            <select id="ver-en" className="campo campo-chico flex-1" value={sala} onChange={(e) => setSala(e.target.value)}>
-              <option value="">Solo yo (no compartir)</option>
-              {salas.map((s) => <option key={s.campaign_id} value={s.campaign_id}>Sala: {s.nombre}</option>)}
-            </select>
-            {sala && <Link href={`/salas/${sala}`} className="etiqueta resaltado toque">Ir ›</Link>}
-          </div>
-        )}
-        <div className="flex items-end gap-2">
-          <div className="flex-1"><SelectorModo modo={modo} cambiar={setModo} /></div>
+      {/* Barra de tiradas: resultado (o una pista) y una fila de controles. */}
+      <div className="barra barra-compacta" data-recorrido="barra">
+        <ResultadoDado r={ultima} compacto claro vacio="Toca una piedra o habilidad para tirar" />
+        <div className="barra-controles">
+          <BotonModo modo={modo} cambiar={setModo} />
+          {salas.length > 0 ? (
+            <>
+              <select className="campo campo-chico min-w-0 flex-1" value={sala} onChange={(e) => setSala(e.target.value)} aria-label="Dónde se ven tus tiradas">
+                <option value="">Solo yo</option>
+                {salas.map((s) => <option key={s.campaign_id} value={s.campaign_id}>Sala: {s.nombre}</option>)}
+              </select>
+              {sala && <Link href={`/salas/${sala}`} className="etiqueta resaltado toque" aria-label="Ir a la sala">Ir ›</Link>}
+            </>
+          ) : <span className="flex-1" />}
           <button type="button" className="mini w-auto! px-3 text-sm! numero" onClick={() => setBandeja(true)} aria-label="Abrir la bandeja de dados" data-recorrido="mas-dados">
             Más dados
           </button>

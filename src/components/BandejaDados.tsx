@@ -25,6 +25,21 @@ export function SelectorModo({ modo, cambiar }: { modo: Modo; cambiar: (m: Modo)
   );
 }
 
+const SIGUIENTE_MODO: Record<Modo, Modo> = { normal: "ventaja", ventaja: "desventaja", desventaja: "normal" };
+const NOMBRE_MODO: Record<Modo, string> = { normal: "Normal", ventaja: "Ventaja", desventaja: "Desventaja" };
+
+/** Botón pequeño que va cambiando Normal → Ventaja → Desventaja → Normal (para la barra de la hoja). */
+export function BotonModo({ modo, cambiar }: { modo: Modo; cambiar: (m: Modo) => void }) {
+  return (
+    <button type="button" className={`mini boton-modo w-auto! px-3 text-sm! numero ${modo}`} onClick={() => cambiar(SIGUIENTE_MODO[modo])}
+      aria-label={`Tirada ${NOMBRE_MODO[modo].toLowerCase()}. Toca para cambiar a ${NOMBRE_MODO[SIGUIENTE_MODO[modo]].toLowerCase()}`}>
+      {modo === "ventaja" && <span aria-hidden>▲ </span>}
+      {modo === "desventaja" && <span aria-hidden>▼ </span>}
+      {NOMBRE_MODO[modo]}
+    </button>
+  );
+}
+
 type Props = {
   /** Se llama con cada tirada (por ejemplo para compartirla en la sala). */
   onTirada?: (r: Resultado) => void;

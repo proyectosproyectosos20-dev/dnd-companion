@@ -106,10 +106,15 @@ src/
                          color del personaje, nombre, raza · clase y nivel en piedra; ≤ 1/3 de pantalla
       HojaPersonaje.tsx  props pj, guardar, volver, enlaceEditar?, salas?, compartir?, aviso?,
                          soloLectura? (no guarda nada ni muestra la guía de nivel);
-                         pestañas, barra de dados (ResultadoDado + ventaja + "Más dados")
+                         pestañas y barra de tiradas compacta (.barra-compacta, ~130 px):
+                         ResultadoDado claro (o una pista) y una fila con BotonModo, sala
+                         ("Solo yo" / "Sala: …") y "Más dados"
       hoja.ts            tipo Pj, COLUMNAS_PJ, calculos() (aplica overrides), ajuste(), AYUDA
-      PestanaPrincipal.tsx   piedras (runa de la raza pequeña sobre la vida), datos, grupos
-                         plegables por atributo; SeparadorRuna entre anillo, datos y grupos
+      PestanaPrincipal.tsx   piedras (runa de la raza pequeña sobre la vida), datos, tarjeta
+                         "Lo que se te da bien" (salvaciones y habilidades competentes ordenadas
+                         por bono, tocar = tirar) y grupos plegables por atributo (resumen
+                         "Bueno en: …" o "Salvación y N habilidades, sin competencia");
+                         SeparadorRuna entre anillo, datos y grupos
       SeparadorRuna.tsx  línea fina con la runa de la raza al centro (◆ si no hay); decorativo.
                          También entre la cabecera y las pestañas
       PestanaCombate.tsx     vida, salvaciones contra muerte, ataques, condiciones, agotamiento
@@ -136,9 +141,11 @@ src/
                          AvisoSinConexion (franja arriba cuando se pierde la red)
     BarraNavegacion.tsx  Personajes, Salas, Dados, Perfil con iconos rúnicos SVG
     BandejaDados.tsx     dados d4…d100 (tocar = tirar; con fórmula escrita = añadir),
-                         fórmula libre, Repetir recientes, SelectorModo, vibración, historial
+                         fórmula libre, Repetir recientes, SelectorModo, vibración, historial.
+                         BotonModo: un botón que cambia Normal → Ventaja → Desventaja
     ResultadoDado.tsx    Dado (SVG con la forma de cada dado) y ResultadoDado animado:
-                         gira ~0,5 s; 20 natural brilla, 1 natural tiembla
+                         gira ~0,5 s; 20 natural brilla, 1 natural tiembla. Prop claro: más
+                         bajo y con explicar() en vez de la fórmula
     Opcion.tsx           tarjeta elegible (radio o checkbox; props compacta e icono a la izquierda)
     Ayuda.tsx            ProveedorAyuda + Pulsable: tocar = acción; mantener 0,5 s = explicación;
                          si la ayuda trae `ajuste`, muestra el panel para fijar el valor a mano
@@ -159,7 +166,9 @@ src/
   lib/
     dados.ts             dado(caras), tirarFormula(f, crítico, modo) con ventaja/desventaja,
                          tirada() → Resultado { etiqueta, formula, total, detalle, nat, caras,
-                         modo, hora }, conBono(), compartirTirada(), hora()
+                         modo, hora }, explicar(r) ("Sacaste 12 + 2 de bono", "Ventaja: 7 y
+                         19, cuenta 19 · …"; otras fórmulas, el detalle), conBono(),
+                         compartirTirada(), hora()
     bandeja.ts           historial de tiradas (localStorage, 30) y vibración; registrar()
     errores.ts           traducirError(): errores de Supabase en español claro
     conjuros.ts          espacios() (completo/medio/pacto), cuantosConjuros(), tipo Conjuro,
@@ -179,8 +188,9 @@ pruebas/                 pruebas automáticas con Playwright (ver pruebas/LEEME.
                          npm run pruebas (compila, arranca en :3100 y prueba), pruebas:vercel,
                          pruebas:informe. ayudantes.ts: registrar, crearPersonaje, crearSala,
                          unirseASala, otroDispositivo, principal (main visible), tarjeta(título).
-                         15 pruebas: cuenta y hoja, sala con 2 dispositivos, modo rápido, seguridad,
-                         guía y recorrido, sellos de raza. sinRecorrido(page) evita que el recorrido tape la hoja.
+                         16 pruebas: cuenta y hoja, sala con 2 dispositivos, modo rápido, seguridad,
+                         guía y recorrido, sellos y marcos de raza, cabecera de la hoja con
+                         marco y sello + "Lo que se te da bien" + barra clara. sinRecorrido(page) evita que el recorrido tape la hoja.
 playwright.config.ts     Pixel 7, 1 worker, carga .env.local; PRUEBAS_URL para probar otra URL
 public/
   sw.js                  service worker escrito a mano (páginas: red primero; /_next/static:
@@ -261,15 +271,16 @@ Referencias: **boceto A** (Hextech dorado con cian, esquinas HUD) y **boceto B**
 - Fondo `#151120`, panel `#1e1a2b`, oro `#cfa74f`, teal `#86e0d4`, texto `#efe4cc`, apagado `#b3a98f`.
 - Títulos Uncial Antiqua, números Cinzel, texto Alegreya, runas Noto Sans Runic.
 - Atributos como piedras de 10 lados alrededor de un anillo, con la vida en el centro. Runas por atributo: Fuerza ᚢ, Destreza ᚱ, Constitución ᛁ, Inteligencia ᚨ, Sabiduría ᛞ, Carisma ᚠ.
+- **Identidad por raza (fase P, terminada el 29-nov-2026):** cada raza tiene sello dorado (`public/razas/`), marco de retrato (`public/razas/marcos/`) y runa: Enano ᛏ, Elfo ᛇ, Mediano ᛟ, Humano ᛗ, Dracónido ᚦ, Gnomo ᚲ, Semielfo ᚹ, Semiorco ᛒ, Tiflin ᛉ. La hoja abre con una cabecera tipo retrato (marco + sello, runa de marca de agua, filo del color del personaje) y usa separadores con la runa de la raza. Todo lo decorativo va con aria-hidden.
 - Enlaces a los bocetos (privados de la cuenta original, pueden no abrir en otra): A `https://claude.ai/artifact/5X9k46hn7ULv9c8c8uYXuz` · B `https://claude.ai/artifact/JgXUVS7d51ozsxYxRufFyh`.
 
 ## 8. Pendientes, en orden
 
 > El plan detallado de mejoras, con un prompt por paso, está en `docs/PLAN_MEJORAS.md`.
-> **Plan actual:** `docs/PLAN_TUTORIAL.md` — fase P (sellos y marcos por raza, cabecera tipo retrato, simplificar la hoja) y fase T (tutorial "La Senda del Aventurero" en /aprender). Se hace un subpaso a la vez; sus reglas generales están en ese archivo.
+> **Plan actual:** `docs/PLAN_TUTORIAL.md` — fase P (sellos y marcos por raza, cabecera tipo retrato, simplificar la hoja) **terminada**; sigue la fase T (tutorial "La Senda del Aventurero" en /aprender), empezando por T1.1. Se hace un subpaso a la vez; sus reglas generales están en ese archivo.
 
 1. ~~Confirmar SQL de salas~~ (hecho). ~~Parte 2 de salas: pantallas~~ (hecho). SQL parte 2 ejecutado. Falta: probar con amigos.
-3. **Simplificar la hoja:** el usuario la encontró algo confusa (piedras con modificador y puntuación, barra de resultado, lista de salvaciones y habilidades). Pedirle cuál parte y rediseñar.
+3. ~~Simplificar la hoja~~ (hecho en P4.4, 29-nov-2026: barra de tiradas compacta con la tirada explicada en palabras y botón de modo, y tarjeta "Lo que se te da bien"). Quedó sin hacer la propuesta 2 de P4.3: reducir los 5 cuadros de datos a 3 (Defensa, Iniciativa, Velocidad) y plegar Competencia y Percepción pasiva en "Más datos".
 4. ~~Corregir seguridad de nivel y XP~~ (hecho en el paso 5.1).
 5. ~~Panel del DM: hojas de jugadores, XP o nivel, iniciativa~~ (hecho en 5.1–5.4).
 6. Pestañas de la hoja (Combate, Historia, Conjuros), ajuste manual de valores calculados, ataques, equipo y monedas.

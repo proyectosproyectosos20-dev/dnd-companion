@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import type { Resultado } from "@/lib/dados";
+import { explicar, type Resultado } from "@/lib/dados";
 
 // Forma de cada dado (lienzo de 100 × 100).
 const FORMAS: Record<number, string> = {
@@ -32,7 +32,8 @@ const sinMovimiento = () => typeof window !== "undefined" && window.matchMedia("
  * Muestra una tirada: el dado gira con números al azar medio segundo y luego enseña el resultado.
  * Los 20 naturales brillan en turquesa y los 1 naturales tiemblan en rojo.
  */
-export default function ResultadoDado({ r, compacto, vacio }: { r: Resultado | null; compacto?: boolean; vacio?: string }) {
+// claro: para la barra de la hoja. Más bajo y con la explicación en palabras ("Sacaste 12 + 2 de bono").
+export default function ResultadoDado({ r, compacto, vacio, claro }: { r: Resultado | null; compacto?: boolean; vacio?: string; claro?: boolean }) {
   // `listo` guarda el id de la última tirada que ya terminó de girar.
   const [falso, setFalso] = useState(1);
   const [listo, setListo] = useState<number | null>(null);
@@ -48,7 +49,7 @@ export default function ResultadoDado({ r, compacto, vacio }: { r: Resultado | n
     return () => clearInterval(intervalo);
   }, [r]);
 
-  if (!r) return <p className="apagado py-2 text-center">{vacio ?? "Toca un dado para tirar"}</p>;
+  if (!r) return <p className={`apagado text-center ${claro ? "resultado-vacio" : "py-2"}`}>{vacio ?? "Toca un dado para tirar"}</p>;
 
   const rodando = listo !== r.id && !sinMovimiento();
   const critico = !rodando && r.nat === 20;
@@ -56,15 +57,18 @@ export default function ResultadoDado({ r, compacto, vacio }: { r: Resultado | n
   const valorDado = rodando ? falso : (r.nat ?? r.total);
 
   return (
-    <div className={`resultado ${compacto ? "compacto" : ""}`} aria-live="polite" aria-atomic="true">
-      <Dado caras={r.caras} valor={valorDado} tam={compacto ? 52 : 76} estado={rodando ? "rodando" : critico ? "critico" : pifia ? "pifia" : undefined} />
+    <div className={`resultado ${compacto ? "compacto" : ""} ${claro ? "claro" : ""}`} aria-live="polite" aria-atomic="true">
+      <Dado caras={r.caras} valor={valorDado} tam={claro ? 44 : compacto ? 52 : 76} estado={rodando ? "rodando" : critico ? "critico" : pifia ? "pifia" : undefined} />
       <div className="min-w-0 flex-1">
         <div className="etiqueta truncate">{r.etiqueta}</div>
-        <div className="apagado text-sm">{rodando ? "…" : r.detalle}{r.modo !== "normal" && !rodando ? ` · ${r.modo}` : ""}</div>
+        <div className="apagado text-sm">
+          {rodando ? "…" : claro ? explicar(r) : r.detalle}
+          {r.modo !== "normal" && !rodando && !(claro && r.nat !== null) ? ` · ${r.modo}` : ""}
+        </div>
         {critico && <div className="resaltado font-bold">¡20 natural!</div>}
         {pifia && <div className="peligro font-bold">Pifia (1 natural)</div>}
       </div>
-      <div className={`numero ${compacto ? "text-5xl" : "text-6xl"} ${critico ? "brillo" : pifia ? "peligro" : ""} ${rodando ? "opacity-30" : ""}`}>
+      <div className={`numero ${claro ? "text-4xl" : compacto ? "text-5xl" : "text-6xl"} ${critico ? "brillo" : pifia ? "peligro" : ""} ${rodando ? "opacity-30" : ""}`}>
         {rodando ? "?" : r.total}
       </div>
     </div>

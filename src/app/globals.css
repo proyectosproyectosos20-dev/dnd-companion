@@ -211,6 +211,16 @@ button:not(:disabled), select { cursor: pointer; }
 .anillo-runa { position: absolute; left: 50%; top: 82px; transform: translateX(-50%); color: var(--gold); opacity: 0.6; font-size: 15px; line-height: 1; pointer-events: none; }
 .tirada-sello { flex: none; display: inline-block; vertical-align: -6px; margin-right: 6px; }
 
+/* Barra de tiradas compacta de la hoja (P4.4): resultado en una línea y controles debajo. */
+.barra-compacta { padding: 8px 16px 10px; }
+.barra-compacta .resultado.claro { gap: 10px; padding: 0; min-height: 48px; }
+.barra-compacta .resultado-vacio { min-height: 48px; display: flex; align-items: center; justify-content: center; }
+.barra-controles { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+.boton-modo.ventaja { color: var(--teal); border-color: var(--teal); }
+.boton-modo.desventaja { color: var(--danger); border-color: var(--danger); }
+.pantalla-con-barra:has(.barra-compacta) { padding-bottom: 10rem; }
+.con-nav .pantalla-con-barra:has(.barra-compacta) { padding-bottom: calc(var(--alto-nav) + 10rem); }
+
 /* ===== Emblema del personaje (piedra con inicial o runa) ===== */
 .emblema { position: relative; display: inline-block; flex: none; }
 .emblema > span {

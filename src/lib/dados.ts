@@ -82,6 +82,22 @@ export function tirada(etiqueta: string, formula: string, opciones: { modo?: Mod
   };
 }
 
+/**
+ * Explicación sencilla de una tirada para principiantes.
+ * - d20 + bono: "Sacaste 12 + 2 de bono" (con ventaja: "Ventaja: 12 y 5, cuenta 12 · + 2 de bono").
+ * - Otras fórmulas (daño, varios dados): el detalle de siempre.
+ */
+export function explicar(r: Pick<Resultado, "nat" | "total" | "detalle" | "modo">): string {
+  if (r.nat === null || !/^[−-]?d20|^1d20/.test(r.detalle) || /d(?!20)\d+/.test(r.detalle.replace(/^1?d20/, ""))) return r.detalle;
+  const bono = r.total - r.nat;
+  const textoBono = bono === 0 ? "" : ` ${bono > 0 ? "+" : "−"} ${Math.abs(bono)} de bono`;
+  const doble = r.detalle.match(/\((\d+) y (\d+), cuenta/);
+  if (doble && r.modo !== "normal") {
+    return `${r.modo === "ventaja" ? "Ventaja" : "Desventaja"}: ${doble[1]} y ${doble[2]}, cuenta ${r.nat} ·${textoBono || " sin bono"}`;
+  }
+  return `Sacaste ${r.nat}${textoBono}`;
+}
+
 /** "1d20" + bono → "1d20+5" / "1d20-1" / "1d20". */
 export const conBono = (base: string, bono: number) => (bono === 0 ? base : `${base}${bono > 0 ? "+" : ""}${bono}`);
 
