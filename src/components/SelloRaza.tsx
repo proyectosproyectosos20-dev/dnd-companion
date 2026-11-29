@@ -1,0 +1,28 @@
+import Image from "next/image";
+import { raza as buscarRaza } from "@/lib/reglas";
+import { selloDeRaza } from "@/lib/razas/sellos";
+import Emblema from "./Emblema";
+
+type Props = {
+  /** Nombre o clave de la raza ("Enano", "Draconato"…). */
+  raza: string | null | undefined;
+  /** Tamaño en píxeles (ancho = alto). */
+  tam?: number;
+  /** Si la raza no tiene sello, se muestra el Emblema del personaje con estos datos. */
+  respaldo?: { nombre: string; colorClave?: string; emblema?: string };
+  className?: string;
+};
+
+// Sello dorado de la raza. Las imágenes son pequeñas (300 px) y ya están optimizadas,
+// así que no pasan por el optimizador de Vercel (unoptimized): también funcionan sin conexión.
+export default function SelloRaza({ raza, tam = 56, respaldo, className = "" }: Props) {
+  const sello = selloDeRaza(raza);
+  if (!sello) {
+    return <Emblema nombre={respaldo?.nombre ?? raza ?? "?"} colorClave={respaldo?.colorClave} emblema={respaldo?.emblema} tam={tam} />;
+  }
+  const nombre = buscarRaza(raza ?? "")?.nombre ?? raza;
+  return (
+    <Image src={sello.archivo} alt={`Sello de ${nombre}`} width={tam} height={tam} unoptimized
+      className={`sello-raza ${className}`.trim()} draggable={false} />
+  );
+}

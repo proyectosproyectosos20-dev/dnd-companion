@@ -138,6 +138,8 @@ src/
                          olvidarRecorrido(). La hoja lo muestra la primera vez (7 pasos);
                          Perfil tiene "Repetir el recorrido de la hoja"
     Emblema.tsx          piedra de 10 lados con inicial o runa en el color del personaje
+    SelloRaza.tsx        sello dorado de la raza (next/image unoptimized); props raza, tam,
+                         respaldo (si no hay sello, pinta el Emblema)
     Avisos.tsx           ProveedorAvisos (en layout) y useAviso(): avisar(texto, "info"|"exito"|"error")
   lib/
     dados.ts             dado(caras), tirarFormula(f, crítico, modo) con ventaja/desventaja,
@@ -152,18 +154,23 @@ src/
                          actualizar, borrar, filaDesdeLocal() para importarla a la cuenta
     niveles.ts           SUBCLASE (nivel y nombre por clase), nivelesMejora(), novedadesClase()
                          (rasgos SRD de niveles 2–5 explicados; luego aviso genérico)
+    razas/sellos.ts      SELLOS por clave de RAZAS (archivo en public/razas/ y runa de raza),
+                         selloDeRaza(nombre) (acepta "Draconato"/"Tiefling"), ARCHIVOS_SELLOS
     apariencia.ts        COLORES (7) y EMBLEMAS (inicial + 12 runas) guardados en details
     instalar.ts          guarda el evento beforeinstallprompt para el botón "Instalar app"
 pruebas/                 pruebas automáticas con Playwright (ver pruebas/LEEME.md):
                          npm run pruebas (compila, arranca en :3100 y prueba), pruebas:vercel,
                          pruebas:informe. ayudantes.ts: registrar, crearPersonaje, crearSala,
                          unirseASala, otroDispositivo, principal (main visible), tarjeta(título).
-                         13 pruebas: cuenta y hoja, sala con 2 dispositivos, modo rápido, seguridad,
-                         guía y recorrido. sinRecorrido(page) evita que el recorrido tape la hoja.
+                         15 pruebas: cuenta y hoja, sala con 2 dispositivos, modo rápido, seguridad,
+                         guía y recorrido, sellos de raza. sinRecorrido(page) evita que el recorrido tape la hoja.
 playwright.config.ts     Pixel 7, 1 worker, carga .env.local; PRUEBAS_URL para probar otra URL
 public/
   sw.js                  service worker escrito a mano (páginas: red primero; /_next/static:
                          caché primero). Si cambia su lógica, subir VERSION. No pasa por Supabase.
+  razas/                 sellos de raza (300×300): enano, elfo, mediano, draconato, gnomo,
+                         semielfo, semiorco, tiefling (.png) y humano.svg. Precargados en el SW
+                         (VERSION v4)
   iconos/                sello.svg y sello-maskable.svg (fuente) + PNG 192/512 normales y maskable
     reglas.ts            datos SRD 5.1 en español y cálculos:
                          ATRIBUTOS (con runa), HABILIDADES, tipos ClaveAtributo/ClaveHabilidad;
