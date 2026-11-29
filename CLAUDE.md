@@ -241,6 +241,7 @@ Referencias: **boceto A** (Hextech dorado con cian, esquinas HUD) y **boceto B**
 ## 8. Pendientes, en orden
 
 > El plan detallado de mejoras, con un prompt por paso, está en `docs/PLAN_MEJORAS.md`.
+> **Plan actual:** `docs/PLAN_TUTORIAL.md` — fase P (sellos y marcos por raza, cabecera tipo retrato, simplificar la hoja) y fase T (tutorial "La Senda del Aventurero" en /aprender). Se hace un subpaso a la vez; sus reglas generales están en ese archivo.
 
 1. ~~Confirmar SQL de salas~~ (hecho). ~~Parte 2 de salas: pantallas~~ (hecho). SQL parte 2 ejecutado. Falta: probar con amigos.
 3. **Simplificar la hoja:** el usuario la encontró algo confusa (piedras con modificador y puntuación, barra de resultado, lista de salvaciones y habilidades). Pedirle cuál parte y rediseñar.
