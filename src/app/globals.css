@@ -208,6 +208,9 @@ button:not(:disabled), select { cursor: pointer; }
 .separador-runa::before, .separador-runa::after { content: ""; flex: 1; height: 1px; }
 .separador-runa::before { background: linear-gradient(90deg, transparent, rgba(207, 167, 79, 0.45)); }
 .separador-runa::after { background: linear-gradient(90deg, rgba(207, 167, 79, 0.45), transparent); }
+/* "— o —" entre el formulario y "Continuar con Google" */
+.separador-o { display: flex; align-items: center; gap: 10px; }
+.separador-o::before, .separador-o::after { content: ""; flex: 1; height: 1px; background: var(--borde); }
 .anillo-runa { position: absolute; left: 50%; top: 82px; transform: translateX(-50%); color: var(--gold); opacity: 0.6; font-size: 15px; line-height: 1; pointer-events: none; }
 .tirada-sello { flex: none; display: inline-block; vertical-align: -6px; margin-right: 6px; }
 

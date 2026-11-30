@@ -47,3 +47,7 @@ next-env.d.ts
 /test-results/
 /pruebas-informe/
 /playwright/.cache/
+
+# conversaciones exportadas y capturas de pruebas locales
+previous-claude.txt
+/.playwright-mcp/

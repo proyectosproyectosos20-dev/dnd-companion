@@ -1,5 +1,5 @@
 import { ATRIBUTOS, HABILIDADES, texto } from "@/lib/reglas";
-import { Pulsable, type TextoAyuda } from "@/components/Ayuda";
+import { Pulsable, useAyuda, type TextoAyuda } from "@/components/Ayuda";
 import Tarjeta from "@/components/Tarjeta";
 import { selloDeRaza } from "@/lib/razas/sellos";
 import SeparadorRuna from "./SeparadorRuna";
@@ -20,6 +20,10 @@ function Dato({ etiqueta, valor, ayuda, onTocar, manual }: { etiqueta: string; v
 
 export default function PestanaPrincipal({ pj, guardar, tirar, irA }: PropsPestana & { irA: (p: string) => void }) {
   const c = calculos(pj);
+  // Los datos que no se tiran explican qué son con un toque (no hace falta mantener pulsado).
+  const explicar = useAyuda();
+  const ayudaComp: TextoAyuda = { ...AYUDA.competencia, ajuste: ajuste(pj, guardar, "competencia", c.profAuto) };
+  const ayudaPasiva: TextoAyuda = { ...AYUDA.pasiva, ajuste: ajuste(pj, guardar, "pasiva", c.pasivaAuto, false) };
 
   // Salvaciones y habilidades con competencia, de mayor a menor bono: lo que más se pide en la mesa.
   const fuertes = [
@@ -71,18 +75,32 @@ export default function PestanaPrincipal({ pj, guardar, tirar, irA }: PropsPesta
 
       <SeparadorRuna raza={pj.race} />
 
+      {/* Solo los 3 datos que más se usan en la mesa; el resto, plegado en "Más datos". */}
       <div className="grid grid-cols-3 gap-2">
-        <Dato etiqueta="CA" valor={pj.armor_class} ayuda={AYUDA.ca} />
+        <Dato etiqueta="Defensa" valor={pj.armor_class} ayuda={AYUDA.ca} onTocar={() => explicar(AYUDA.ca)} />
         <Dato etiqueta="Iniciativa" valor={texto(c.iniciativa)} manual={c.manual("iniciativa")} onTocar={() => tirar("Iniciativa", c.iniciativa)}
           ayuda={{ ...AYUDA.iniciativa, ajuste: ajuste(pj, guardar, "iniciativa", c.iniciativaAuto) }} />
-        <Dato etiqueta="Compet." valor={texto(c.prof)} manual={c.manual("competencia")}
-          ayuda={{ ...AYUDA.competencia, ajuste: ajuste(pj, guardar, "competencia", c.profAuto) }} />
+        <Dato etiqueta="Velocidad" valor={`${Number(pj.speed_m).toLocaleString("es")} m`} ayuda={AYUDA.velocidad} onTocar={() => explicar(AYUDA.velocidad)} />
       </div>
-      <div className="grid grid-cols-2 gap-2">
-        <Dato etiqueta="Percepción pasiva" valor={c.percepcionPasiva} manual={c.manual("pasiva")}
-          ayuda={{ ...AYUDA.pasiva, ajuste: ajuste(pj, guardar, "pasiva", c.pasivaAuto, false) }} />
-        <Dato etiqueta="Velocidad" valor={`${Number(pj.speed_m).toLocaleString("es")} m`} ayuda={AYUDA.velocidad} />
-      </div>
+      <details className="tarjeta tarjeta-lista grupo-attr">
+        <summary>
+          <span className="flex-1">
+            <span className="block">Más datos</span>
+            <span className="apagado block text-xs">Bono de competencia y percepción pasiva</span>
+          </span>
+          <span className="flecha" aria-hidden />
+        </summary>
+        <div className="fila pl-[18px]">
+          <Pulsable className="dado" ayuda={ayudaComp} onTocar={() => explicar(ayudaComp)}>
+            <span>Bono de competencia</span><b className={c.manual("competencia") ? "manual" : ""}>{texto(c.prof)}</b>
+          </Pulsable>
+        </div>
+        <div className="fila pl-[18px]">
+          <Pulsable className="dado" ayuda={ayudaPasiva} onTocar={() => explicar(ayudaPasiva)}>
+            <span>Percepción pasiva</span><b className={c.manual("pasiva") ? "manual" : ""}>{c.percepcionPasiva}</b>
+          </Pulsable>
+        </div>
+      </details>
 
       <SeparadorRuna raza={pj.race} />
 

@@ -15,6 +15,8 @@ const POR_CODIGO: Record<string, string> = {
   user_not_found: "No encontramos una cuenta con ese correo.",
   session_not_found: "Tu sesión venció. Vuelve a pedir el enlace.",
   flow_state_expired: "El enlace venció. Pide uno nuevo.",
+  provider_disabled: "Entrar con Google aún no está activado. Usa tu correo y contraseña.",
+  email_provider_disabled: "Crear cuentas con correo está desactivado por ahora.",
   flow_state_not_found: "El enlace no es válido o ya se usó. Pide uno nuevo.",
 };
 
@@ -26,6 +28,8 @@ export function traducirError(error: ErrorSupabase, porDefecto = "Algo salió ma
   if (m.includes("invalid login")) return POR_CODIGO.invalid_credentials;
   if (m.includes("already registered")) return POR_CODIGO.user_already_exists;
   if (m.includes("password should be")) return POR_CODIGO.weak_password;
+  if (m.includes("provider is not enabled")) return POR_CODIGO.provider_disabled;
+  if (m.includes("email not confirmed")) return POR_CODIGO.email_not_confirmed;
   if (m.includes("rate limit")) return POR_CODIGO.over_request_rate_limit;
   return porDefecto;
 }

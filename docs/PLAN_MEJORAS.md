@@ -87,3 +87,4 @@ Datos útiles ya comprobados: `equipment` es texto (no JSON); `coins` usa las cl
 
 - [ ] **6.4 Cuentas y correo (necesita tu ayuda)**
   > Guíame paso a paso para activar el login con Google y la confirmación de correo con un servicio de correo propio en Supabase, y haz los cambios de código necesarios.
+  > **Se dividió en la fase C: ver `docs/PLAN_CUENTAS.md`.**

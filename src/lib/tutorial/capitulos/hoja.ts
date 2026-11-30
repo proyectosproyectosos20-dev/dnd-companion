@@ -62,7 +62,7 @@ export const LECCIONES_HOJA: Leccion[] = [
         tipo: "tuPersonaje",
         texto: (pj) => `${pj.name} es de nivel ${pj.level}, así que su bono de competencia es ${conSigno(calculos(pj).prof)}.`,
       },
-      { tipo: "enApp", texto: "En la pestaña Principal, el cuadro «Compet.» muestra tu bono. La app ya lo suma solo en todo lo que tengas marcado con el rombo ◆.", href: "/como-jugar#hoja" },
+      { tipo: "enApp", texto: "En la pestaña Principal, abre «Más datos» y verás tu «Bono de competencia». La app ya lo suma solo en todo lo que tengas marcado con el rombo ◆.", href: "/como-jugar#hoja" },
     ],
   },
   {
@@ -148,7 +148,7 @@ export const LECCIONES_HOJA: Leccion[] = [
         tipo: "tuPersonaje",
         texto: (pj) => `${pj.name} tiene ${pj.hp_current} de ${pj.hp_max} puntos de golpe, CA ${pj.armor_class} y se mueve ${Number(pj.speed_m).toLocaleString("es")} m por turno.`,
       },
-      { tipo: "enApp", texto: "La vida está en el centro del anillo de piedras: tócala para ir a Combate, donde recibes daño o te curas. La CA y la velocidad están en los cuadros de debajo. Mantén pulsado cualquiera para ver su explicación.", href: "/como-jugar#hoja" },
+      { tipo: "enApp", texto: "La vida está en el centro del anillo de piedras: tócala para ir a Combate, donde recibes daño o te curas. Debajo están los cuadros «Defensa» (tu CA) y «Velocidad»: tócalos para ver su explicación.", href: "/como-jugar#hoja" },
     ],
   },
 ];

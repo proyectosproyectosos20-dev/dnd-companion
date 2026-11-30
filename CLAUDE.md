@@ -49,7 +49,15 @@ src/
     page.tsx             inicio con sello rúnico; con sesión salta a /personajes
     login/page.tsx       modos entrar / registro (?modo=registro) / recuperar contraseña;
                          vuelve a ?siguiente= tras entrar; con sesión salta directo. Al crear
-                         cuenta con el tutorial sin empezar va a /bienvenida (pasa ?siguiente=)
+                         cuenta con el tutorial sin empezar va a /bienvenida (pasa ?siguiente=).
+                         "Continuar con Google" (signInWithOAuth) solo si NEXT_PUBLIC_LOGIN_GOOGLE
+                         = "1". signUp lleva emailRedirectTo a /auth/callback; con el error
+                         email_not_confirmed ofrece "Reenviar el correo de confirmación" (resend)
+    auth/callback/page.tsx  vuelta de Google y del enlace "Confirma tu correo": espera la sesión
+                         (el cliente canjea el código solo; no llamar exchangeCodeForSession) y
+                         va a ?siguiente=, o a /bienvenida si la cuenta tiene < 24 h, el tutorial
+                         local está pendiente y vacío y no la vio (dicehall:bienvenida:<id>).
+                         Sin sesión o con ?error=: "No pudimos entrar" con vuelta a /login
     nueva-contrasena/page.tsx  destino del enlace de recuperación: pide la contraseña nueva
     rapido/              modo rápido SIN cuenta y sin internet (precargado en el SW):
       page.tsx           hoja temporal (abrir / crear otra) + BandejaDados con historial y
@@ -124,7 +132,9 @@ src/
                          ResultadoDado claro (o una pista) y una fila con BotonModo, sala
                          ("Solo yo" / "Sala: …") y "Más dados"
       hoja.ts            tipo Pj, COLUMNAS_PJ, calculos() (aplica overrides), ajuste(), AYUDA
-      PestanaPrincipal.tsx   piedras (runa de la raza pequeña sobre la vida), datos, tarjeta
+      PestanaPrincipal.tsx   piedras (runa de la raza pequeña sobre la vida), 3 cuadros (Defensa =
+                         CA, Iniciativa, Velocidad; los que no tiran explican al tocar con
+                         useAyuda) y "Más datos" plegado (Bono de competencia, Percepción pasiva), tarjeta
                          "Lo que se te da bien" (salvaciones y habilidades competentes ordenadas
                          por bono, tocar = tirar) y grupos plegables por atributo (resumen
                          "Bueno en: …" o "Salvación y N habilidades, sin competencia");
@@ -232,6 +242,7 @@ src/
                          compartirTirada(), hora()
     bandeja.ts           historial de tiradas (localStorage, 30) y vibración; registrar()
     errores.ts           traducirError(): errores de Supabase en español claro
+    rutas.ts             destinoSeguro(?siguiente=) (solo rutas internas) y urlCallback(destino)
     conjuros.ts          espacios() (completo/medio/pacto), cuantosConjuros(), tipo Conjuro,
                          formulaConNivel() (MOD y trucos ×2/×3/×4), CATALOGO (42 trucos y nv 1)
     combate.ts           ARMAS SRD (33), tipo Ataque, ataqueDesdeArma(), CONDICIONES, AGOTAMIENTO
@@ -427,9 +438,9 @@ Referencias: **boceto A** (Hextech dorado con cian, esquinas HUD) y **boceto B**
 0. **Probar la Senda con los amigos** antes de la primera partida: que la hagan solos y anotar dónde se confunden.
 
 1. ~~Confirmar SQL de salas~~ (hecho). ~~Parte 2 de salas: pantallas~~ (hecho). SQL parte 2 ejecutado. Falta: probar con amigos.
-3. ~~Simplificar la hoja~~ (hecho en P4.4, 29-nov-2026: barra de tiradas compacta con la tirada explicada en palabras y botón de modo, y tarjeta "Lo que se te da bien"). Quedó sin hacer la propuesta 2 de P4.3: reducir los 5 cuadros de datos a 3 (Defensa, Iniciativa, Velocidad) y plegar Competencia y Percepción pasiva en "Más datos".
+3. ~~Simplificar la hoja~~ (hecho en P4.4, 29-nov-2026: barra de tiradas compacta con la tirada explicada en palabras y botón de modo, y tarjeta "Lo que se te da bien"). La propuesta 2 de P4.3 (5 cuadros → 3: Defensa, Iniciativa, Velocidad; Competencia y Percepción pasiva plegadas en "Más datos") se hizo el 30-nov-2026.
 4. ~~Corregir seguridad de nivel y XP~~ (hecho en el paso 5.1).
 5. ~~Panel del DM: hojas de jugadores, XP o nivel, iniciativa~~ (hecho en 5.1–5.4).
 6. Pestañas de la hoja (Combate, Historia, Conjuros), ajuste manual de valores calculados, ataques, equipo y monedas.
 7. Modo rápido sin sala (presencial) y creador con opción "Avanzado".
-8. PWA instalable, login con Google, reactivar la confirmación de correo con un servicio de correo propio.
+8. ~~PWA instalable~~ (hecho). Login con Google y correo propio: **fase C en `docs/PLAN_CUENTAS.md`**. C1 (código) hecho el 30-nov-2026; faltan C2 (configurar Google), C3 (SMTP: elegir dominio + Resend o Brevo), C4 (activar Confirm email: elegir proyecto de pruebas aparte o dejarla apagada) y C5 (pruebas).
