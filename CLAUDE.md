@@ -211,7 +211,8 @@ src/
                          clériga!" (levantar, 1 PG; nadie muere). Victoria: MarcoRaza con sello (o
                          Emblema en anillo), marcarHecha(leccionId), "Has completado la Senda" si
                          el progreso queda completado, botones Volver a la Senda / Ir a mis
-                         personajes / Repetir combate
+                         personajes / Repetir combate. tiradorDePrueba(): solo si
+                         NEXT_PUBLIC_DADOS_PRUEBA es "1" (pruebas), lee window.__dadosPrueba
       VisorLeccion.tsx   título, "Capítulo N · nombre · min", bloques y "Lección completada"
                          (marcarHecha) → "Siguiente lección" (la de después en orden) y "Volver a
                          la Senda"; fin de capítulo con su runa; abrirLeccion al entrar; id
@@ -320,12 +321,16 @@ pruebas/                 pruebas automáticas con Playwright (ver pruebas/LEEME.
                          bienvenida con pasarBienvenida), entrar,
                          crearPersonaje, crearSala,
                          unirseASala, otroDispositivo, principal (main visible), tarjeta(título).
-                         28 pruebas: cuenta y hoja, sala con 2 dispositivos, modo rápido, seguridad,
+                         32 pruebas: cuenta y hoja, sala con 2 dispositivos, modo rápido, seguridad,
                          guía y recorrido, sellos y marcos de raza, cabecera de la hoja con
                          marco y sello + "Lo que se te da bien" + barra clara, progreso del
                          tutorial entre dos dispositivos y la bienvenida (07-tutorial), lógica del combate de
                          práctica contra el orco con dados trucados (08-encuentro), la Senda sin
-                         cuenta y con cuenta + Perfil (09-senda). sinRecorrido(page) evita que el recorrido tape la hoja.
+                         cuenta y con cuenta + Perfil (09-senda), combate en pantalla con dados
+                         fijados + Senda sin conexión + crédito del SRD (10-combate-y-sin-conexion).
+                         Dados fijados: playwright.config compila con NEXT_PUBLIC_DADOS_PRUEBA=1 y
+                         la prueba pone window.__dadosPrueba; next.config.ts la deja en "0" fuera
+                         de las pruebas, así el código de prueba no existe en Vercel sinRecorrido(page) evita que el recorrido tape la hoja.
 playwright.config.ts     Pixel 7, 1 worker, carga .env.local; PRUEBAS_URL para probar otra URL
 public/
   sw.js                  service worker escrito a mano (páginas: red primero; /_next/static:
@@ -415,7 +420,7 @@ Referencias: **boceto A** (Hextech dorado con cian, esquinas HUD) y **boceto B**
 ## 8. Pendientes, en orden
 
 > El plan detallado de mejoras, con un prompt por paso, está en `docs/PLAN_MEJORAS.md`.
-> **Plan actual:** `docs/PLAN_TUTORIAL.md` — fase P (sellos y marcos por raza, cabecera tipo retrato, simplificar la hoja) **terminada**; sigue la fase T (tutorial "La Senda del Aventurero" en /aprender): T1–T7 y T8.1 hechos (la Senda completa: 6 capítulos, 27 lecciones y el combate contra el orco); sigue T8.2. Se hace un subpaso a la vez; sus reglas generales están en ese archivo.
+> **Plan actual:** `docs/PLAN_TUTORIAL.md` — fase P (sellos y marcos por raza, cabecera tipo retrato, simplificar la hoja) **terminada**; sigue la fase T (tutorial "La Senda del Aventurero" en /aprender): T1–T7, T8.1 y T8.2 hechos (la Senda completa: 6 capítulos, 27 lecciones y el combate contra el orco); sigue T8.3. Se hace un subpaso a la vez; sus reglas generales están en ese archivo.
 
 1. ~~Confirmar SQL de salas~~ (hecho). ~~Parte 2 de salas: pantallas~~ (hecho). SQL parte 2 ejecutado. Falta: probar con amigos.
 3. ~~Simplificar la hoja~~ (hecho en P4.4, 29-nov-2026: barra de tiradas compacta con la tirada explicada en palabras y botón de modo, y tarjeta "Lo que se te da bien"). Quedó sin hacer la propuesta 2 de P4.3: reducir los 5 cuadros de datos a 3 (Defensa, Iniciativa, Velocidad) y plegar Competencia y Percepción pasiva en "Más datos".

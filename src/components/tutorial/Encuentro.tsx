@@ -8,18 +8,32 @@ import Opcion from "@/components/Opcion";
 import ResultadoDado from "@/components/ResultadoDado";
 import type { Pj } from "@/components/hoja/hoja";
 import { registrar } from "@/lib/bandeja";
-import type { Resultado } from "@/lib/dados";
+import { dado, type Resultado } from "@/lib/dados";
 import { selloDeRaza } from "@/lib/razas/sellos";
 import { texto as conSigno } from "@/lib/reglas";
 import {
   atacar, crearEncuentro, esquivar, levantar, salvacionMuerte, tirarIniciativa, turnoEnemigo,
-  type Combatiente, type Estado, type Paso, type Tirada,
+  type Combatiente, type Estado, type Paso, type Tirada, type Tirador,
 } from "@/lib/tutorial/encuentro";
 import { useProgresoTutorial } from "@/lib/tutorial/progreso";
 import { usePersonajesTutorial } from "./BloquesInteractivos";
 
 // Combate de práctica de la Senda: tu héroe contra un orco del SRD 5.1, turno a turno.
 // Trabaja con una copia del personaje: nunca cambia la hoja real. En la práctica nadie muere.
+
+/**
+ * Dados fijados SOLO en las pruebas automáticas: `npm run pruebas` compila con
+ * NEXT_PUBLIC_DADOS_PRUEBA=1 y la prueba pone window.__dadosPrueba = [15, 2, …]. En la app
+ * publicada (Vercel compila sin esa variable) esta rama se elimina al compilar.
+ */
+function tiradorDePrueba(): Tirador | undefined {
+  if (process.env.NEXT_PUBLIC_DADOS_PRUEBA !== "1") return undefined;
+  const w = window as unknown as { __dadosPrueba?: number[] };
+  return (caras) => {
+    const v = w.__dadosPrueba?.shift();
+    return v && v >= 1 && v <= caras ? v : dado(caras);
+  };
+}
 
 let siguienteId = 1;
 /** Convierte una tirada del combate en un Resultado para dibujarla con ResultadoDado. */
@@ -200,11 +214,11 @@ export default function Encuentro({ leccionId }: { leccionId?: string }) {
 
       {pista && <p className="apagado text-center text-sm">{pista}</p>}
 
-      {fase === "iniciativa" && <Boton onClick={() => aplicar(tirarIniciativa(estado))}>Tirar iniciativa</Boton>}
+      {fase === "iniciativa" && <Boton onClick={() => aplicar(tirarIniciativa(estado, tiradorDePrueba()))}>Tirar iniciativa</Boton>}
 
       {enCombate && turno === "heroe" && (
         <div className="grid grid-cols-2 gap-3">
-          <button type="button" className="encuentro-accion" onClick={() => aplicar(atacar(estado))}>
+          <button type="button" className="encuentro-accion" onClick={() => aplicar(atacar(estado, tiradorDePrueba()))}>
             <span className="titulo text-xl">Atacar</span>
             <span className="text-sm">{heroe.ataque.nombre} {conSigno(heroe.ataque.bono)}</span>
             <span className="apagado text-xs">Daño {heroe.ataque.dano}</span>
@@ -218,11 +232,11 @@ export default function Encuentro({ leccionId }: { leccionId?: string }) {
       )}
 
       {(enCombate || caido) && turno === "enemigo" && (
-        <Boton variante="piedra" onClick={() => aplicar(turnoEnemigo(estado))}>Ver el turno del orco</Boton>
+        <Boton variante="piedra" onClick={() => aplicar(turnoEnemigo(estado, tiradorDePrueba()))}>Ver el turno del orco</Boton>
       )}
 
       {caido && turno === "heroe" && (
-        <Boton onClick={() => aplicar(salvacionMuerte(estado))}>Tirar salvación contra muerte</Boton>
+        <Boton onClick={() => aplicar(salvacionMuerte(estado, tiradorDePrueba()))}>Tirar salvación contra muerte</Boton>
       )}
 
       {fase === "rescate" && (

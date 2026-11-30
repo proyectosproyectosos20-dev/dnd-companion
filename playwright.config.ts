@@ -27,7 +27,8 @@ export default defineConfig({
     screenshot: "only-on-failure",
   },
   webServer: urlExterna ? undefined : {
-    command: `npm run build && npx next start -p ${PUERTO}`,
+    // NEXT_PUBLIC_DADOS_PRUEBA=1: permite fijar los dados del combate de práctica (solo aquí).
+    command: `NEXT_PUBLIC_DADOS_PRUEBA=1 npm run build && npx next start -p ${PUERTO}`,
     url: `http://localhost:${PUERTO}`,
     reuseExistingServer: true,
     timeout: 300_000,

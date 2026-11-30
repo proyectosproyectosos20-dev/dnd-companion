@@ -77,3 +77,11 @@ test("el héroe sale de la hoja (copia) con su primer ataque", () => {
   const sinArmas = E.heroeDesdePj({ ...(pj as object), attacks: [], abilities: { str: 16, dex: 14, con: 14, int: 16, wis: 12, cha: 10 } } as never);
   expect([sinArmas.ataque.nombre, sinArmas.ataque.bono, sinArmas.ataque.dano]).toEqual(["Puñetazo", 5, "4"]);
 });
+
+test("el daño suma el fijo una vez y el crítico dobla solo los dados", () => {
+  const normal = E.tirarDano("Daño", "1d12+3", false, "enemigo", trucado(10));
+  expect([normal.dados, normal.total]).toEqual([[10], 13]);
+  const critico = E.tirarDano("Daño", "1d12+3", true, "enemigo", trucado(10, 2));
+  expect([critico.dados, critico.total]).toEqual([[10, 2], 15]);
+  expect(E.tirarDano("Puñetazo", "4", false, "heroe", trucado()).total).toBe(4);
+});
