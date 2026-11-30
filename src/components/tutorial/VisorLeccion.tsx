@@ -46,7 +46,7 @@ export default function VisorLeccion({ id }: { id: string }) {
         sobretitulo={<><span className="runa mr-1" aria-hidden>{capitulo.runa}</span>Capítulo {nCap + 1} · {capitulo.titulo} · {leccion.minutos} min</>}
         titulo={leccion.titulo} />
 
-      <Bloques bloques={leccion.bloques} runa={capitulo.runa} />
+      <Bloques bloques={leccion.bloques} runa={capitulo.runa} leccionId={leccion.id} />
 
       <div className="tarjeta tarjeta-bloque flex flex-col gap-3" aria-live="polite">
         {!hecha ? (

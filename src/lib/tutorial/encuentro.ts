@@ -1,7 +1,10 @@
-// Combate de práctica del tutorial: tu héroe contra un goblin del SRD 5.1.
-// Lógica pura (sin React): cada función recibe el estado y devuelve el estado nuevo, la tirada
-// hecha y un texto corto que explica qué pasó. Las tiradas usan un "tirador" que se puede
+// Combate de práctica del tutorial: tu héroe contra un orco del SRD 5.1.
+// Lógica pura (sin React): cada función recibe el estado y devuelve el estado nuevo, las tiradas
+// hechas y un texto corto que explica qué pasó. Las tiradas usan un "tirador" que se puede
 // cambiar por uno falso en las pruebas.
+//
+// Se eligió el orco (y no el goblin, de 7 PG) para que la práctica dure varias rondas: así se ve
+// atacar al enemigo, se practica Esquivar y, a veces, caer a 0 y las salvaciones contra muerte.
 import { calculos, type Pj } from "@/components/hoja/hoja";
 import type { Ataque } from "@/lib/combate";
 import { dado, type Modo } from "@/lib/dados";
@@ -22,10 +25,11 @@ export type Combatiente = {
 };
 
 export type Heroe = Combatiente & { raza?: string; colorClave?: string; emblema?: string; practica: boolean };
-export type Goblin = Combatiente & { velocidadM: number; escondido: boolean; huyoYa: boolean };
+/** El enemigo de la práctica. `cargo`: ya usó Agresivo para acercarse. */
+export type Enemigo = Combatiente & { velocidadM: number; cargo: boolean };
 
 export type Fase = "iniciativa" | "combate" | "caido" | "victoria" | "rescate";
-export type Lado = "heroe" | "goblin";
+export type Lado = "heroe" | "enemigo";
 
 /** Una tirada hecha, con lo necesario para dibujarla (ResultadoDado) y explicarla. */
 export type Tirada = {
@@ -36,16 +40,18 @@ export type Tirada = {
   nat: number | null;
   total: number;
   modo: Modo;
+  /** Quién la hizo (las del enemigo no van al historial del jugador). */
+  de: Lado;
 };
 
 export type Estado = {
   heroe: Heroe;
-  goblin: Goblin;
+  enemigo: Enemigo;
   fase: Fase;
   orden: Lado[];
   turno: Lado;
   ronda: number;
-  /** El héroe usó Esquivar: el goblin le ataca con desventaja hasta el próximo turno del héroe. */
+  /** El héroe usó Esquivar: el orco le ataca con desventaja hasta el próximo turno del héroe. */
   esquivando: boolean;
   muerte: { exitos: number; fallos: number };
 };
@@ -56,12 +62,11 @@ export type Paso = { estado: Estado; texto: string; tiradas: Tirada[] };
 // ---------------------------------------------------------------------------
 // Combatientes
 
-/** Goblin del SRD 5.1: CA 15, 7 PG, 9 m, cimitarra +4 (1d6+2 cortante), Huida ágil. */
-export function crearGoblin(): Goblin {
+/** Orco del SRD 5.1: CA 13, 15 PG, 9 m, iniciativa +1, gran hacha +5 (1d12+3 cortante), Agresivo. */
+export function crearOrco(): Enemigo {
   return {
-    nombre: "Goblin", ca: 15, pg: 7, pgMax: 7, iniciativa: 2, velocidadM: 9,
-    ataque: { nombre: "Cimitarra", bono: 4, dano: "1d6+2", tipo: "cortante" },
-    escondido: false, huyoYa: false,
+    nombre: "Orco", ca: 13, pg: 15, pgMax: 15, iniciativa: 1, velocidadM: 9, cargo: false,
+    ataque: { nombre: "Gran hacha", bono: 5, dano: "1d12+3", tipo: "cortante" },
   };
 }
 
@@ -99,7 +104,7 @@ export function heroeDesdePj(pj: Pj): Heroe {
 export function crearEncuentro(pj?: Pj | null): Estado {
   return {
     heroe: pj ? heroeDesdePj(pj) : heroePractica(),
-    goblin: crearGoblin(),
+    enemigo: crearOrco(),
     fase: "iniciativa", orden: [], turno: "heroe", ronda: 1,
     esquivando: false, muerte: { exitos: 0, fallos: 0 },
   };
@@ -111,15 +116,15 @@ export function crearEncuentro(pj?: Pj | null): Estado {
 const signo = (n: number) => (n >= 0 ? `+ ${n}` : `− ${Math.abs(n)}`);
 
 /** d20 + bono, con ventaja o desventaja. */
-function tirarD20(etiqueta: string, bono: number, modo: Modo, t: Tirador): Tirada {
+function tirarD20(etiqueta: string, bono: number, modo: Modo, de: Lado, t: Tirador): Tirada {
   const a = t(20);
   const dados = modo === "normal" ? [a] : [a, t(20)];
   const nat = modo === "ventaja" ? Math.max(...dados) : modo === "desventaja" ? Math.min(...dados) : a;
-  return { etiqueta, formula: bono === 0 ? "1d20" : `1d20${bono > 0 ? "+" : ""}${bono}`, caras: 20, dados, nat, total: nat + bono, modo };
+  return { etiqueta, formula: bono === 0 ? "1d20" : `1d20${bono > 0 ? "+" : ""}${bono}`, caras: 20, dados, nat, total: nat + bono, modo, de };
 }
 
 /** Daño "XdY+Z" (también "1d6+2", "2d6", "4"); con crítico se doblan los dados, no el número fijo. */
-export function tirarDano(etiqueta: string, formula: string, critico: boolean, t: Tirador): Tirada {
+export function tirarDano(etiqueta: string, formula: string, critico: boolean, de: Lado, t: Tirador): Tirada {
   let total = 0;
   let caras = 0;
   const dados: number[] = [];
@@ -133,10 +138,10 @@ export function tirarDano(etiqueta: string, formula: string, critico: boolean, t
       for (let i = 0; i < n; i++) { const v = t(c); dados.push(v); total += s * v; }
     } else total += s * Number(parte.replace(/^[+-]/, ""));
   }
-  return { etiqueta, formula: critico ? `${formula} (crítico)` : formula, caras: caras || 6, dados, nat: null, total: Math.max(1, total), modo: "normal" };
+  return { etiqueta, formula: critico ? `${formula} (crítico)` : formula, caras: caras || 6, dados, nat: null, total: Math.max(1, total), modo: "normal", de };
 }
 
-const otro = (l: Lado): Lado => (l === "heroe" ? "goblin" : "heroe");
+const otro = (l: Lado): Lado => (l === "heroe" ? "enemigo" : "heroe");
 
 /** Pasa el turno al siguiente; si se completa la vuelta, empieza otra ronda. */
 function pasarTurno(e: Estado): Estado {
@@ -146,85 +151,86 @@ function pasarTurno(e: Estado): Estado {
   return { ...e, turno: siguiente, ronda, esquivando: siguiente === "heroe" ? false : e.esquivando };
 }
 
+const quedan = (pg: number) => (pg === 1 ? "le queda 1 PG" : `le quedan ${pg} PG`);
+
 // ---------------------------------------------------------------------------
 // Acciones
 
 /** Los dos tiran iniciativa. Con empate, en el tutorial el héroe va primero (lo decide el DM). */
 export function tirarIniciativa(e: Estado, t: Tirador = tiradorReal): Paso {
-  const h = tirarD20("Tu iniciativa", e.heroe.iniciativa, "normal", t);
-  const g = tirarD20("Iniciativa del goblin", e.goblin.iniciativa, "normal", t);
-  const empiezaHeroe = h.total >= g.total;
-  const orden: Lado[] = empiezaHeroe ? ["heroe", "goblin"] : ["goblin", "heroe"];
-  const texto = `Tú: ${h.nat} ${signo(e.heroe.iniciativa)} = ${h.total}. Goblin: ${g.nat} ${signo(e.goblin.iniciativa)} = ${g.total}. `
-    + (h.total === g.total ? "¡Empate! El DM decide que empiezas tú." : empiezaHeroe ? "¡Empiezas tú!" : "El goblin es más rápido: actúa primero.");
-  return { estado: { ...e, fase: "combate", orden, turno: orden[0], ronda: 1 }, texto, tiradas: [h, g] };
+  const h = tirarD20("Tu iniciativa", e.heroe.iniciativa, "normal", "heroe", t);
+  const o = tirarD20("Iniciativa del orco", e.enemigo.iniciativa, "normal", "enemigo", t);
+  const empiezaHeroe = h.total >= o.total;
+  const orden: Lado[] = empiezaHeroe ? ["heroe", "enemigo"] : ["enemigo", "heroe"];
+  const texto = `Tú: ${h.nat} ${signo(e.heroe.iniciativa)} = ${h.total}. Orco: ${o.nat} ${signo(e.enemigo.iniciativa)} = ${o.total}. `
+    + (h.total === o.total ? "¡Empate! El DM decide que empiezas tú." : empiezaHeroe ? "¡Empiezas tú!" : "El orco es más rápido: actúa primero.");
+  return { estado: { ...e, fase: "combate", orden, turno: orden[0], ronda: 1 }, texto, tiradas: [h, o] };
 }
 
-/** El héroe ataca al goblin: impacto, crítico (20 natural), fallo seguro (1 natural) y daño. */
+/** El héroe ataca al orco: impacto, crítico (20 natural), fallo seguro (1 natural) y daño. */
 export function atacar(e: Estado, t: Tirador = tiradorReal): Paso {
   const a = e.heroe.ataque;
-  const modo: Modo = e.goblin.escondido ? "desventaja" : "normal";
-  const tir = tirarD20(`Ataque: ${a.nombre}`, a.bono, modo, t);
+  const tir = tirarD20(`Ataque: ${a.nombre}`, a.bono, "normal", "heroe", t);
   const nat = tir.nat!;
-  const cuenta = `${nat} ${signo(a.bono)} = ${tir.total} contra CA ${e.goblin.ca}`;
-  const prefijo = modo === "desventaja" ? `El goblin está escondido: atacas con desventaja (${tir.dados.join(" y ")}, te quedas el ${nat}). ` : "";
-  const goblinVisto = { ...e.goblin, escondido: false };
+  const cuenta = `${nat} ${signo(a.bono)} = ${tir.total} contra CA ${e.enemigo.ca}`;
 
-  if (nat === 1 || (nat !== 20 && tir.total < e.goblin.ca)) {
-    const texto = prefijo + (nat === 1 ? `¡1 natural! Fallas pase lo que pase.` : `${cuenta}: no llega. El goblin esquiva el golpe.`);
-    return { estado: pasarTurno({ ...e, goblin: goblinVisto }), texto, tiradas: [tir] };
+  if (nat === 1 || (nat !== 20 && tir.total < e.enemigo.ca)) {
+    const texto = nat === 1 ? "¡1 natural! Fallas pase lo que pase." : `${cuenta}: no llega. El orco para el golpe con el mango del hacha.`;
+    return { estado: pasarTurno(e), texto, tiradas: [tir] };
   }
   const critico = nat === 20;
-  const dano = tirarDano(`Daño: ${a.nombre}`, a.dano, critico, t);
-  const pg = Math.max(0, e.goblin.pg - dano.total);
-  const goblin = { ...goblinVisto, pg };
-  const impacto = critico ? `¡20 natural! Impacto crítico: doble de dados de daño.` : `${cuenta}: ¡impactas!`;
-  const resto = pg === 0 ? `${dano.total} de daño ${a.tipo}. ¡El goblin cae derrotado!` : `${dano.total} de daño ${a.tipo}. Al goblin ${pg === 1 ? "le queda 1 PG" : `le quedan ${pg} PG`}.`;
-  const estado: Estado = pg === 0 ? { ...e, goblin, fase: "victoria" } : pasarTurno({ ...e, goblin });
-  return { estado, texto: `${prefijo}${impacto} ${resto}`, tiradas: [tir, dano] };
+  const dano = tirarDano(`Daño: ${a.nombre}`, a.dano, critico, "heroe", t);
+  const pg = Math.max(0, e.enemigo.pg - dano.total);
+  const enemigo = { ...e.enemigo, pg };
+  const impacto = critico ? "¡20 natural! Impacto crítico: doble de dados de daño." : `${cuenta}: ¡impactas!`;
+  const resto = pg === 0 ? `${dano.total} de daño ${a.tipo}. ¡El orco cae derrotado!` : `${dano.total} de daño ${a.tipo}. Al orco ${quedan(pg)}.`;
+  const estado: Estado = pg === 0 ? { ...e, enemigo, fase: "victoria" } : pasarTurno({ ...e, enemigo });
+  return { estado, texto: `${impacto} ${resto}`, tiradas: [tir, dano] };
 }
 
-/** El héroe usa Esquivar: hasta su próximo turno, el goblin le ataca con desventaja. */
+/** El héroe usa Esquivar: hasta su próximo turno, el orco le ataca con desventaja. */
 export function esquivar(e: Estado): Paso {
   return {
-    estado: pasarTurno({ ...e, esquivando: true, goblin: { ...e.goblin, escondido: false } }),
-    texto: "Levantas la guardia y te mueves sin parar: hasta tu próximo turno, el goblin te ataca con desventaja.",
+    estado: pasarTurno({ ...e, esquivando: true }),
+    texto: "Levantas la guardia y no paras de moverte: hasta tu próximo turno, el orco te ataca con desventaja.",
     tiradas: [],
   };
 }
 
-/** Turno del goblin: ataca con su cimitarra. Herido, usa Huida ágil para esconderse. */
-export function turnoGoblin(e: Estado, t: Tirador = tiradorReal): Paso {
+/** Turno del orco: la primera vez carga con Agresivo (acción adicional) y siempre ataca con su gran hacha. */
+export function turnoEnemigo(e: Estado, t: Tirador = tiradorReal): Paso {
   if (e.fase === "caido") {
-    return { estado: pasarTurno(e), texto: "El goblin se ríe y rebusca en tu bolsa. ¡No te ataca más… de momento!", tiradas: [] };
+    return { estado: pasarTurno(e), texto: "El orco ruge victorioso y se pone a rebuscar en tu mochila. No vuelve a atacarte… de momento.", tiradas: [] };
   }
-  const a = e.goblin.ataque;
+  const a = e.enemigo.ataque;
+  const carga = e.enemigo.cargo ? "" : "El orco usa Agresivo (acción adicional) para cargar hacia ti. ";
+  const enemigo = { ...e.enemigo, cargo: true };
   const modo: Modo = e.esquivando ? "desventaja" : "normal";
-  const tir = tirarD20(`Goblin: ${a.nombre}`, a.bono, modo, t);
+  const tir = tirarD20(`Orco: ${a.nombre}`, a.bono, modo, "enemigo", t);
   const nat = tir.nat!;
-  const prefijo = modo === "desventaja" ? `Como esquivas, el goblin ataca con desventaja (${tir.dados.join(" y ")}, se queda el ${nat}). ` : "";
-  // Huida ágil (acción adicional): si está herido y aún no la usó, se esconde tras atacar.
-  const herido = e.goblin.pg <= Math.ceil(e.goblin.pgMax / 2) && !e.goblin.huyoYa;
-  const goblin = herido ? { ...e.goblin, escondido: true, huyoYa: true } : e.goblin;
-  const huida = herido ? " Después, con su Huida ágil (acción adicional), salta tras unas cajas y se esconde." : "";
+  const prefijo = carga + (modo === "desventaja" ? `Como esquivas, ataca con desventaja (${tir.dados.join(" y ")}, se queda el ${nat}). ` : "");
 
   if (nat === 1 || (nat !== 20 && tir.total < e.heroe.ca)) {
-    const texto = prefijo + (nat === 1 ? "¡1 natural! La cimitarra se le escurre: falla." : `${nat} ${signo(a.bono)} = ${tir.total} contra tu CA ${e.heroe.ca}: ¡falla!`) + huida;
-    return { estado: pasarTurno({ ...e, goblin }), texto, tiradas: [tir] };
+    const texto = prefijo + (nat === 1 ? "¡1 natural! El hacha se clava en el suelo: falla." : `${nat} ${signo(a.bono)} = ${tir.total} contra tu CA ${e.heroe.ca}: ¡falla!`);
+    return { estado: pasarTurno({ ...e, enemigo }), texto, tiradas: [tir] };
   }
   const critico = nat === 20;
-  const dano = tirarDano(`Daño del goblin`, a.dano, critico, t);
+  const dano = tirarDano("Daño del orco", a.dano, critico, "enemigo", t);
   const pg = Math.max(0, e.heroe.pg - dano.total);
   const heroe = { ...e.heroe, pg };
-  const impacto = critico ? "¡20 natural del goblin! Crítico: doble de dados." : `${nat} ${signo(a.bono)} = ${tir.total} contra tu CA ${e.heroe.ca}: te da.`;
+  const impacto = critico ? "¡20 natural del orco! Crítico: doble de dados." : `${nat} ${signo(a.bono)} = ${tir.total} contra tu CA ${e.heroe.ca}: te da.`;
   if (pg === 0) {
     return {
-      estado: pasarTurno({ ...e, heroe, goblin, fase: "caido", muerte: { exitos: 0, fallos: 0 } }),
+      estado: pasarTurno({ ...e, heroe, enemigo, fase: "caido", muerte: { exitos: 0, fallos: 0 } }),
       texto: `${prefijo}${impacto} ${dano.total} de daño: llegas a 0 PG y caes inconsciente. Toca tirar salvaciones contra muerte.`,
       tiradas: [tir, dano],
     };
   }
-  return { estado: pasarTurno({ ...e, heroe, goblin }), texto: `${prefijo}${impacto} Recibes ${dano.total} de daño ${a.tipo}: ${pg === 1 ? "te queda 1 PG" : `te quedan ${pg} PG`}.${huida}`, tiradas: [tir, dano] };
+  return {
+    estado: pasarTurno({ ...e, heroe, enemigo }),
+    texto: `${prefijo}${impacto} Recibes ${dano.total} de daño ${a.tipo}: ${pg === 1 ? "te queda 1 PG" : `te quedan ${pg} PG`}.`,
+    tiradas: [tir, dano],
+  };
 }
 
 /**
@@ -232,7 +238,7 @@ export function turnoGoblin(e: Estado, t: Tirador = tiradorReal): Paso {
  * 1 PG y despiertas. Con 3 éxitos o 3 fallos pasa a "rescate": en el tutorial nadie muere.
  */
 export function salvacionMuerte(e: Estado, t: Tirador = tiradorReal): Paso {
-  const tir = tirarD20("Salvación contra muerte", 0, "normal", t);
+  const tir = tirarD20("Salvación contra muerte", 0, "normal", "heroe", t);
   const nat = tir.nat!;
   if (nat === 20) {
     return {
@@ -254,7 +260,7 @@ export function salvacionMuerte(e: Estado, t: Tirador = tiradorReal): Paso {
   return { estado: pasarTurno({ ...e, muerte }), texto, tiradas: [tir] };
 }
 
-/** El clérigo del tutorial llega y levanta al héroe con 1 PG; vuelve a ser su turno. */
+/** La clériga del tutorial llega y levanta al héroe con 1 PG; vuelve a ser su turno. */
 export function levantar(e: Estado): Paso {
   return {
     estado: { ...e, fase: "combate", heroe: { ...e.heroe, pg: 1 }, muerte: { exitos: 0, fallos: 0 }, turno: "heroe", esquivando: false },
@@ -263,9 +269,9 @@ export function levantar(e: Estado): Paso {
   };
 }
 
-/** Quién ganó: "heroe" si el goblin está a 0, "goblin" si el héroe está a 0, o null si sigue. */
+/** Quién ganó: "heroe" si el orco está a 0, "enemigo" si el héroe está a 0, o null si sigue. */
 export function ganador(e: Estado): Lado | null {
-  if (e.goblin.pg <= 0) return "heroe";
-  if (e.heroe.pg <= 0) return "goblin";
+  if (e.enemigo.pg <= 0) return "heroe";
+  if (e.heroe.pg <= 0) return "enemigo";
   return null;
 }

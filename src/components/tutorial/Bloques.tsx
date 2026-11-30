@@ -59,7 +59,7 @@ export function BloqueEnApp({ texto, href }: { texto: string; href?: string }) {
 }
 
 /** Pinta los bloques de una lección en orden. */
-export default function Bloques({ bloques, runa }: { bloques: Bloque[]; runa: string }) {
+export default function Bloques({ bloques, runa, leccionId }: { bloques: Bloque[]; runa: string; leccionId?: string }) {
   return (
     <div className="flex flex-col gap-4">
       {bloques.map((b, i) => {
@@ -71,7 +71,7 @@ export default function Bloques({ bloques, runa }: { bloques: Bloque[]; runa: st
           case "pruebalo": return <BloquePruebalo key={i} formula={b.formula} etiqueta={b.etiqueta} modo={b.modo} explicar={b.explicar} />;
           case "pregunta": return <BloquePregunta key={i} pregunta={b.pregunta} opciones={b.opciones} correcta={b.correcta} porque={b.porque} />;
           case "tuPersonaje": return <BloqueTuPersonaje key={i} texto={b.texto} />;
-          case "encuentro": return <Encuentro key={i} />;
+          case "encuentro": return <Encuentro key={i} leccionId={leccionId} />;
           default: return null;
         }
       })}

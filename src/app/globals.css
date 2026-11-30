@@ -672,3 +672,10 @@ button:not(:disabled), select { cursor: pointer; }
 .encuentro-accion:active { transform: translateY(1px); }
 .encuentro-cronica summary { cursor: pointer; color: var(--muted); }
 @media (prefers-reduced-motion: reduce) { .encuentro-ficha { transition: none; } .encuentro-accion:active { transform: none; } }
+.encuentro-casilla { display: inline-block; width: 18px; height: 18px; border: 2px solid var(--borde-suave); transform: rotate(45deg); }
+.encuentro-casilla.exito { background: var(--teal); border-color: var(--teal); }
+.encuentro-casilla.fallo { background: var(--danger); border-color: var(--danger); }
+.encuentro-victoria { align-items: stretch; text-align: center; border-color: var(--gold); box-shadow: 0 0 24px rgba(207, 167, 79, 0.25); }
+@media (prefers-reduced-motion: no-preference) {
+  .encuentro-victoria .marco-raza { animation: aparecer-retrato 0.6s ease-out; }
+}

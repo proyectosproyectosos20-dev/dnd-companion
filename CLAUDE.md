@@ -188,12 +188,18 @@ src/
                          BloqueTuPersonaje (solo con sesión y personajes propios por owner_id;
                          selector "Usar a" recordado en "dicehall:tutorial:pj"; sin sesión no
                          se ve)
-      Encuentro.tsx      bloque { tipo: "encuentro" } (T6.2): elegir héroe (personajes propios con
+      Encuentro.tsx      bloque { tipo: "encuentro" } (T6.2–T6.3), prop leccionId (Bloques la
+                         recibe de VisorLeccion): elegir héroe (personajes propios con
                          usePersonajesTutorial o guerrero de práctica; trabaja con structuredClone,
                          nunca toca la hoja), fichas con vida/CA (la del turno se ilumina), narrador
                          aria-live, ResultadoDado de cada tirada (las del héroe van al historial con
                          registrar() y vibran), botones grandes Atacar / Esquivar, "Ver el turno del
-                         goblin" y crónica plegable. Caer/ganar/repetir: T6.3
+                         orco", crónica plegable y "Repetir combate". A 0 PG: casillas de éxitos y
+                         fallos + "Tirar salvación contra muerte"; con 3/3 → "¡Que llegue la
+                         clériga!" (levantar, 1 PG; nadie muere). Victoria: MarcoRaza con sello (o
+                         Emblema en anillo), marcarHecha(leccionId), "Has completado la Senda" si
+                         el progreso queda completado, botones Volver a la Senda / Ir a mis
+                         personajes / Repetir combate
       VisorLeccion.tsx   título, "Capítulo N · nombre · min", bloques y "Lección completada"
                          (marcarHecha) → "Siguiente lección" (la de después en orden) y "Volver a
                          la Senda"; fin de capítulo con su runa; abrirLeccion al entrar; id
@@ -269,14 +275,16 @@ src/
                          volver la red; otros errores con traducirError + useAviso. El campo local
                          `cuenta` evita mezclar el progreso de otra cuenta (lo hecho sin cuenta
                          sí se suma). useSincronizacion() engancha todo
-      encuentro.ts       combate de práctica (T6.1), lógica pura con Tirador inyectable: goblin SRD
-                         (CA 15, 7 PG, 9 m, cimitarra +4 1d6+2, Huida ágil: herido se esconde →
-                         desventaja al atacarle), héroe desde Pj (CA, PG máx., iniciativa, primer
-                         ataque o puñetazo) o guerrero de práctica (CA 16, 12 PG, +5, 1d8+3).
-                         Estado { heroe, goblin, fase iniciativa|combate|caido|victoria|rescate,
-                         orden, turno, ronda, esquivando, muerte }; tirarIniciativa, atacar,
-                         esquivar, turnoGoblin, salvacionMuerte, levantar (1 PG), ganador. Cada
-                         una devuelve { estado, texto, tiradas } (Tirada con dados para dibujar)
+      encuentro.ts       combate de práctica (T6.1), lógica pura con Tirador inyectable. Enemigo:
+                         ORCO del SRD 5.1 (CA 13, 15 PG, 9 m, ini +1, gran hacha +5 1d12+3,
+                         Agresivo: carga como acción adicional en su primer turno). Se eligió en
+                         vez del goblin (7 PG: caía de un golpe); el "jefe goblin" NO está en el
+                         SRD 5.1. Héroe desde Pj (CA, PG máx., iniciativa, primer ataque o
+                         puñetazo) o guerrero de práctica (CA 16, 12 PG, +5, 1d8+3). Estado
+                         { heroe, enemigo, fase iniciativa|combate|caido|victoria|rescate, orden,
+                         turno, ronda, esquivando, muerte }; tirarIniciativa, atacar, esquivar,
+                         turnoEnemigo, salvacionMuerte, levantar (1 PG), ganador. Cada una
+                         devuelve { estado, texto, tiradas } (Tirada con dados y `de`)
       creditos.ts        crédito del SRD 5.1: CREDITO_ES (frase corta), CREDITO_EN (texto de la
                          licencia, sin cambios), URL_SRD, URL_LICENCIA
 pruebas/                 pruebas automáticas con Playwright (ver pruebas/LEEME.md):
@@ -288,7 +296,7 @@ pruebas/                 pruebas automáticas con Playwright (ver pruebas/LEEME.
                          guía y recorrido, sellos y marcos de raza, cabecera de la hoja con
                          marco y sello + "Lo que se te da bien" + barra clara, progreso del
                          tutorial entre dos dispositivos (07-tutorial), lógica del combate de
-                         práctica con dados trucados (08-encuentro). sinRecorrido(page) evita que el recorrido tape la hoja.
+                         práctica contra el orco con dados trucados (08-encuentro). sinRecorrido(page) evita que el recorrido tape la hoja.
 playwright.config.ts     Pixel 7, 1 worker, carga .env.local; PRUEBAS_URL para probar otra URL
 public/
   sw.js                  service worker escrito a mano (páginas: red primero; /_next/static:
@@ -378,7 +386,7 @@ Referencias: **boceto A** (Hextech dorado con cian, esquinas HUD) y **boceto B**
 ## 8. Pendientes, en orden
 
 > El plan detallado de mejoras, con un prompt por paso, está en `docs/PLAN_MEJORAS.md`.
-> **Plan actual:** `docs/PLAN_TUTORIAL.md` — fase P (sellos y marcos por raza, cabecera tipo retrato, simplificar la hoja) **terminada**; sigue la fase T (tutorial "La Senda del Aventurero" en /aprender): T1–T5, T6.1 y T6.2 hechos (capítulos 1–5 escritos: 25 lecciones + 1 provisional); sigue T6.3. Se hace un subpaso a la vez; sus reglas generales están en ese archivo.
+> **Plan actual:** `docs/PLAN_TUTORIAL.md` — fase P (sellos y marcos por raza, cabecera tipo retrato, simplificar la hoja) **terminada**; sigue la fase T (tutorial "La Senda del Aventurero" en /aprender): T1–T5 y T6.1–T6.3 hechos (capítulos 1–5 escritos: 25 lecciones + 1 provisional); sigue T6.4. Se hace un subpaso a la vez; sus reglas generales están en ese archivo.
 
 1. ~~Confirmar SQL de salas~~ (hecho). ~~Parte 2 de salas: pantallas~~ (hecho). SQL parte 2 ejecutado. Falta: probar con amigos.
 3. ~~Simplificar la hoja~~ (hecho en P4.4, 29-nov-2026: barra de tiradas compacta con la tirada explicada en palabras y botón de modo, y tarjeta "Lo que se te da bien"). Quedó sin hacer la propuesta 2 de P4.3: reducir los 5 cuadros de datos a 3 (Defensa, Iniciativa, Velocidad) y plegar Competencia y Percepción pasiva en "Más datos".

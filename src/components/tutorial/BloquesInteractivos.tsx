@@ -100,19 +100,21 @@ function cargarPjs() {
 }
 function suscribirPjs(f: () => void) { oyentes.add(f); cargarPjs(); return () => { oyentes.delete(f); }; }
 
+/** Personaje elegido en "Usar a…" (guardado en el dispositivo; avisa a todos los bloques). */
+const leerElegido = () => { try { return localStorage.getItem(CLAVE_PJ); } catch { return null; } };
+function suscribirElegido(f: () => void) {
+  window.addEventListener("dicehall:tutorial-pj", f);
+  window.addEventListener("storage", f);
+  return () => { window.removeEventListener("dicehall:tutorial-pj", f); window.removeEventListener("storage", f); };
+}
+
 export function usePersonajesTutorial() {
   const estado = useSyncExternalStore(suscribirPjs, () => pjs, () => VACIO);
-  const [elegido, setElegido] = useState<string | null>(null);
-  useEffect(() => {
-    try { setElegido(localStorage.getItem(CLAVE_PJ)); } catch { /* nada */ }
-    const alCambiar = (e: Event) => setElegido((e as CustomEvent<string>).detail);
-    window.addEventListener("dicehall:tutorial-pj", alCambiar);
-    return () => window.removeEventListener("dicehall:tutorial-pj", alCambiar);
-  }, []);
+  const elegido = useSyncExternalStore(suscribirElegido, leerElegido, () => null);
   function elegir(id: string) {
     try { localStorage.setItem(CLAVE_PJ, id); } catch { /* nada */ }
     // Todos los bloques "Tu personaje" de la lección cambian a la vez.
-    window.dispatchEvent(new CustomEvent("dicehall:tutorial-pj", { detail: id }));
+    window.dispatchEvent(new Event("dicehall:tutorial-pj"));
   }
   const pj = estado.lista.find((p) => p.id === elegido) ?? estado.lista[0] ?? null;
   return { lista: estado.lista, pj, elegir };

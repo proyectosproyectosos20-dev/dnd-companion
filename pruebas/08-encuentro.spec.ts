@@ -1,4 +1,5 @@
 // Lógica del combate de práctica (lib/tutorial/encuentro.ts) con dados trucados, sin navegador.
+// Enemigo: orco del SRD 5.1 (CA 13, 15 PG, gran hacha +5, 1d12+3).
 import { expect, test } from "@playwright/test";
 import * as E from "@/lib/tutorial/encuentro";
 
@@ -13,48 +14,53 @@ const trucado = (...v: number[]) => {
   };
 };
 
-test("iniciativa, ataque, crítico y 1 natural", () => {
-  const e = E.tirarIniciativa(E.crearEncuentro(), trucado(15, 10)).estado;
-  expect(e.turno).toBe("heroe");
-  expect(E.tirarIniciativa(E.crearEncuentro(), trucado(11, 10)).estado.turno).toBe("heroe"); // empate
-  expect(E.tirarIniciativa(E.crearEncuentro(), trucado(2, 18)).estado.turno).toBe("goblin");
+const empezado = () => E.tirarIniciativa(E.crearEncuentro(), trucado(15, 10)).estado; // 16 contra 11
 
-  const golpe = E.atacar(e, trucado(12, 3)); // 17 contra CA 15; 3 + 3 de daño
-  expect(golpe.estado.goblin.pg).toBe(1);
-  expect(golpe.texto).toContain("17 contra CA 15: ¡impactas!");
-  expect(E.atacar(e, trucado(9)).estado.goblin.pg).toBe(7); // 14: no llega
+test("iniciativa, ataque, crítico y 1 natural", () => {
+  const e = empezado();
+  expect(e.turno).toBe("heroe");
+  expect(E.tirarIniciativa(E.crearEncuentro(), trucado(10, 10)).estado.turno).toBe("heroe"); // empate
+  expect(E.tirarIniciativa(E.crearEncuentro(), trucado(2, 18)).estado.turno).toBe("enemigo");
+
+  const golpe = E.atacar(e, trucado(12, 3)); // 17 contra CA 13; 3 + 3 de daño
+  expect(golpe.estado.enemigo.pg).toBe(9);
+  expect(golpe.texto).toContain("17 contra CA 13: ¡impactas!");
+  expect(golpe.estado.turno).toBe("enemigo");
+  expect(E.atacar(e, trucado(7)).estado.enemigo.pg).toBe(15); // 12: no llega
   expect(E.atacar(e, trucado(1)).texto).toContain("1 natural");
-  const critico = E.atacar(e, trucado(20, 2, 2)); // 2d8 + 3 = 7
+  const critico = E.atacar(e, trucado(20, 8, 8)); // 2d8 + 3 = 19
   expect(critico.tiradas[1].dados).toHaveLength(2);
   expect(critico.estado.fase).toBe("victoria");
   expect(E.ganador(critico.estado)).toBe("heroe");
 });
 
-test("esquivar, Huida ágil del goblin y desventaja", () => {
-  const e = E.tirarIniciativa(E.crearEncuentro(), trucado(15, 10)).estado;
+test("el orco carga con Agresivo, ataca y Esquivar le da desventaja", () => {
+  const e = empezado();
   const esq = E.esquivar(e);
-  const g = E.turnoGoblin(esq.estado, trucado(19, 5));
-  expect(g.tiradas[0].nat).toBe(5); // con desventaja se queda el menor
-  expect(g.estado.heroe.pg).toBe(12);
-  expect(g.estado.esquivando).toBe(false);
+  const o = E.turnoEnemigo(esq.estado, trucado(19, 5));
+  expect(o.texto).toContain("Agresivo");
+  expect(o.tiradas[0].nat).toBe(5); // con desventaja se queda el menor
+  expect(o.estado.heroe.pg).toBe(12);
+  expect(o.estado.esquivando).toBe(false);
+  expect(o.tiradas.every((t) => t.de === "enemigo")).toBe(true);
 
-  const herido = E.turnoGoblin({ ...e, turno: "goblin", goblin: { ...e.goblin, pg: 3 } }, trucado(2));
-  expect(herido.estado.goblin.escondido).toBe(true);
-  const contra = E.atacar(herido.estado, trucado(18, 6));
-  expect(contra.tiradas[0].modo).toBe("desventaja");
-  expect(contra.estado.goblin.escondido).toBe(false);
+  const golpe = E.turnoEnemigo({ ...o.estado, turno: "enemigo" }, trucado(14, 6)); // 19 contra CA 16; 6 + 3
+  expect(golpe.texto).not.toContain("Agresivo"); // solo carga la primera vez
+  expect(golpe.estado.heroe.pg).toBe(3);
 });
 
 test("caer a 0, salvaciones contra muerte y rescate", () => {
-  const e = E.tirarIniciativa(E.crearEncuentro(), trucado(15, 10)).estado;
-  const cae = E.turnoGoblin({ ...e, turno: "goblin", heroe: { ...e.heroe, pg: 3 } }, trucado(15, 4));
+  const e = empezado();
+  const cae = E.turnoEnemigo({ ...e, turno: "enemigo", heroe: { ...e.heroe, pg: 3 } }, trucado(15, 4));
   expect(cae.estado.fase).toBe("caido");
-  expect(E.ganador(cae.estado)).toBe("goblin");
+  expect(E.ganador(cae.estado)).toBe("enemigo");
   const s = cae.estado;
+  expect(E.turnoEnemigo({ ...s, turno: "enemigo" }).tiradas).toHaveLength(0); // no remata
   expect(E.salvacionMuerte(s, trucado(12)).estado.muerte.exitos).toBe(1);
   expect(E.salvacionMuerte(s, trucado(1)).estado.muerte.fallos).toBe(2);
   const veinte = E.salvacionMuerte(s, trucado(20)).estado;
   expect([veinte.heroe.pg, veinte.fase]).toEqual([1, "combate"]);
+  expect(E.salvacionMuerte({ ...s, muerte: { exitos: 2, fallos: 0 } }, trucado(10)).estado.fase).toBe("rescate");
   expect(E.salvacionMuerte({ ...s, muerte: { exitos: 0, fallos: 2 } }, trucado(4)).estado.fase).toBe("rescate");
   const arriba = E.levantar({ ...s, fase: "rescate" }).estado;
   expect([arriba.heroe.pg, arriba.turno, arriba.fase]).toEqual([1, "heroe", "combate"]);
@@ -68,4 +74,6 @@ test("el héroe sale de la hoja (copia) con su primer ataque", () => {
   } as never;
   const h = E.heroeDesdePj(pj);
   expect([h.ataque.bono, h.ataque.dano, h.iniciativa, h.pg, h.ca]).toEqual([4, "1d4+2", 2, 8, 12]);
+  const sinArmas = E.heroeDesdePj({ ...(pj as object), attacks: [], abilities: { str: 16, dex: 14, con: 14, int: 16, wis: 12, cha: 10 } } as never);
+  expect([sinArmas.ataque.nombre, sinArmas.ataque.bono, sinArmas.ataque.dano]).toEqual(["Puñetazo", 5, "4"]);
 });
