@@ -20,8 +20,17 @@ export async function registrar(p: Page, quien: string) {
   await m.getByLabel("Correo").fill(correo);
   await m.getByLabel("Contraseña", { exact: true }).fill(CLAVE);
   await m.locator("button[type=submit]").click();
-  await p.waitForURL(/\/personajes$/);
+  await pasarBienvenida(p);
   return correo;
+}
+
+/** Tras crear la cuenta sale la bienvenida (si el tutorial está sin empezar): "Solo enséñame la app". */
+export async function pasarBienvenida(p: Page) {
+  await p.waitForURL(/\/(bienvenida|personajes)(\?.*)?$/);
+  if (/\/bienvenida/.test(p.url())) {
+    await principal(p).getByRole("button", { name: /Solo enséñame la app/ }).click();
+  }
+  await p.waitForURL(/\/personajes$/);
 }
 
 /** Entra con una cuenta que ya existe y deja la página en "Mis personajes". */

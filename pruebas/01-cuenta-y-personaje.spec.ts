@@ -1,6 +1,6 @@
 // Cuenta nueva, creador de personajes y hoja.
 import { expect, test } from "@playwright/test";
-import { CLAVE, correoPrueba, crearPersonaje, principal, sinRecorrido } from "./ayudantes";
+import { CLAVE, correoPrueba, crearPersonaje, principal, sinRecorrido, pasarBienvenida } from "./ayudantes";
 
 test("crear cuenta, crear un personaje y tirar desde su hoja", async ({ page }) => {
   await sinRecorrido(page);
@@ -11,7 +11,7 @@ test("crear cuenta, crear un personaje y tirar desde su hoja", async ({ page }) 
   await principal(page).getByLabel("Correo").fill(correo);
   await principal(page).getByLabel("Contraseña", { exact: true }).fill(CLAVE);
   await principal(page).locator("button[type=submit]").click();
-  await page.waitForURL(/\/personajes$/);
+  await pasarBienvenida(page);
   await expect(principal(page).getByText("Aún no tienes personajes")).toBeVisible();
 
   // Enano de las colinas guerrero: CON 14 + 2 = 16 → vida 10 + 3 + 1 (Dureza enana) = 14.
@@ -37,7 +37,7 @@ test("la vida y las condiciones se guardan al recargar", async ({ page }) => {
   await principal(page).getByLabel("Correo").fill(correoPrueba("vida"));
   await principal(page).getByLabel("Contraseña", { exact: true }).fill(CLAVE);
   await principal(page).locator("button[type=submit]").click();
-  await page.waitForURL(/\/personajes$/);
+  await pasarBienvenida(page);
   await crearPersonaje(page, { nombre: "Brisa", raza: "Humano", clase: "Bardo", habilidades: ["Acrobacias", "Persuasión", "Interpretación"] });
   await page.waitForURL(/\/personajes\/[0-9a-f-]{36}$/);
 

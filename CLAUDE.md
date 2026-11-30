@@ -48,7 +48,8 @@ src/
                          Noto Sans Runic (--font-runas)
     page.tsx             inicio con sello rúnico; con sesión salta a /personajes
     login/page.tsx       modos entrar / registro (?modo=registro) / recuperar contraseña;
-                         vuelve a ?siguiente= tras entrar; con sesión salta directo
+                         vuelve a ?siguiente= tras entrar; con sesión salta directo. Al crear
+                         cuenta con el tutorial sin empezar va a /bienvenida (pasa ?siguiente=)
     nueva-contrasena/page.tsx  destino del enlace de recuperación: pide la contraseña nueva
     rapido/              modo rápido SIN cuenta y sin internet (precargado en el SW):
       page.tsx           hoja temporal (abrir / crear otra) + BandejaDados con historial
@@ -66,6 +67,11 @@ src/
     icon.svg, apple-icon.png   favicon e icono de iOS (convención de archivos de Next.js)
     (privado)/           grupo de rutas con sesión obligatoria (la URL no lleva "(privado)")
       layout.tsx         <Guardian> (protege todo el grupo) + barra de navegación inferior
+      bienvenida/page.tsx          tras CREAR cuenta (login en modo registro), si el tutorial del
+                                   dispositivo está "pendiente" y sin lecciones: Aprender a jugar
+                                   D&D (en_curso → /aprender), Solo enséñame la app (→ destino) o
+                                   Ya sé jugar (omitir → destino). destino = ?siguiente= o
+                                   /personajes. Entrar con una cuenta existente nunca la muestra
       personajes/page.tsx          lista: emblema, raza · clase, barra de vida, nivel
       personajes/nuevo/page.tsx    usa <Asistente> y guarda en Supabase
       personajes/[id]/page.tsx     carga de Supabase + salas y pinta <HojaPersonaje>
@@ -278,7 +284,9 @@ src/
                          avisa: deja "dicehall:tutorial:pendiente" = "1" y reintenta al cargar o al
                          volver la red; otros errores con traducirError + useAviso. El campo local
                          `cuenta` evita mezclar el progreso de otra cuenta (lo hecho sin cuenta
-                         sí se suma). useSincronizacion() engancha todo
+                         sí se suma). useSincronizacion() engancha todo. sincronizarConCuenta lee
+                         el progreso local DESPUÉS de traer el remoto (si no, pisaba lo elegido
+                         mientras llegaba la respuesta)
       encuentro.ts       combate de práctica (T6.1), lógica pura con Tirador inyectable. Enemigo:
                          ORCO del SRD 5.1 (CA 13, 15 PG, 9 m, ini +1, gran hacha +5 1d12+3,
                          Agresivo: carga como acción adicional en su primer turno). Se eligió en
@@ -293,13 +301,14 @@ src/
                          licencia, sin cambios), URL_SRD, URL_LICENCIA
 pruebas/                 pruebas automáticas con Playwright (ver pruebas/LEEME.md):
                          npm run pruebas (compila, arranca en :3100 y prueba), pruebas:vercel,
-                         pruebas:informe. ayudantes.ts: registrar (devuelve el correo), entrar,
+                         pruebas:informe. ayudantes.ts: registrar (devuelve el correo; pasa la
+                         bienvenida con pasarBienvenida), entrar,
                          crearPersonaje, crearSala,
                          unirseASala, otroDispositivo, principal (main visible), tarjeta(título).
-                         21 pruebas: cuenta y hoja, sala con 2 dispositivos, modo rápido, seguridad,
+                         23 pruebas: cuenta y hoja, sala con 2 dispositivos, modo rápido, seguridad,
                          guía y recorrido, sellos y marcos de raza, cabecera de la hoja con
                          marco y sello + "Lo que se te da bien" + barra clara, progreso del
-                         tutorial entre dos dispositivos (07-tutorial), lógica del combate de
+                         tutorial entre dos dispositivos y la bienvenida (07-tutorial), lógica del combate de
                          práctica contra el orco con dados trucados (08-encuentro). sinRecorrido(page) evita que el recorrido tape la hoja.
 playwright.config.ts     Pixel 7, 1 worker, carga .env.local; PRUEBAS_URL para probar otra URL
 public/
@@ -390,7 +399,7 @@ Referencias: **boceto A** (Hextech dorado con cian, esquinas HUD) y **boceto B**
 ## 8. Pendientes, en orden
 
 > El plan detallado de mejoras, con un prompt por paso, está en `docs/PLAN_MEJORAS.md`.
-> **Plan actual:** `docs/PLAN_TUTORIAL.md` — fase P (sellos y marcos por raza, cabecera tipo retrato, simplificar la hoja) **terminada**; sigue la fase T (tutorial "La Senda del Aventurero" en /aprender): T1–T6 hechos (la Senda completa: 6 capítulos, 27 lecciones y el combate contra el orco); sigue T7.1. Se hace un subpaso a la vez; sus reglas generales están en ese archivo.
+> **Plan actual:** `docs/PLAN_TUTORIAL.md` — fase P (sellos y marcos por raza, cabecera tipo retrato, simplificar la hoja) **terminada**; sigue la fase T (tutorial "La Senda del Aventurero" en /aprender): T1–T6 y T7.1 hechos (la Senda completa: 6 capítulos, 27 lecciones y el combate contra el orco); sigue T7.2. Se hace un subpaso a la vez; sus reglas generales están en ese archivo.
 
 1. ~~Confirmar SQL de salas~~ (hecho). ~~Parte 2 de salas: pantallas~~ (hecho). SQL parte 2 ejecutado. Falta: probar con amigos.
 3. ~~Simplificar la hoja~~ (hecho en P4.4, 29-nov-2026: barra de tiradas compacta con la tirada explicada en palabras y botón de modo, y tarjeta "Lo que se te da bien"). Quedó sin hacer la propuesta 2 de P4.3: reducir los 5 cuadros de datos a 3 (Defensa, Iniciativa, Velocidad) y plegar Competencia y Percepción pasiva en "Más datos".

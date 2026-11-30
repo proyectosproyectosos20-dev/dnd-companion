@@ -6,7 +6,7 @@ Un robot abre la app en un celular simulado y hace lo mismo que harían tus juga
 
 1. En la terminal del Codespace escribe `npm run pruebas` y pulsa Enter.
 2. Espera unos 2 minutos (primero compila la app y la arranca).
-3. Al final verás `21 passed` si todo está bien. Si sale `failed`, mira qué prueba falló.
+3. Al final verás `23 passed` si todo está bien. Si sale `failed`, mira qué prueba falló.
 
 Otras opciones:
 
@@ -24,7 +24,7 @@ Otras opciones:
 | `05-guia` | la página Cómo jugar y el recorrido guiado de la primera vez en la hoja |
 | `06-sellos` | cada raza tiene sello y marco, los 18 archivos se sirven, y la hoja muestra la cabecera con marco y sello, "Lo que se te da bien" y la barra clara |
 | `04-seguridad` | que nadie pueda subirse de nivel, ver hojas ajenas, dar XP sin ser DM ni entrar en salas ajenas |
-| `07-tutorial` | el progreso del tutorial hecho sin cuenta se suma a la cuenta y pasa a otro dispositivo, y al revés |
+| `07-tutorial` | el progreso del tutorial hecho sin cuenta se suma a la cuenta y pasa a otro dispositivo, y al revés; la bienvenida solo a cuentas nuevas, «Ya sé jugar» = omitido, «Aprender» = en curso, ?siguiente= respetado |
 | `08-encuentro` | la lógica del combate de práctica contra el orco, con dados trucados: iniciativa, impacto, crítico, 1 natural, esquivar, Agresivo, caer a 0, salvaciones contra muerte y rescate |
 
 Las pruebas crean cuentas `prueba.e2e.…@example.com`. Para borrarlas, ejecuta `supabase/limpiar_pruebas.sql` en Supabase.

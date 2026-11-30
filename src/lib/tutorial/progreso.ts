@@ -177,11 +177,15 @@ export async function sincronizarConCuenta(cuenta: string, forzar = false) {
   if (!forzar && ultimaSync.cuenta === cuenta && Date.now() - ultimaSync.hora < 5000) return;
   ultimaSync = { cuenta, hora: Date.now() };
   cuentaActual = cuenta;
-  const guardado = leerProgreso();
-  // El progreso hecho sin cuenta se suma; el de otra cuenta no.
-  const base = guardado.cuenta && guardado.cuenta !== cuenta ? { ...INICIAL } : guardado;
+  // El progreso del dispositivo se lee DESPUÉS de traer el de la cuenta: si el jugador cambió algo
+  // mientras llegaba la respuesta (por ejemplo, eligió en la bienvenida), no se pisa.
+  const baseDe = (guardado: Progreso) =>
+    // El progreso hecho sin cuenta se suma; el de otra cuenta no.
+    guardado.cuenta && guardado.cuenta !== cuenta ? { ...INICIAL } : guardado;
   try {
     const { data, error } = await createClient().from("profiles").select("tutorial").eq("id", cuenta).single();
+    const guardado = leerProgreso();
+    const base = baseDe(guardado);
     if (error) {
       if (base !== guardado) escribirLocal({ ...base, cuenta });
       if (!esDeRed(error)) alError?.(traducirError(error, "No se pudo leer tu progreso del tutorial."));

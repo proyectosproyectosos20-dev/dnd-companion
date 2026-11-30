@@ -11,6 +11,7 @@ import Cargando from "@/components/Cargando";
 import Encabezado from "@/components/Encabezado";
 import Pantalla from "@/components/Pantalla";
 import RedirigirConSesion from "@/components/RedirigirConSesion";
+import { leerProgreso } from "@/lib/tutorial/progreso";
 
 type Modo = "entrar" | "registro" | "recuperar";
 
@@ -54,7 +55,13 @@ function Login() {
     if (modo === "registro") {
       const { data, error } = await supabase.auth.signUp({ email, password });
       if (error) setError(traducirError(error, "No se pudo crear la cuenta. Inténtalo otra vez."));
-      else if (data.session) { router.push(destino); return; }
+      else if (data.session) {
+        // Cuenta nueva y tutorial sin empezar en este dispositivo: primero la bienvenida.
+        const p = leerProgreso();
+        const nuevo = p.estado === "pendiente" && p.hechas.length === 0;
+        router.push(nuevo ? `/bienvenida${s ? `?siguiente=${encodeURIComponent(destino)}` : ""}` : destino);
+        return;
+      }
       else setExito("Te enviamos un correo para confirmar tu cuenta.");
     } else if (modo === "entrar") {
       const { error } = await supabase.auth.signInWithPassword({ email, password });
