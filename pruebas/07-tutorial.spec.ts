@@ -70,6 +70,8 @@ test("«Aprender a jugar D&D» lleva a la Senda y respeta ?siguiente= en las otr
   await page.goto("/bienvenida");
   await principal(page).getByRole("button", { name: /Aprender a jugar D&D/ }).click();
   await page.waitForURL(/\/aprender$/);
+  await expect(principal(page).getByRole("heading", { name: "La Senda del Aventurero" })).toBeVisible();
+  await expect(principal(page).getByRole("link", { name: /^Empezar la Senda/ })).toBeVisible();
   expect((await leer(page))?.estado).toBe("en_curso");
 });
 
