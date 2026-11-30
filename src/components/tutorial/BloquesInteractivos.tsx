@@ -100,7 +100,7 @@ function cargarPjs() {
 }
 function suscribirPjs(f: () => void) { oyentes.add(f); cargarPjs(); return () => { oyentes.delete(f); }; }
 
-function usePersonajesTutorial() {
+export function usePersonajesTutorial() {
   const estado = useSyncExternalStore(suscribirPjs, () => pjs, () => VACIO);
   const [elegido, setElegido] = useState<string | null>(null);
   useEffect(() => {

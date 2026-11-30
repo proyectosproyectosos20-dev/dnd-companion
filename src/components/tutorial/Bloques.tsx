@@ -4,6 +4,7 @@ import Link from "next/link";
 import Tarjeta from "@/components/Tarjeta";
 import type { Bloque } from "@/lib/tutorial/tipos";
 import { BloquePregunta, BloquePruebalo, BloqueTuPersonaje } from "./BloquesInteractivos";
+import Encuentro from "./Encuentro";
 
 // Piezas con las que se arma cada lección de la Senda. Bloques elige la que toca según el tipo.
 // Los interactivos (pruebalo, pregunta, tuPersonaje) están en BloquesInteractivos.tsx.
@@ -70,6 +71,7 @@ export default function Bloques({ bloques, runa }: { bloques: Bloque[]; runa: st
           case "pruebalo": return <BloquePruebalo key={i} formula={b.formula} etiqueta={b.etiqueta} modo={b.modo} explicar={b.explicar} />;
           case "pregunta": return <BloquePregunta key={i} pregunta={b.pregunta} opciones={b.opciones} correcta={b.correcta} porque={b.porque} />;
           case "tuPersonaje": return <BloqueTuPersonaje key={i} texto={b.texto} />;
+          case "encuentro": return <Encuentro key={i} />;
           default: return null;
         }
       })}

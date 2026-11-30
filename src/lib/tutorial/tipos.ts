@@ -17,7 +17,9 @@ export type Bloque =
   /** Cómo se hace eso mismo en Dicehall, con enlace opcional a la pantalla. */
   | { tipo: "enApp"; texto: string; href?: string }
   /** Texto que usa los números del personaje del jugador (solo si tiene una hoja). */
-  | { tipo: "tuPersonaje"; texto: (pj: Pj) => string };
+  | { tipo: "tuPersonaje"; texto: (pj: Pj) => string }
+  /** Combate de práctica contra un goblin (components/tutorial/Encuentro.tsx). */
+  | { tipo: "encuentro" };
 
 export type Leccion = {
   /** Único en toda la Senda, por ejemplo "mesa-1". Se usa para guardar el progreso. */

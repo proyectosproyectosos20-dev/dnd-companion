@@ -646,3 +646,29 @@ button:not(:disabled), select { cursor: pointer; }
 .leccion-fallo { color: var(--text); line-height: 1.5; }
 .leccion-fallo b { color: var(--gold); }
 .leccion-lineas { white-space: pre-line; }
+
+/* Combate de práctica de la Senda (components/tutorial/Encuentro.tsx) */
+.encuentro {
+  display: flex; flex-direction: column; gap: 12px; padding: 14px 16px;
+  background: var(--panel); border: 1px solid rgba(207, 167, 79, 0.45); clip-path: var(--corte);
+}
+.encuentro-ficha {
+  display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 12px 10px;
+  background: var(--panel-oscuro); border: 1px solid var(--borde-suave); transition: border-color 0.2s, box-shadow 0.2s;
+}
+.encuentro-ficha.activa { border-color: var(--teal); box-shadow: 0 0 14px rgba(134, 224, 212, 0.25); }
+.encuentro-narrador {
+  display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; line-height: 1.5;
+  border-left: 2px solid var(--gold); background: rgba(207, 167, 79, 0.06);
+}
+.encuentro-narrador .runa { font-size: 20px; line-height: 1.3; }
+.encuentro-accion {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  min-height: 96px; padding: 10px; text-align: center; color: var(--text);
+  background: linear-gradient(180deg, #2a2440, #1b1727); border: 1px solid var(--gold); clip-path: var(--corte);
+}
+.encuentro-accion:hover { border-color: var(--teal); }
+.encuentro-accion:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+.encuentro-accion:active { transform: translateY(1px); }
+.encuentro-cronica summary { cursor: pointer; color: var(--muted); }
+@media (prefers-reduced-motion: reduce) { .encuentro-ficha { transition: none; } .encuentro-accion:active { transform: none; } }

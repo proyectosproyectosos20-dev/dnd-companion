@@ -188,6 +188,12 @@ src/
                          BloqueTuPersonaje (solo con sesión y personajes propios por owner_id;
                          selector "Usar a" recordado en "dicehall:tutorial:pj"; sin sesión no
                          se ve)
+      Encuentro.tsx      bloque { tipo: "encuentro" } (T6.2): elegir héroe (personajes propios con
+                         usePersonajesTutorial o guerrero de práctica; trabaja con structuredClone,
+                         nunca toca la hoja), fichas con vida/CA (la del turno se ilumina), narrador
+                         aria-live, ResultadoDado de cada tirada (las del héroe van al historial con
+                         registrar() y vibran), botones grandes Atacar / Esquivar, "Ver el turno del
+                         goblin" y crónica plegable. Caer/ganar/repetir: T6.3
       VisorLeccion.tsx   título, "Capítulo N · nombre · min", bloques y "Lección completada"
                          (marcarHecha) → "Siguiente lección" (la de después en orden) y "Volver a
                          la Senda"; fin de capítulo con su runa; abrirLeccion al entrar; id
@@ -216,7 +222,7 @@ src/
                          Los personajes nuevos usan emblema "raza"; los viejos no cambian
     instalar.ts          guarda el evento beforeinstallprompt para el botón "Instalar app"
     tutorial/            "La Senda del Aventurero" (fase T de docs/PLAN_TUTORIAL.md):
-      tipos.ts           Bloque (texto, ejemplo, regla, pruebalo, pregunta, enApp, tuPersonaje),
+      tipos.ts           Bloque (texto, ejemplo, regla, pruebalo, pregunta, enApp, tuPersonaje, encuentro),
                          Leccion { id único, titulo, minutos, bloques }, Capitulo { id, titulo,
                          runa, descripcion, lecciones }
       contenido.ts       CAPITULOS (6): La mesa ᚷ, El d20 ᛈ, Tu hoja ᛖ, Combate ᚺ, Magia y
@@ -372,7 +378,7 @@ Referencias: **boceto A** (Hextech dorado con cian, esquinas HUD) y **boceto B**
 ## 8. Pendientes, en orden
 
 > El plan detallado de mejoras, con un prompt por paso, está en `docs/PLAN_MEJORAS.md`.
-> **Plan actual:** `docs/PLAN_TUTORIAL.md` — fase P (sellos y marcos por raza, cabecera tipo retrato, simplificar la hoja) **terminada**; sigue la fase T (tutorial "La Senda del Aventurero" en /aprender): T1–T5 y T6.1 hechos (capítulos 1–5 escritos: 25 lecciones + 1 provisional); sigue T6.2. Se hace un subpaso a la vez; sus reglas generales están en ese archivo.
+> **Plan actual:** `docs/PLAN_TUTORIAL.md` — fase P (sellos y marcos por raza, cabecera tipo retrato, simplificar la hoja) **terminada**; sigue la fase T (tutorial "La Senda del Aventurero" en /aprender): T1–T5, T6.1 y T6.2 hechos (capítulos 1–5 escritos: 25 lecciones + 1 provisional); sigue T6.3. Se hace un subpaso a la vez; sus reglas generales están en ese archivo.
 
 1. ~~Confirmar SQL de salas~~ (hecho). ~~Parte 2 de salas: pantallas~~ (hecho). SQL parte 2 ejecutado. Falta: probar con amigos.
 3. ~~Simplificar la hoja~~ (hecho en P4.4, 29-nov-2026: barra de tiradas compacta con la tirada explicada en palabras y botón de modo, y tarjeta "Lo que se te da bien"). Quedó sin hacer la propuesta 2 de P4.3: reducir los 5 cuadros de datos a 3 (Defensa, Iniciativa, Velocidad) y plegar Competencia y Percepción pasiva en "Más datos".
