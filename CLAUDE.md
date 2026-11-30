@@ -103,7 +103,8 @@ src/
       salas/[id]/jugador/[pj]/     hoja de un jugador para el DM (HojaPersonaje soloLectura, en vivo)
                                    La sala tiene interruptor "Tirada secreta" (rolls.secret)
       dados/page.tsx               BandejaDados con historial (privado, funciona sin internet)
-      perfil/page.tsx              nombre visible, correo, conteos, cerrar sesión
+      perfil/page.tsx              nombre visible, correo, conteos, <TarjetaSenda>, Ayuda (Cómo jugar
+                                   y Repetir el recorrido de la hoja), cerrar sesión
   components/            piezas visuales reutilizables (usar siempre en vez de repetir clases)
     creador/             asistente de creación en 5 pasos, sin saber dónde se guarda:
       Asistente.tsx      pasos, progreso y validación; prop alCrear(fila) → Promise<boolean>
@@ -210,6 +211,9 @@ src/
                          (marcarHecha) → "Siguiente lección" (la de después en orden) y "Volver a
                          la Senda"; fin de capítulo con su runa; abrirLeccion al entrar; id
                          desconocido = "Lección no encontrada" con vuelta a /aprender
+      TarjetaSenda.tsx   tarjeta de Perfil (T7.2): % y barra, en qué lección vas, botón Empezar /
+                         Continuar (a siguienteLeccion) o Volver a verla si está completa, y
+                         "Empezar de cero" con confirmación en la misma tarjeta (reiniciarProgreso)
       SincronizarTutorial.tsx  invisible, en (privado)/layout: sincroniza el progreso del
                          tutorial con la cuenta al entrar a cualquier página con sesión
   lib/
@@ -305,7 +309,7 @@ pruebas/                 pruebas automáticas con Playwright (ver pruebas/LEEME.
                          bienvenida con pasarBienvenida), entrar,
                          crearPersonaje, crearSala,
                          unirseASala, otroDispositivo, principal (main visible), tarjeta(título).
-                         23 pruebas: cuenta y hoja, sala con 2 dispositivos, modo rápido, seguridad,
+                         24 pruebas: cuenta y hoja, sala con 2 dispositivos, modo rápido, seguridad,
                          guía y recorrido, sellos y marcos de raza, cabecera de la hoja con
                          marco y sello + "Lo que se te da bien" + barra clara, progreso del
                          tutorial entre dos dispositivos y la bienvenida (07-tutorial), lógica del combate de
@@ -399,7 +403,7 @@ Referencias: **boceto A** (Hextech dorado con cian, esquinas HUD) y **boceto B**
 ## 8. Pendientes, en orden
 
 > El plan detallado de mejoras, con un prompt por paso, está en `docs/PLAN_MEJORAS.md`.
-> **Plan actual:** `docs/PLAN_TUTORIAL.md` — fase P (sellos y marcos por raza, cabecera tipo retrato, simplificar la hoja) **terminada**; sigue la fase T (tutorial "La Senda del Aventurero" en /aprender): T1–T6 y T7.1 hechos (la Senda completa: 6 capítulos, 27 lecciones y el combate contra el orco); sigue T7.2. Se hace un subpaso a la vez; sus reglas generales están en ese archivo.
+> **Plan actual:** `docs/PLAN_TUTORIAL.md` — fase P (sellos y marcos por raza, cabecera tipo retrato, simplificar la hoja) **terminada**; sigue la fase T (tutorial "La Senda del Aventurero" en /aprender): T1–T6, T7.1 y T7.2 hechos (la Senda completa: 6 capítulos, 27 lecciones y el combate contra el orco); sigue T7.3. Se hace un subpaso a la vez; sus reglas generales están en ese archivo.
 
 1. ~~Confirmar SQL de salas~~ (hecho). ~~Parte 2 de salas: pantallas~~ (hecho). SQL parte 2 ejecutado. Falta: probar con amigos.
 3. ~~Simplificar la hoja~~ (hecho en P4.4, 29-nov-2026: barra de tiradas compacta con la tirada explicada en palabras y botón de modo, y tarjeta "Lo que se te da bien"). Quedó sin hacer la propuesta 2 de P4.3: reducir los 5 cuadros de datos a 3 (Defensa, Iniciativa, Velocidad) y plegar Competencia y Percepción pasiva en "Más datos".

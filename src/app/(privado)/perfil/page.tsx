@@ -12,6 +12,7 @@ import { useUsuario } from "@/components/Sesion";
 import { BotonInstalar } from "@/components/AppInstalable";
 import { olvidarRecorrido } from "@/components/Recorrido";
 import Tarjeta from "@/components/Tarjeta";
+import TarjetaSenda from "@/components/tutorial/TarjetaSenda";
 
 export default function Perfil() {
   const usuario = useUsuario();
@@ -88,6 +89,8 @@ export default function Perfil() {
           <div className="break-all">{usuario.email}</div>
         </div>
       </Tarjeta>
+
+      <TarjetaSenda />
 
       <Tarjeta titulo="Ayuda">
         <Boton href="/como-jugar" variante="piedra">Cómo jugar (guía para principiantes)</Boton>

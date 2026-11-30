@@ -72,3 +72,27 @@ test("«Aprender a jugar D&D» lleva a la Senda y respeta ?siguiente= en las otr
   await page.waitForURL(/\/aprender$/);
   expect((await leer(page))?.estado).toBe("en_curso");
 });
+
+test("la tarjeta de la Senda en Perfil: avance, Continuar y Empezar de cero", async ({ page }) => {
+  await registrar(page, "perfil");
+  await page.goto("/perfil");
+  const senda = principal(page).locator(".tarjeta").filter({ hasText: "La Senda del Aventurero" });
+  await expect(senda).toContainText("0 %");
+  await expect(senda.getByRole("link", { name: "Empezar" })).toHaveAttribute("href", "/aprender/mesa-1");
+  await expect(senda.getByRole("button", { name: "Empezar de cero" })).toHaveCount(0);
+
+  await poner(page, ["mesa-1", "mesa-2"]);
+  await page.reload();
+  await expect(senda).toContainText("Vas por «Cómo fluye una partida»");
+  await expect(senda.getByRole("link", { name: "Continuar" })).toHaveAttribute("href", "/aprender/mesa-3");
+
+  await senda.getByRole("button", { name: "Empezar de cero" }).click();
+  await expect(senda).toContainText("2 lecciones hechas");
+  await senda.getByRole("button", { name: "Cancelar" }).click();
+  await expect(senda).toContainText("Vas por");
+  await senda.getByRole("button", { name: "Empezar de cero" }).click();
+  await senda.getByRole("button", { name: "Sí, empezar de cero" }).click();
+  await expect(senda).toContainText("0 %");
+  expect((await leer(page))?.hechas).toEqual([]);
+  await expect(principal(page).getByRole("button", { name: "Repetir el recorrido de la hoja" })).toBeVisible();
+});
