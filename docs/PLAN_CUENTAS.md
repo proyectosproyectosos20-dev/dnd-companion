@@ -13,10 +13,10 @@ solo tú puedes entrar a esas cuentas.
 | Subpaso | Quién | Estado |
 |---|---|---|
 | C1. Código (botón de Google, `/auth/callback`, reenviar confirmación) | Claude | **Hecho** |
-| C2. Activar Google | Tú | Pendiente |
-| C3. Correo propio (SMTP) | Tú | Pendiente (necesita una decisión) |
-| C4. Activar la confirmación de correo | Tú + Claude | Pendiente (necesita una decisión) |
-| C5. Pruebas y cierre | Claude | Pendiente |
+| C2. Activar Google | Tú | **Hecho y probado (30-nov-2026)** |
+| C3. Correo propio (SMTP) | Tú | **Hecho y probado con Brevo (30-nov-2026)**, plantillas en español |
+| C4. Activar la confirmación de correo | Tú + Claude | **Decidido: se deja apagada (30-nov-2026)** |
+| C5. Pruebas y cierre | Claude | **Hecho (30-nov-2026)**: 34 pruebas pasan |
 
 ---
 
@@ -119,8 +119,13 @@ Los servicios de correo necesitan saber que el remitente es tuyo. Hay dos camino
 | **A. Dominio propio + Resend** (recomendada) | Dominio ≈ 10–15 USD al año; Resend gratis (3000 correos/mes, 100/día) | Correos desde `no-responder@tudominio.com`. Llegan bien y casi nunca a spam. |
 | **B. Brevo con tu Gmail como remitente** | Gratis (300 correos/día) | Correos desde tu Gmail. Más fácil, pero es más probable que caigan en spam. Útil para la alfa. |
 
-Dime cuál eliges y te doy los pasos exactos de esa opción. A modo de vista previa, la opción A
-es:
+**Elegida: B (Brevo).** Hecho el 30-nov-2026: cuenta y remitente (tu Gmail) verificados; llave SMTP
+en Supabase → Authentication → Emails → SMTP Settings (host `smtp-relay.brevo.com`, puerto 587,
+usuario = el *Login* `…@smtp-brevo.com` de Brevo, contraseña = la llave SMTP); Rate Limits → 30
+correos por hora. «Olvidé mi contraseña» llegó a la bandeja de entrada. Plantillas en español:
+`docs/correos/` (asunto y dónde pegarlas al inicio de cada archivo).
+
+Por si algún día se cambia a la opción A:
 
 1. Comprar un dominio (por ejemplo en Cloudflare o Porkbun).
 2. Crear cuenta en <https://resend.com> → **Domains** → **Add domain**.
@@ -141,11 +146,15 @@ es:
 
 ## C4. Activar la confirmación de correo
 
+> **Decisión del 30-nov-2026: Confirm email sigue apagado** para que las pruebas automáticas
+> puedan crear cuentas sin mandar correos que reboten. Si algún día se activa, seguir la opción A
+> de abajo (proyecto de Supabase solo para pruebas). El código ya está listo para ambos casos.
+
 **Solo después de C3** (si no, nadie podrá crear cuenta: el correo no llegaría).
 
 ### Decisión que tienes que tomar: las pruebas automáticas
 
-Las 32 pruebas crean cuentas nuevas `prueba.*@example.com` y entran en el acto. Con la
+Las pruebas crean cuentas nuevas `prueba.*@example.com` y entran en el acto. Con la
 confirmación activada:
 
 - no podrían entrar (falta confirmar), y

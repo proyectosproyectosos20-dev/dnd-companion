@@ -4,7 +4,9 @@
 
 ## 1. Quién es el usuario y cómo trabajar con él
 
-- Habla **español**. Es principiante en programación y programa desde una **tableta Android (Lenovo) con teclado**, usando **GitHub Codespaces** en Chrome.
+- Habla **español**. Es principiante en programación. **Desde el 30-nov-2026 trabaja en un computador con Windows 11**, con VS Code y Claude Code en local (carpeta `C:\Users\LENOVO\Music\Dicehall`, terminal PowerShell o Git Bash). Antes usaba una tableta Android con GitHub Codespaces; el Codespace ya no es el lugar de trabajo.
+- **Git en el PC:** se sube con la cuenta dueña `proyectosproyectosos20-dev` (credencial guardada en Windows). La cuenta `Shantiago-bit` no tiene permiso en el repo. El autor de los commits está configurado solo para este repositorio.
+- **Falta en el PC:** el archivo `.env.local` (con `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` y `NEXT_PUBLIC_LOGIN_GOOGLE=1`); sin él no corren `npm run dev` ni `npm run pruebas`.
 - El proyecto es para jugar **D&D 5e** con amigos adolescentes que empiezan. Debe ser fácil de entender y usar.
 - Estilo de ayuda que ha funcionado: **pasos numerados y cortos**, un paso a la vez, código completo para pegar (no fragmentos sueltos, porque al pegar partes se cortó un archivo), y pedir captura cuando hay un error.
 - Nunca pedir ni mostrar llaves secretas. Solo las llaves públicas van en `.env.local` y en Vercel.
@@ -22,12 +24,13 @@
 - **Vercel (Hobby):** despliegue automático en cada `Sync Changes`. Ya tiene el proyecto importado.
 - **Supabase (Free):** proyecto `dnd-companion`. Auth por correo y contraseña, con **Confirm email apagado** (solo para la alfa).
 - **Next.js 16.4.6** (App Router, Turbopack), **React**, **TypeScript**, **Tailwind CSS**, Node 24.
-- Variables de entorno: `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_ANON_KEY`, en `.env.local` y en Vercel (Settings → Environment Variables).
+- Variables de entorno: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` y `NEXT_PUBLIC_LOGIN_GOOGLE` (`1` = muestra "Continuar con Google"), en `.env.local` y en Vercel (Settings → Environment Variables).
+- **Login con Google (activo y probado desde el 30-nov-2026, fase C2):** proyecto `Dicehall` en Google Cloud, cliente OAuth `Dicehall web` (origen: la URL de Vercel; redirect: la Callback URL de Supabase). La app está en modo **Testing**: solo entran los Gmail añadidos en Google Auth Platform → Audience → Test users (máx. 100). Para publicarla hacen falta páginas `/privacidad` y `/terminos`; no subir logo (obliga a una revisión). Si el Gmail ya tenía cuenta con correo y contraseña, Supabase las une.
   - **Lección aprendida (28-nov-2026):** en Vercel estaban como `SUPABASE_URL` y `SUPABASE_ANON_KEY` (sin `NEXT_PUBLIC_`), así que todos los despliegues fallaban con "Your project's URL and Key are required". Se crearon con el nombre correcto usando la CLI (`npx vercel env add`). Las viejas sin prefijo no se usan.
-  - URL de producción: `https://dnd-companion-lac.vercel.app`. El Codespace está enlazado al proyecto de Vercel (carpeta `.vercel/`, ignorada por git).
+  - URL de producción: `https://dnd-companion-lac.vercel.app`. El Codespace estaba enlazado al proyecto de Vercel (carpeta `.vercel/`, ignorada por git); en el PC no hay enlace, Vercel despliega solo al subir a `main`.
 - Supabase → Authentication → URL Configuration: Site URL con el enlace de Vercel, y Redirect URLs para Vercel, `http://localhost:3000/**` y `https://*.app.github.dev/**`.
-- **Correos de Supabase:** sin un servicio de correo propio (SMTP), Supabase solo entrega correos a los miembros del equipo del proyecto y con un límite de pocos por hora. Por eso "Olvidé mi contraseña" no llegará a los jugadores hasta hacer el paso 6.4. La URL `/nueva-contrasena` debe estar permitida en Redirect URLs (los patrones `/**` ya la cubren).
-- Límites a recordar: Supabase gratis se pausa tras 1 semana sin uso; Codespaces da 120 horas-núcleo y 15 GB al mes (detener el Codespace al terminar).
+- **Correos de Supabase (fase C3, 30-nov-2026):** salen por **Brevo** (SMTP `smtp-relay.brevo.com:587`, remitente el Gmail del usuario verificado en Brevo, nombre "Dicehall"; gratis hasta 300/día) con límite de 30 por hora en Supabase → Rate Limits. Plantillas en español en `docs/correos/` (Reset password y Confirm signup) ya pegadas en Supabase. "Olvidé mi contraseña" llega a la bandeja de entrada. **Confirm email sigue apagado** por decisión (ver fase C4). La URL `/nueva-contrasena` debe estar permitida en Redirect URLs (los patrones `/**` ya la cubren).
+- Límites a recordar: Supabase gratis se pausa tras 1 semana sin uso.
 
 ## 4. Estructura del código (estado actual)
 
@@ -333,13 +336,13 @@ pruebas/                 pruebas automáticas con Playwright (ver pruebas/LEEME.
                          bienvenida con pasarBienvenida), entrar,
                          crearPersonaje, crearSala,
                          unirseASala, otroDispositivo, principal (main visible), tarjeta(título).
-                         32 pruebas: cuenta y hoja, sala con 2 dispositivos, modo rápido, seguridad,
+                         34 pruebas: cuenta y hoja, sala con 2 dispositivos, modo rápido, seguridad,
                          guía y recorrido, sellos y marcos de raza, cabecera de la hoja con
                          marco y sello + "Lo que se te da bien" + barra clara, progreso del
                          tutorial entre dos dispositivos y la bienvenida (07-tutorial), lógica del combate de
                          práctica contra el orco con dados trucados (08-encuentro), la Senda sin
                          cuenta y con cuenta + Perfil (09-senda), combate en pantalla con dados
-                         fijados + Senda sin conexión + crédito del SRD (10-combate-y-sin-conexion).
+                         fijados + Senda sin conexión + crédito del SRD (10-combate-y-sin-conexion), botón de Google y /auth/callback (11-cuentas; la de Google se salta si NEXT_PUBLIC_LOGIN_GOOGLE no es 1). En Windows funciona igual: la variable va en webServer.env y pruebas:vercel se detecta por npm_lifecycle_event.
                          Dados fijados: playwright.config compila con NEXT_PUBLIC_DADOS_PRUEBA=1 y
                          la prueba pone window.__dadosPrueba; next.config.ts la deja en "0" fuera
                          de las pruebas, así el código de prueba no existe en Vercel sinRecorrido(page) evita que el recorrido tape la hoja.
@@ -443,4 +446,4 @@ Referencias: **boceto A** (Hextech dorado con cian, esquinas HUD) y **boceto B**
 5. ~~Panel del DM: hojas de jugadores, XP o nivel, iniciativa~~ (hecho en 5.1–5.4).
 6. Pestañas de la hoja (Combate, Historia, Conjuros), ajuste manual de valores calculados, ataques, equipo y monedas.
 7. Modo rápido sin sala (presencial) y creador con opción "Avanzado".
-8. ~~PWA instalable~~ (hecho). Login con Google y correo propio: **fase C en `docs/PLAN_CUENTAS.md`**. C1 (código) hecho el 30-nov-2026; faltan C2 (configurar Google), C3 (SMTP: elegir dominio + Resend o Brevo), C4 (activar Confirm email: elegir proyecto de pruebas aparte o dejarla apagada) y C5 (pruebas).
+8. ~~PWA instalable~~ (hecho). Login con Google y correo propio: **fase C en `docs/PLAN_CUENTAS.md`**. C1 (código) hecho el 30-nov-2026; C2 (Google) hecho y probado el 30-nov-2026; C3 (correo con Brevo y plantillas en español) hecho el 30-nov-2026; C4: se decidió dejar **Confirm email apagado** (las pruebas crean cuentas `prueba.*@example.com` y mandarían correos que rebotan; para activarlo, antes un proyecto de Supabase solo para pruebas). C5 hecho. **Fase C terminada.**

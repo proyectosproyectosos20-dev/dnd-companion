@@ -110,11 +110,16 @@ test("mantener pulsado un valor de la hoja ofrece «Aprende más» y lleva a su 
   await sinRecorrido(page);
   await crearPersonaje(page, { nombre: "Pip", raza: "Mediano", clase: "Pícaro", habilidades: ["Sigilo", "Acrobacias", "Engaño", "Percepción"] }, "/rapido/nuevo");
   await page.waitForURL(/\/rapido\/hoja$/);
-  // Mantener pulsado 0,5 s la CA abre su explicación.
-  const ca = principal(page).locator(".tarjeta").filter({ hasText: /^CA/ }).first();
-  await ca.dispatchEvent("pointerdown");
-  await page.waitForTimeout(700);
-  await ca.dispatchEvent("pointerup");
+  // Solo 3 cuadros a la vista; competencia y percepción pasiva van plegadas en "Más datos".
+  const m = principal(page);
+  await expect(m.getByText("Bono de competencia", { exact: true })).toBeHidden();
+  await m.getByText("Más datos", { exact: true }).click();
+  await expect(m.getByText("Bono de competencia", { exact: true })).toBeVisible();
+  await expect(m.getByText("Percepción pasiva", { exact: true })).toBeVisible();
+
+  // Tocar "Defensa" (no tira dados) abre su explicación.
+  const ca = m.locator(".tarjeta").filter({ hasText: /^Defensa/ }).first();
+  await ca.click();
   const dialogo = page.getByRole("dialog", { name: "Clase de armadura (CA)" });
   await expect(dialogo).toBeVisible();
   await dialogo.getByRole("link", { name: "Aprende más en la Senda ›" }).click();

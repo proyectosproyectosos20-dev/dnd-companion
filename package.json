@@ -8,7 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "pruebas": "playwright test",
-    "pruebas:vercel": "PRUEBAS_URL=https://dnd-companion-lac.vercel.app playwright test",
+    "pruebas:vercel": "playwright test",
     "pruebas:informe": "playwright show-report pruebas-informe"
   },
   "dependencies": {

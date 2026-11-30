@@ -85,6 +85,6 @@ Datos útiles ya comprobados: `equipment` es texto (no JSON); `coins` usa las cl
 - [x] **6.3 Guía para jugadores**
   > Crea una página "Cómo jugar" para principiantes: qué es cada parte de la hoja, cómo tirar, cómo entrar a una sala. Agrega un recorrido la primera vez que alguien abre la hoja.
 
-- [ ] **6.4 Cuentas y correo (necesita tu ayuda)**
+- [x] **6.4 Cuentas y correo (necesita tu ayuda)**
   > Guíame paso a paso para activar el login con Google y la confirmación de correo con un servicio de correo propio en Supabase, y haz los cambios de código necesarios.
   > **Se dividió en la fase C: ver `docs/PLAN_CUENTAS.md`.**

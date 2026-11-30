@@ -8,7 +8,10 @@ import { defineConfig, devices } from "@playwright/test";
 if (existsSync(".env.local")) process.loadEnvFile(".env.local");
 
 const PUERTO = 3100;
-const urlExterna = process.env.PRUEBAS_URL;
+// "npm run pruebas:vercel" prueba la web publicada (se detecta por el nombre del script,
+// así funciona igual en Windows y en Linux); PRUEBAS_URL permite probar cualquier otra.
+const urlExterna = process.env.PRUEBAS_URL
+  ?? (process.env.npm_lifecycle_event === "pruebas:vercel" ? "https://dnd-companion-lac.vercel.app" : undefined);
 
 export default defineConfig({
   testDir: "./pruebas",
@@ -28,7 +31,9 @@ export default defineConfig({
   },
   webServer: urlExterna ? undefined : {
     // NEXT_PUBLIC_DADOS_PRUEBA=1: permite fijar los dados del combate de práctica (solo aquí).
-    command: `NEXT_PUBLIC_DADOS_PRUEBA=1 npm run build && npx next start -p ${PUERTO}`,
+    // La variable va en `env` (no delante del comando) para que funcione también en Windows.
+    command: `npm run build && npx next start -p ${PUERTO}`,
+    env: { NEXT_PUBLIC_DADOS_PRUEBA: "1" },
     url: `http://localhost:${PUERTO}`,
     reuseExistingServer: true,
     timeout: 300_000,
