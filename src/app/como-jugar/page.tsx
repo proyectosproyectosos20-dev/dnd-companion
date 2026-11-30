@@ -127,11 +127,11 @@ export default function ComoJugar() {
         <Punto nombre="Tirada secreta">marca la casilla antes de tirar: solo la verá el DM.</Punto>
         <Punto nombre="Chat">escribe al grupo en «La mesa». El DM puede borrar mensajes.</Punto>
         <Punto nombre="Notas de la sesión">el DM apunta ahí la misión y los nombres importantes.</Punto>
-        <Punto nombre="Sin internet">usa <Link href="/rapido" className="resaltado">Jugar rápido</Link>: dados y hoja guardados en tu dispositivo.</Punto>
+        <Punto nombre="Sin internet">usa <Link href="/rapido" className="resaltado underline">Jugar rápido</Link>: dados y hoja guardados en tu dispositivo.</Punto>
       </Seccion>
 
       <Seccion id="combate" titulo="En combate" runa="ᛏ">
-        <Punto nombre="Iniciativa">cuando el DM diga «¡tirad iniciativa!», toca el botón en la sala. Se ordena sola y te avisa cuando es tu turno.</Punto>
+        <Punto nombre="Iniciativa">cuando el DM diga «¡tiren iniciativa!», toca el botón en la sala. Se ordena sola y te avisa cuando es tu turno.</Punto>
         <Punto nombre="Atacar">en la pestaña Combate, cada arma tiene <b>Atacar</b> (d20) y <b>Daño</b>. Si aciertas, tira el daño.</Punto>
         <Punto nombre="Recibir daño">toca <b>Daño</b> en tu vida y escribe cuánto. Para curarte, <b>Curar</b>.</Punto>
         <Punto nombre="A 0 de vida">en tu turno tiras «salvación contra muerte»: 3 éxitos y te salvas, 3 fallos y… mejor que te curen antes.</Punto>
@@ -139,7 +139,7 @@ export default function ComoJugar() {
       </Seccion>
 
       <Seccion id="palabras" titulo="Palabras raras" runa="ᚠ">
-        <Punto nombre="DM">Dungeon Master: quien dirige la partida.</Punto>
+        <Punto nombre="DM">el «director de juego» (la sigla viene del inglés): quien dirige la partida.</Punto>
         <Punto nombre="PNJ">personaje no jugador: los que interpreta el DM.</Punto>
         <Punto nombre="d6, d20…">un dado de 6 caras, de 20 caras… «2d6» son dos dados de 6.</Punto>
         <Punto nombre="CD">clase de dificultad: el número que hay que igualar o superar.</Punto>

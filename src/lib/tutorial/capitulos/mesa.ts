@@ -12,14 +12,14 @@ export const LECCIONES_MESA: Leccion[] = [
       { tipo: "texto", texto: "No hay tablero ni casillas. La aventura pasa en la imaginación de todos: alguien describe una cueva oscura y tú dices si entras con una antorcha o prefieres esperar fuera." },
       {
         tipo: "ejemplo", titulo: "En la taberna del Grifo Cojo",
-        texto: "Una anciana deja caer un mapa arrugado sobre vuestra mesa y sale corriendo. Lía, la elfa, lo recoge. Bruno, el enano, pide otra jarra. Y tú… ¿la sigues?",
+        texto: "Una anciana deja caer un mapa arrugado sobre su mesa y sale corriendo. Lía, la elfa, lo recoge. Bruno, el enano, pide otra jarra. Y tú… ¿la sigues?",
       },
       { tipo: "regla", texto: "En un juego de rol nadie gana ni pierde: el objetivo es que la historia sea divertida para toda la mesa." },
       {
         tipo: "pregunta", pregunta: "¿Cuándo se «gana» una partida de rol?",
         opciones: ["Cuando tu personaje es el más fuerte", "Cuando el grupo se lo pasa bien contando la historia", "Cuando derrotas al que dirige"],
         correcta: 1,
-        porque: "Aquí todos juegan en el mismo equipo. Si la historia fue emocionante y os reísteis, ganasteis todos.",
+        porque: "Aquí todos juegan en el mismo equipo. Si la historia fue emocionante y se rieron, ganaron todos.",
       },
       { tipo: "enApp", texto: "En Dicehall cada jugador lleva la hoja de su personaje en su propio dispositivo. Puedes crear una sin cuenta en «Jugar rápido».", href: "/rapido" },
     ],
@@ -29,12 +29,12 @@ export const LECCIONES_MESA: Leccion[] = [
     titulo: "El DM y los jugadores",
     minutos: 4,
     bloques: [
-      { tipo: "texto", texto: "En la mesa hay dos papeles. Uno de vosotros es el DM (Dungeon Master, el «director de juego»). Los demás sois los jugadores." },
+      { tipo: "texto", texto: "En la mesa hay dos papeles. Uno de ustedes es el DM: el «director de juego» (la sigla viene del inglés). Los demás son los jugadores." },
       { tipo: "texto", texto: "El DM prepara la aventura, describe los lugares e interpreta a todos los demás: el tabernero, el dragón, el guardia gruñón. También conoce las reglas y decide qué pasa cuando hay dudas." },
       { tipo: "texto", texto: "Cada jugador controla solo a su personaje: qué dice, qué hace y qué siente. No puedes decidir lo que hacen los demás, ni lo que pasa en el mundo." },
       {
         tipo: "ejemplo", titulo: "La puerta de la ciudad",
-        texto: "DM: «Un guardia cruza la lanza delante de vosotros: ¡nadie entra después del anochecer!». Lía: «Le enseño la carta con el sello del alcalde». DM, con voz de guardia: «Mmm… pasad, pero sin armar jaleo».",
+        texto: "DM: «Un guardia cruza la lanza delante de ustedes: ¡nadie entra después del anochecer!». Lía: «Le enseño la carta con el sello del alcalde». DM, con voz de guardia: «Mmm… pasen, pero sin armar jaleo».",
       },
       { tipo: "regla", texto: "El DM describe el mundo y lo que pasa en él; tú decides solo lo que hace tu personaje." },
       {
@@ -57,7 +57,7 @@ export const LECCIONES_MESA: Leccion[] = [
       { tipo: "texto", texto: "Los dados solo salen cuando el resultado es dudoso y fallar tendría consecuencias. Abrir una puerta normal no necesita tirada. Forzar una puerta atrancada mientras los orcos se acercan, sí." },
       {
         tipo: "ejemplo", titulo: "La puerta atrancada",
-        texto: "DM: «Oís pasos detrás. La puerta está atrancada». Tú: «¡Le doy un empujón con el hombro!». DM: «Tira una prueba de Fuerza». Tiras… y el DM narra lo que pasa según el número.",
+        texto: "DM: «Oyen pasos detrás. La puerta está atrancada». Tú: «¡Le doy un empujón con el hombro!». DM: «Tira una prueba de Fuerza». Tiras… y el DM narra lo que pasa según el número.",
       },
       {
         tipo: "pruebalo", formula: "1d20+2", etiqueta: "Forzar la puerta",
@@ -74,9 +74,9 @@ export const LECCIONES_MESA: Leccion[] = [
     titulo: "Jugar en Dicehall",
     minutos: 4,
     bloques: [
-      { tipo: "texto", texto: "Con Dicehall podéis jugar de dos formas:" },
+      { tipo: "texto", texto: "Con Dicehall pueden jugar de dos formas:" },
       { tipo: "texto", texto: "En persona: todos alrededor de la misma mesa, cada uno con su hoja en el celular o la tableta. La app tira los dados y hace las cuentas." },
-      { tipo: "texto", texto: "A distancia: habláis por Discord y usáis una sala de Dicehall para que todos vean las tiradas al momento." },
+      { tipo: "texto", texto: "A distancia: hablan por Discord y usan una sala de Dicehall para que todos vean las tiradas al momento." },
       {
         tipo: "ejemplo", titulo: "Viernes de partida",
         texto: "Ana hace de DM en casa de Luis. Marco está de viaje, pero se conecta por Discord. Ana crea una sala y les pasa el código: cuando Marco tira, su resultado aparece en la pantalla de todos.",

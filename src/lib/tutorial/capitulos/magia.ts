@@ -33,8 +33,8 @@ export const LECCIONES_MAGIA: Leccion[] = [
         explicar: (r) => `${r.total} de daño de fuego. Y como es un truco, puedes volver a lanzarlo en tu próximo turno sin gastar nada.`,
       },
       {
-        tipo: "pregunta", pregunta: "Te queda un solo espacio de nivel 1 y lanzas Proyectil mágico (nivel 1). ¿Qué puedes lanzar después?",
-        opciones: ["Otro conjuro de nivel 1", "Solo trucos, hasta que descanses", "Nada más ese día"],
+        tipo: "pregunta", pregunta: "Tu maga de nivel 1 gasta su último espacio de conjuro en Proyectil mágico. ¿Qué puede lanzar hasta que descanse?",
+        opciones: ["Otro conjuro de nivel 1", "Solo trucos", "Nada"],
         correcta: 1,
         porque: "Sin espacios no hay conjuros de nivel 1 o más, pero los trucos no gastan nada: esos siguen disponibles.",
       },
@@ -58,7 +58,7 @@ export const LECCIONES_MAGIA: Leccion[] = [
     titulo: "CD y ataque de conjuro",
     minutos: 4,
     bloques: [
-      { tipo: "texto", texto: "Algunos conjuros piden al objetivo una salvación (como Manos ardientes: Destreza para esquivar las llamas). Otros necesitan que aciertes, como un ataque (como Descarga de fuego)." },
+      { tipo: "texto", texto: "Algunos conjuros piden al objetivo una salvación (como Manos ardientes: Destreza para esquivar las llamas). Otros necesitan que aciertes con una tirada de ataque, como Descarga de fuego." },
       { tipo: "regla", texto: "CD de tus conjuros = 8 + bono de competencia + modificador de tu atributo de lanzamiento. Ataque de conjuro = bono de competencia + ese mismo modificador." },
       { tipo: "texto", texto: "Cada clase usa su atributo: Inteligencia el mago; Sabiduría el clérigo, el druida y el explorador; Carisma el bardo, el brujo, el hechicero y el paladín." },
       {
@@ -118,7 +118,7 @@ export const LECCIONES_MAGIA: Leccion[] = [
     minutos: 4,
     bloques: [
       { tipo: "texto", texto: "Después de una pelea dura, toca descansar. Hay dos tipos:" },
-      { tipo: "texto", texto: "**Descanso corto** (al menos 1 hora): puedes gastar dados de golpe. Por cada uno, lo tiras, sumas tu Constitución y recuperas esos puntos de golpe. Tienes tantos dados de golpe como tu nivel.\n**Descanso largo** (al menos 8 horas, durmiendo casi todo): recuperas toda la vida, tus espacios de conjuro y hasta la mitad de tus dados de golpe gastados." },
+      { tipo: "texto", texto: "**Descanso corto** (al menos 1 hora): puedes gastar dados de golpe. Por cada uno, lo tiras, sumas tu Constitución y recuperas esos puntos de golpe. Tienes tantos dados de golpe como tu nivel.\n**Descanso largo** (al menos 8 horas, durmiendo casi todo): recuperas toda la vida, tus espacios de conjuro y dados de golpe gastados: hasta la mitad de los que tienes en total (como mínimo, 1)." },
       { tipo: "regla", texto: "Solo puedes hacer un descanso largo cada 24 horas, y necesitas tener al menos 1 punto de golpe al empezarlo." },
       {
         tipo: "pruebalo", formula: "1d10+2", etiqueta: "Gastar un dado de golpe (d10)",
@@ -147,8 +147,8 @@ export const LECCIONES_MAGIA: Leccion[] = [
     titulo: "Subir de nivel",
     minutos: 4,
     bloques: [
-      { tipo: "texto", texto: "Con cada aventura tu personaje mejora. El DM decide cuándo subís de nivel, de una de estas dos formas:" },
-      { tipo: "texto", texto: "**Por experiencia (XP):** el DM reparte puntos al vencer peligros o cumplir misiones. Con 300 XP llegas a nivel 2, con 900 a nivel 3 y con 2700 a nivel 4.\n**Por hitos:** el DM os sube de nivel al completar partes importantes de la historia, sin contar puntos." },
+      { tipo: "texto", texto: "Con cada aventura tu personaje mejora. El DM decide cuándo suben de nivel, de una de estas dos formas:" },
+      { tipo: "texto", texto: "**Por experiencia (XP):** el DM reparte puntos al vencer peligros o cumplir misiones. Con 300 XP llegas a nivel 2, con 900 a nivel 3 y con 2700 a nivel 4.\n**Por hitos:** el DM los sube de nivel al completar partes importantes de la historia, sin contar puntos." },
       { tipo: "regla", texto: "Al subir de nivel ganas puntos de golpe (tiras tu dado de golpe o tomas el promedio, más tu Constitución) y novedades de tu clase. En los niveles 5, 9, 13 y 17 sube también tu bono de competencia." },
       {
         tipo: "pregunta", pregunta: "Tu personaje de nivel 1 tiene 250 XP y el DM le da 100 más. ¿Qué pasa?",

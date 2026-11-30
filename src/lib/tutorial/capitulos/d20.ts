@@ -28,8 +28,8 @@ export const LECCIONES_D20: Leccion[] = [
     titulo: "Los dados",
     minutos: 3,
     bloques: [
-      { tipo: "texto", texto: "En este juego usarás siete tipos de dados. Se nombran con una «d» y su número de caras: d4, d6, d8, d10, d12, d20 y d100." },
-      { tipo: "texto", texto: "El d4 parece una pirámide (lo tira, por ejemplo, una daga al hacer daño). El d6 es el cubo de siempre. El d20 es el protagonista: decide si consigues lo que intentas. Y el d100 se tira con dos d10: uno marca las decenas y otro las unidades." },
+      { tipo: "texto", texto: "En este juego usarás seis tipos de dados, que se nombran con una «d» y su número de caras: d4, d6, d8, d10, d12 y d20. Además está el d100, que se tira con dos d10." },
+      { tipo: "texto", texto: "El d4 parece una pirámide (se usa, por ejemplo, para el daño de una daga). El d6 es el cubo de siempre. El d20 es el protagonista: decide si consigues lo que intentas. Y en el d100, un d10 marca las decenas y el otro las unidades." },
       { tipo: "regla", texto: "«2d6» son dos dados de 6 caras sumados. «1d8+2» es un d8 al que le sumas 2." },
       {
         tipo: "pruebalo", formula: "2d6", etiqueta: "Dos dados de seis",
@@ -147,12 +147,12 @@ export const LECCIONES_D20: Leccion[] = [
           : `Tu total es ${r.total} y el bandido sacó 13: gana él. La taberna entera se ríe.`,
       },
       {
-        tipo: "pregunta", pregunta: "En un pulso, los dos sacáis un total de 16. ¿Qué pasa?",
+        tipo: "pregunta", pregunta: "En un pulso, los dos sacan un total de 16. ¿Qué pasa?",
         opciones: ["Gana quien tenga más Fuerza", "Todo sigue como estaba", "Gana quien tiró primero"],
         correcta: 1,
         porque: "Con empate en una prueba enfrentada, la situación no cambia: nadie gana el pulso (todavía).",
       },
-      { tipo: "texto", texto: "También podéis trabajar en equipo. Si ayudas a un compañero en algo que tú también podrías intentar, él tiene ventaja en su siguiente prueba para esa tarea. En combate, ayudar a un aliado le da ventaja en su primer ataque contra un enemigo que esté a 1,5 m de ti." },
+      { tipo: "texto", texto: "También pueden trabajar en equipo. Si ayudas a un compañero en algo que tú también podrías intentar, él tiene ventaja en su siguiente prueba para esa tarea. En combate, ayudar a un aliado le da ventaja en su primer ataque contra un enemigo que esté a 1,5 m de ti." },
       {
         tipo: "pruebalo", formula: "1d20+2", etiqueta: "Abrir el cofre con ayuda", modo: "ventaja",
         explicar: (r) => {

@@ -16,7 +16,7 @@ export const LECCIONES_HOJA: Leccion[] = [
     bloques: [
       { tipo: "texto", texto: "Tu personaje se describe con seis atributos (también llamados características). En Dicehall cada uno tiene su runa:" },
       { tipo: "texto", texto: "ᚢ  Fuerza: músculo, empujar y golpear.\nᚱ  Destreza: agilidad, puntería y reflejos.\nᛁ  Constitución: aguante y salud.\nᚨ  Inteligencia: memoria y razonamiento.\nᛞ  Sabiduría: intuición y atención.\nᚠ  Carisma: personalidad y don de gentes." },
-      { tipo: "texto", texto: "Cada atributo tiene una puntuación, normalmente entre 8 y 18 al empezar (10 es lo típico de una persona cualquiera). De la puntuación sale el modificador, que es lo que de verdad usas: lo sumas al d20." },
+      { tipo: "texto", texto: "Cada atributo tiene una puntuación, suele estar entre 8 y 17 al empezar (10 es lo típico de una persona cualquiera). De la puntuación sale el modificador, que es lo que de verdad usas: lo sumas al d20." },
       { tipo: "regla", texto: "Modificador = (puntuación − 10) ÷ 2, redondeando hacia abajo. Un 10 da +0, un 14 da +2, un 8 da −1 y un 20 da +5." },
       {
         tipo: "pregunta", pregunta: "Tu Destreza es 15. ¿Qué modificador sumas?",

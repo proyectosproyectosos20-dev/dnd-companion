@@ -12,7 +12,7 @@ export const LECCIONES_COMBATE: Leccion[] = [
     bloques: [
       { tipo: "texto", texto: "Cuando empieza una pelea, la partida cambia de ritmo: ya no habla quien quiere, sino que cada uno actúa en su turno. Para saber el orden, todos tiran iniciativa." },
       { tipo: "regla", texto: "Iniciativa = d20 + tu modificador de Destreza. Se actúa de mayor a menor total, y ese orden se mantiene toda la pelea." },
-      { tipo: "texto", texto: "El DM tira por los monstruos (a veces una sola vez por todo un grupo igual). Si hay empate entre jugadores, decidís vosotros quién va antes; si es con un monstruo, decide el DM. Cuando todos han actuado, termina la ronda (unos 6 segundos de acción) y empieza otra, en el mismo orden." },
+      { tipo: "texto", texto: "El DM tira por los monstruos (a veces una sola tirada para todo un grupo de monstruos iguales). Si hay empate entre jugadores, deciden ustedes quién va antes; si es con un monstruo, decide el DM. Cuando todos han actuado, termina la ronda (unos 6 segundos de acción) y empieza otra, en el mismo orden." },
       {
         tipo: "pruebalo", formula: "1d20+2", etiqueta: "Iniciativa",
         explicar: (r) => r.total > 12 ? `Total ${r.total}. El goblin sacó 12: ¡actúas tú primero!`
@@ -32,7 +32,7 @@ export const LECCIONES_COMBATE: Leccion[] = [
           return `${pj.name} suma ${conSigno(ini)} a su iniciativa. ${ini >= 2 ? "Con esa Destreza, sueles actuar de los primeros." : ini <= 0 ? "No es de los más rápidos: le toca confiar en el dado." : "Ni muy rápido ni muy lento: el dado decidirá."}`;
         },
       },
-      { tipo: "enApp", texto: "En una sala, cuando el DM diga «¡tirad iniciativa!», toca el botón de Iniciativa: el orden se forma solo, todos lo ven y la app te avisa (y vibra) cuando es tu turno. En tu hoja, el cuadro «Iniciativa» también la tira.", href: "/como-jugar#combate" },
+      { tipo: "enApp", texto: "En una sala, cuando el DM diga «¡tiren iniciativa!», toca el botón de Iniciativa: el orden se forma solo, todos lo ven y la app te avisa (y vibra) cuando es tu turno. En tu hoja, el cuadro «Iniciativa» también la tira.", href: "/como-jugar#combate" },
     ],
   },
   {
@@ -91,7 +91,7 @@ export const LECCIONES_COMBATE: Leccion[] = [
     bloques: [
       { tipo: "texto", texto: "Atacar tiene dos tiradas: primero ves si aciertas y, si aciertas, cuánto daño haces." },
       { tipo: "regla", texto: "Ataque = d20 + modificador + competencia (si dominas el arma). Si iguala o supera la CA del enemigo, aciertas. Daño = el dado del arma + el mismo modificador (aquí no se suma competencia)." },
-      { tipo: "texto", texto: "Con armas cuerpo a cuerpo usas Fuerza; con arcos y armas arrojadizas a distancia, Destreza. Las armas sutiles, como la daga o el estoque, te dejan elegir." },
+      { tipo: "texto", texto: "Con armas cuerpo a cuerpo usas Fuerza; con armas a distancia, como arcos y ballestas, Destreza. Las armas sutiles, como la daga o el estoque, te dejan elegir." },
       {
         tipo: "pruebalo", formula: "1d20+5", etiqueta: "Espadazo al goblin (CA 15)",
         explicar: (r) => r.nat === 20 ? "¡20 natural! Impacto crítico: en el daño tirarás el doble de dados."

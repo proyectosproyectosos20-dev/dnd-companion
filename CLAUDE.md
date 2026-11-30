@@ -251,7 +251,8 @@ src/
                          runa, descripcion, lecciones }
       contenido.ts       CAPITULOS (6): La mesa ᚷ, El d20 ᛈ, Tu hoja ᛖ, Combate ᚺ, Magia y
                          descanso ᛃ, Tu primer combate ᛊ. Solo reúne las lecciones de capitulos/
-                         (27 en total; todas cumplen las reglas de escritura de T4)
+                         (27 en total; todas cumplen las reglas de escritura de T4; texto revisado
+                         en T8.3: SRD 5.1, tuteo + "ustedes", sin marcas)
       capitulos/mesa.ts  cap. 1 (T4.1): mesa-1 Qué es un juego de rol, mesa-2 El DM y los
                          jugadores, mesa-3 Cómo fluye una partida (pruébalo: forzar la puerta,
                          CD 10), mesa-4 Jugar en Dicehall. Reglas de escritura en PLAN_TUTORIAL
@@ -394,7 +395,7 @@ La hoja calcula modificadores, bono de competencia, salvaciones, 18 habilidades,
 - **`supabase/panel_dm.sql`** (paso 5.3, ejecutado y verificado con 17 comprobaciones el 28-nov-2026): `es_dm_de_sala()`, `es_dm_del_personaje()`; política SELECT `dm_ve_personajes_de_su_sala` en characters (el DM solo ve, no edita); characters añadida a la publicación de Realtime; `rolls.secret` + política RESTRICTIVE `tiradas_secretas` (secreta = solo quien tiró y el DM); `dm_regenerar_codigo(sala)` y `dm_expulsar(sala, usuario)`.
 - **`supabase/iniciativa.sql`** (paso 5.4, ejecutado y verificado con 17 comprobaciones el 28-nov-2026): columna `campaigns.iniciativa` jsonb { ronda, turno (id), entradas ordenadas }; campaigns en Realtime; funciones `ini_entrar`, `ini_monstruo`, `ini_quitar`, `ini_cambiar_total`, `ini_avanzar(±1)`, `ini_terminar` (security definer, bloquean la fila con FOR UPDATE; internas `ini_cargar`, `ini_escribir`, `ini_ordenar`).
 - **`supabase/chat_y_notas.sql`** (paso 5.5, ejecutado y verificado con 13 comprobaciones el 28-nov-2026): tabla `messages` (campaign_id, user_id, author_name, body ≤500, created_at) con RLS (`esta_en_sala()`: ver y escribir solo DM y miembros; borrar el autor o el DM) y en Realtime; columna `campaigns.notas` (≤10.000) con grant de select/update (la política de la tabla ya limita la edición al DM).
-- **`supabase/tutorial.sql`** (pasos T2.1–T2.2, ejecutado y verificado con 5 comprobaciones el 29-nov-2026): columna `profiles.tutorial` jsonb not null default `{"estado":"pendiente","hechas":[]}` con CHECK `profiles_tutorial_valido` (estado pendiente|omitido|en_curso|completado, hechas es lista, ≤ 8 KB); `grant select` y `grant update (tutorial)` a authenticated; política `perfil_propio_update` (auth.uid() = id) solo si no había ya una de UPDATE; al final 5 comprobaciones con ✓/✗ (columna, CHECK, GRANT, A no cambia el de B, A sí el suyo) que se deshacen solas; probado en un Postgres local con Docker.
+- **`supabase/tutorial.sql`** (pasos T2.1–T2.2, ejecutado y verificado con 5 comprobaciones el 29-nov-2026; lo usa lib/tutorial/progreso.ts desde T2.3): columna `profiles.tutorial` jsonb not null default `{"estado":"pendiente","hechas":[]}` con CHECK `profiles_tutorial_valido` (estado pendiente|omitido|en_curso|completado, hechas es lista, ≤ 8 KB); `grant select` y `grant update (tutorial)` a authenticated; política `perfil_propio_update` (auth.uid() = id) solo si no había ya una de UPDATE; al final 5 comprobaciones con ✓/✗ (columna, CHECK, GRANT, A no cambia el de B, A sí el suyo) que se deshacen solas; probado en un Postgres local con Docker.
 - **Ojo:** desde 5.3 el DM puede leer hojas ajenas, así que las listas de "mis personajes" filtran por `owner_id`.
 - `supabase/limpiar_pruebas.sql` (opcional) borra las cuentas `prueba.*@example.com` usadas en pruebas.
 
@@ -420,7 +421,10 @@ Referencias: **boceto A** (Hextech dorado con cian, esquinas HUD) y **boceto B**
 ## 8. Pendientes, en orden
 
 > El plan detallado de mejoras, con un prompt por paso, está en `docs/PLAN_MEJORAS.md`.
-> **Plan actual:** `docs/PLAN_TUTORIAL.md` — fase P (sellos y marcos por raza, cabecera tipo retrato, simplificar la hoja) **terminada**; sigue la fase T (tutorial "La Senda del Aventurero" en /aprender): T1–T7, T8.1 y T8.2 hechos (la Senda completa: 6 capítulos, 27 lecciones y el combate contra el orco); sigue T8.3. Se hace un subpaso a la vez; sus reglas generales están en ese archivo.
+> **Plan `docs/PLAN_TUTORIAL.md` TERMINADO (30-nov-2026):** fase P (sellos y marcos por raza, cabecera tipo retrato, hoja simplificada) y fase T (tutorial "La Senda del Aventurero" en /aprender: 6 capítulos, 27 lecciones, combate de práctica contra un orco, bienvenida, Perfil, enlaces "Aprende más", sin conexión y 32 pruebas). Ideas para seguir, al final de ese archivo: más encuentros de práctica, lecciones por clase y una lección para el DM.
+> **Tono de los textos:** tuteo al jugador y "ustedes" para el grupo (no "vosotros"), como el resto de la app ("celular"). No usar la marca "Dungeon Master": "DM" = "director de juego".
+
+0. **Probar la Senda con los amigos** antes de la primera partida: que la hagan solos y anotar dónde se confunden.
 
 1. ~~Confirmar SQL de salas~~ (hecho). ~~Parte 2 de salas: pantallas~~ (hecho). SQL parte 2 ejecutado. Falta: probar con amigos.
 3. ~~Simplificar la hoja~~ (hecho en P4.4, 29-nov-2026: barra de tiradas compacta con la tirada explicada en palabras y botón de modo, y tarjeta "Lo que se te da bien"). Quedó sin hacer la propuesta 2 de P4.3: reducir los 5 cuadros de datos a 3 (Defensa, Iniciativa, Velocidad) y plegar Competencia y Percepción pasiva en "Más datos".

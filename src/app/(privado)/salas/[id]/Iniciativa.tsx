@@ -108,7 +108,7 @@ export default function Iniciativa({ salaId, yo, soyDm, estado, miPj, alCambiar,
       {e.entradas.length === 0 && (
         <p className="fila fila-texto apagado text-sm">
           {soyDm ? "Cuando empiece un combate, pide a todos que tiren iniciativa y añade a los monstruos."
-            : "Cuando el DM diga «¡tirad iniciativa!», toca el botón de abajo."}
+            : "Cuando el DM diga «¡tiren iniciativa!», toca el botón de abajo."}
         </p>
       )}
 
