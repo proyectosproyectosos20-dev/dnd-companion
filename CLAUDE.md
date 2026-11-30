@@ -232,8 +232,8 @@ src/
                          Leccion { id único, titulo, minutos, bloques }, Capitulo { id, titulo,
                          runa, descripcion, lecciones }
       contenido.ts       CAPITULOS (6): La mesa ᚷ, El d20 ᛈ, Tu hoja ᛖ, Combate ᚺ, Magia y
-                         descanso ᛃ, Tu primer combate ᛊ. Reúne las lecciones de capitulos/;
-                         los capítulos sin escribir tienen una provisional ("Pronto")
+                         descanso ᛃ, Tu primer combate ᛊ. Solo reúne las lecciones de capitulos/
+                         (27 en total; todas cumplen las reglas de escritura de T4)
       capitulos/mesa.ts  cap. 1 (T4.1): mesa-1 Qué es un juego de rol, mesa-2 El DM y los
                          jugadores, mesa-3 Cómo fluye una partida (pruébalo: forzar la puerta,
                          CD 10), mesa-4 Jugar en Dicehall. Reglas de escritura en PLAN_TUTORIAL
@@ -262,6 +262,10 @@ src/
                          conjuro, magia-3 La concentración (CD 10 o mitad del daño), magia-4
                          Descansar (corto ≥ 1 h con dados de golpe; largo ≥ 8 h), magia-5 Subir de
                          nivel (XP o hitos). magiaDe(pj) respeta overrides cd/ataque_conjuros
+      capitulos/primerCombate.ts  cap. 6 (T6.4): primer-combate-1 Preparados para luchar (qué se
+                         practica, pregunta de CA 13, tuPersonaje), primer-combate-2 ¡El orco
+                         ataca! (bloque "encuentro"; ganar marca la lección y, si era la última,
+                         completa la Senda)
       progreso.ts        progreso en localStorage "dicehall:tutorial": Progreso { estado
                          pendiente|omitido|en_curso|completado, hechas[], ultima?, actualizado
                          ISO }; leerProgreso, guardarProgreso, marcarHecha (la última → completado),
@@ -386,7 +390,7 @@ Referencias: **boceto A** (Hextech dorado con cian, esquinas HUD) y **boceto B**
 ## 8. Pendientes, en orden
 
 > El plan detallado de mejoras, con un prompt por paso, está en `docs/PLAN_MEJORAS.md`.
-> **Plan actual:** `docs/PLAN_TUTORIAL.md` — fase P (sellos y marcos por raza, cabecera tipo retrato, simplificar la hoja) **terminada**; sigue la fase T (tutorial "La Senda del Aventurero" en /aprender): T1–T5 y T6.1–T6.3 hechos (capítulos 1–5 escritos: 25 lecciones + 1 provisional); sigue T6.4. Se hace un subpaso a la vez; sus reglas generales están en ese archivo.
+> **Plan actual:** `docs/PLAN_TUTORIAL.md` — fase P (sellos y marcos por raza, cabecera tipo retrato, simplificar la hoja) **terminada**; sigue la fase T (tutorial "La Senda del Aventurero" en /aprender): T1–T6 hechos (la Senda completa: 6 capítulos, 27 lecciones y el combate contra el orco); sigue T7.1. Se hace un subpaso a la vez; sus reglas generales están en ese archivo.
 
 1. ~~Confirmar SQL de salas~~ (hecho). ~~Parte 2 de salas: pantallas~~ (hecho). SQL parte 2 ejecutado. Falta: probar con amigos.
 3. ~~Simplificar la hoja~~ (hecho en P4.4, 29-nov-2026: barra de tiradas compacta con la tirada explicada en palabras y botón de modo, y tarjeta "Lo que se te da bien"). Quedó sin hacer la propuesta 2 de P4.3: reducir los 5 cuadros de datos a 3 (Defensa, Iniciativa, Velocidad) y plegar Competencia y Percepción pasiva en "Más datos".
