@@ -55,6 +55,7 @@ export default function Rapido() {
       <p className="apagado text-center text-sm">
         ¿Quieres salas con tu grupo a distancia? <Link href="/login?modo=registro" className="resaltado">Crea una cuenta gratis</Link>.
       </p>
+      <Link href="/aprender" className="resaltado toque self-center text-sm">¿Primera vez? Aprende a jugar paso a paso ›</Link>
     </Pantalla>
   );
 }

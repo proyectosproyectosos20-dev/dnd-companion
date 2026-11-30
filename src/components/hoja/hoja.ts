@@ -3,6 +3,7 @@ import { HABILIDADES, bonoCompetencia, modificador, type ClaveAtributo } from "@
 import type { Ataque } from "@/lib/combate";
 import type { DatosConjuros } from "@/lib/conjuros";
 import type { Monedas } from "@/lib/reglas";
+import { aprende } from "@/lib/tutorial/enlaces";
 
 export type Pj = {
   id: string; name: string; race: string; class: string; level: number;
@@ -94,23 +95,25 @@ export function ajuste(pj: Pj, guardar: PropsPestana["guardar"], clave: string, 
 
 // Explicaciones cortas que salen al mantener pulsado.
 export const AYUDA = {
-  ca: { titulo: "Clase de armadura (CA)", texto: "Lo difícil que es golpearte. Un ataque te acierta si su tirada iguala o supera tu CA." },
-  iniciativa: { titulo: "Iniciativa", texto: "Al empezar un combate todos tiran iniciativa: quien saca más actúa primero. Toca para tirarla." },
-  competencia: { titulo: "Bono de competencia", texto: "Lo que sumas a todo lo que se te da bien (habilidades y salvaciones marcadas con rombo, armas que dominas). Sube con el nivel." },
-  pasiva: { titulo: "Percepción pasiva", texto: "Lo que notas sin buscar activamente. El DM la usa para saber si ves una trampa o a alguien escondido." },
-  velocidad: { titulo: "Velocidad", texto: "Cuántos metros puedes moverte en tu turno durante un combate." },
-  vida: { titulo: "Puntos de golpe", texto: "Tu vida. Bajan al recibir daño; si llegas a 0 caes inconsciente. Se recuperan curándote o descansando." },
-  rombo: { titulo: "Competencia", texto: "El rombo relleno significa que eres competente: sumas tu bono de competencia a esa tirada. Toca el rombo para marcarlo o desmarcarlo." },
+  ca: { titulo: "Clase de armadura (CA)", texto: "Lo difícil que es golpearte. Un ataque te acierta si su tirada iguala o supera tu CA.", aprende: aprende("ca") },
+  iniciativa: { titulo: "Iniciativa", texto: "Al empezar un combate todos tiran iniciativa: quien saca más actúa primero. Toca para tirarla.", aprende: aprende("iniciativa") },
+  competencia: { titulo: "Bono de competencia", texto: "Lo que sumas a todo lo que se te da bien (habilidades y salvaciones marcadas con rombo, armas que dominas). Sube con el nivel.", aprende: aprende("competencia") },
+  pasiva: { titulo: "Percepción pasiva", texto: "Lo que notas sin buscar activamente. El DM la usa para saber si ves una trampa o a alguien escondido.", aprende: aprende("habilidades") },
+  velocidad: { titulo: "Velocidad", texto: "Cuántos metros puedes moverte en tu turno durante un combate.", aprende: aprende("velocidad") },
+  vida: { titulo: "Puntos de golpe", texto: "Tu vida. Bajan al recibir daño; si llegas a 0 caes inconsciente. Se recuperan curándote o descansando.", aprende: aprende("vida") },
+  rombo: { titulo: "Competencia", texto: "El rombo relleno significa que eres competente: sumas tu bono de competencia a esa tirada. Toca el rombo para marcarlo o desmarcarlo.", aprende: aprende("competencia") },
 };
 
 export const ayudaSalvacion = (nombre: string) => ({
   titulo: `Salvación de ${nombre}`,
   texto: `Tirada para resistir algo peligroso (un veneno, un conjuro, una trampa) usando tu ${nombre}. El DM te dirá cuándo hacerla.`,
+  aprende: aprende("salvaciones"),
 });
 
 export const ayudaAtributo = (a: { nombre: string; descripcion: string }) => ({
   titulo: a.nombre,
   texto: `${a.descripcion} Toca la piedra para hacer una prueba de ${a.nombre}. El número grande es lo que sumas al d20; el pequeño es tu puntuación, que puedes cambiar aquí abajo.`,
+  aprende: aprende("atributos"),
 });
 
 export type { ClaveAtributo };

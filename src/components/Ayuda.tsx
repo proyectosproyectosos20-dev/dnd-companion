@@ -1,10 +1,12 @@
 "use client";
 
+import Link from "next/link";
 import { createContext, useContext, useEffect, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from "react";
 
 /** Ajuste manual opcional: el valor calculado, el fijado a mano (si hay) y cómo guardarlo (null = volver a automático). */
 export type Ajuste = { calculado: number; actual?: number; conSigno?: boolean; guardar: (v: number | null) => Promise<boolean> | void };
-export type TextoAyuda = { titulo: string; texto: string; ajuste?: Ajuste };
+/** aprende: dirección de la lección de la Senda que lo explica (enlace "Aprende más"). */
+export type TextoAyuda = { titulo: string; texto: string; ajuste?: Ajuste; aprende?: string };
 
 const conSigno = (n: number, signo = true) => (signo && n >= 0 ? `+${n}` : `${n}`);
 
@@ -56,6 +58,11 @@ export function ProveedorAyuda({ children }: { children: ReactNode }) {
           <div className="ayuda" role="dialog" aria-modal="true" aria-labelledby="ayuda-titulo" onClick={(e) => e.stopPropagation()}>
             <h2 id="ayuda-titulo" className="titulo text-2xl">{ayuda.titulo}</h2>
             <p className="mt-2">{ayuda.texto}</p>
+            {ayuda.aprende && (
+              <Link href={ayuda.aprende} className="resaltado toque" onClick={() => setAyuda(null)}>
+                Aprende más en la Senda ›
+              </Link>
+            )}
             {ayuda.ajuste && <PanelAjuste ajuste={ayuda.ajuste} cerrar={() => setAyuda(null)} />}
             <button ref={cerrar} type="button" className="btn btn-piedra mt-4" onClick={() => setAyuda(null)}>Entendido</button>
           </div>

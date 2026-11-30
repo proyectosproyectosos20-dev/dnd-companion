@@ -1,4 +1,6 @@
 import { useState } from "react";
+import AprendeMas from "@/components/tutorial/AprendeMas";
+import { aprende } from "@/lib/tutorial/enlaces";
 import { AGOTAMIENTO, CONDICIONES, type Ataque } from "@/lib/combate";
 import { texto } from "@/lib/reglas";
 import { useAviso } from "@/components/Avisos";
@@ -180,6 +182,7 @@ export default function PestanaCombate({ pj, guardar, tirar, tirarDados }: Props
           <p className="apagado text-sm">
             A 0 de vida, en tu turno tira un d20: 10 o más es éxito. 3 éxitos: te estabilizas. 3 fallos: mueres. Un 20 te despierta con 1 de vida; un 1 cuenta como 2 fallos.
           </p>
+          <AprendeMas tema="muerte" className="-my-2" />
           <Marcas etiqueta="Éxitos" valor={muerte.exitos} clase="exito" onCambio={(n) => guardarCombate({ muerte: { ...muerte, exitos: n } })} />
           <Marcas etiqueta="Fallos" valor={muerte.fallos} clase="fallo" onCambio={(n) => guardarCombate({ muerte: { ...muerte, fallos: n } })} />
           {muerte.exitos >= 3 && <p className="resaltado text-center">Estás estable: inconsciente pero fuera de peligro.</p>}
@@ -267,7 +270,7 @@ export default function PestanaCombate({ pj, guardar, tirar, tirarDados }: Props
           {CONDICIONES.map((x) => {
             const on = condiciones.includes(x.clave);
             return (
-              <Pulsable key={x.clave} ayuda={{ titulo: x.nombre, texto: x.texto }} onTocar={() => alternarCondicion(x.clave)}
+              <Pulsable key={x.clave} ayuda={{ titulo: x.nombre, texto: x.texto, aprende: aprende("condiciones") }} onTocar={() => alternarCondicion(x.clave)}
                 aria-pressed={on} className={`condicion ${on ? "on" : ""}`}>
                 {x.nombre}
               </Pulsable>

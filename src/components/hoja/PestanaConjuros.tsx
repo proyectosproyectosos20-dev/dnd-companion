@@ -1,4 +1,6 @@
 import { useState } from "react";
+import AprendeMas from "@/components/tutorial/AprendeMas";
+import { aprende } from "@/lib/tutorial/enlaces";
 import { cuantosConjuros, espacios, formulaConNivel, type Conjuro, type DatosConjuros } from "@/lib/conjuros";
 import { ATRIBUTOS, clase, conjuros, modificador, texto, type Atributos } from "@/lib/reglas";
 import { useAviso } from "@/components/Avisos";
@@ -80,6 +82,7 @@ export default function PestanaConjuros({ pj, guardar, tirar, tirarDados }: Prop
         <Pulsable className="tarjeta tarjeta-bloque items-center gap-0! text-center!"
           ayuda={{
             titulo: "CD de salvación de conjuros", texto: `Lo que tus enemigos deben igualar o superar para resistir tus conjuros. Es 8 + competencia + modificador de ${attr}.`,
+            aprende: aprende("cdConjuros"),
             ajuste: ajuste(pj, guardar, "cd_conjuros", datos.cd, false),
           }}>
           <span className="etiqueta">CD de conjuros</span>
@@ -89,6 +92,7 @@ export default function PestanaConjuros({ pj, guardar, tirar, tirarDados }: Prop
           onTocar={() => tirar("Ataque de conjuro", atq)}
           ayuda={{
             titulo: "Ataque de conjuro", texto: "Lo que sumas al d20 cuando un conjuro pide tirada de ataque. Toca para tirarlo.",
+            aprende: aprende("cdConjuros"),
             ajuste: ajuste(pj, guardar, "ataque_conjuros", datos.ataque),
           }}>
           <span className="etiqueta">Ataque</span>
@@ -109,6 +113,7 @@ export default function PestanaConjuros({ pj, guardar, tirar, tirarDados }: Prop
             Cada gema brillante es un espacio libre; toca una para marcarla como gastada.
             Vuelven con un descanso {pacto ? "corto o largo" : "largo"}.
           </p>
+          <AprendeMas tema="conjuros" className="-my-2" />
           {Object.entries(tabla).map(([n, total]) => {
             const nivel = Number(n);
             const gastados = usados[nivel] ?? 0;

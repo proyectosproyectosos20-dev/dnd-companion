@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import Boton from "@/components/Boton";
 import Encabezado from "@/components/Encabezado";
 import Pantalla from "@/components/Pantalla";
+import Tarjeta from "@/components/Tarjeta";
 import CreditoSrd from "@/components/tutorial/CreditoSrd";
 import { Dado } from "@/components/ResultadoDado";
 
@@ -41,7 +42,18 @@ export default function ComoJugar() {
   return (
     <Pantalla>
       <Encabezado volver={{ href: "/", texto: "Inicio" }} titulo="Cómo jugar" />
+
       <p className="apagado -mt-2">Lo justo para empezar tu primera partida. Lo demás se aprende jugando.</p>
+
+      <Tarjeta href="/aprender">
+        <span className="flex items-center gap-3">
+          <span className="runa resaltado text-3xl" aria-hidden>ᛊ</span>
+          <span className="flex flex-col">
+            <span className="font-bold">¿Prefieres aprender paso a paso?</span>
+            <span className="apagado text-sm">La Senda del Aventurero: lecciones cortas con dados de verdad y un combate de práctica ›</span>
+          </span>
+        </span>
+      </Tarjeta>
 
       <nav aria-label="Secciones de la guía" className="flex flex-wrap gap-2">
         {SECCIONES.map((s) => <a key={s.id} href={`#${s.id}`} className="chip magia toque min-h-11">{s.titulo}</a>)}

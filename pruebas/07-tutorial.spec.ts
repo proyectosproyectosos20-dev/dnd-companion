@@ -1,7 +1,7 @@
 // Progreso del tutorial "La Senda del Aventurero": se guarda en el dispositivo y, con sesión,
 // pasa a la cuenta (profiles.tutorial) para seguir en otro dispositivo.
 import { expect, test, type Page } from "@playwright/test";
-import { CLAVE, correoPrueba, entrar, otroDispositivo, principal, registrar, sinRecorrido } from "./ayudantes";
+import { CLAVE, correoPrueba, crearPersonaje, entrar, otroDispositivo, principal, registrar, sinRecorrido } from "./ayudantes";
 
 const leer = (p: Page) => p.evaluate(() => JSON.parse(localStorage.getItem("dicehall:tutorial") ?? "null"));
 const poner = (p: Page, hechas: string[]) => p.evaluate((h) => localStorage.setItem("dicehall:tutorial", JSON.stringify({
@@ -95,4 +95,33 @@ test("la tarjeta de la Senda en Perfil: avance, Continuar y Empezar de cero", as
   await expect(senda).toContainText("0 %");
   expect((await leer(page))?.hechas).toEqual([]);
   await expect(principal(page).getByRole("button", { name: "Repetir el recorrido de la hoja" })).toBeVisible();
+});
+
+test("cada tema de «Aprende más» apunta a una lección que existe", async () => {
+  const { TEMAS } = await import("@/lib/tutorial/enlaces");
+  const { CAPITULOS } = await import("@/lib/tutorial/contenido");
+  const ids = new Set(CAPITULOS.flatMap((c) => c.lecciones.map((l) => l.id)));
+  for (const [tema, id] of Object.entries(TEMAS)) expect(ids.has(id), `${tema} → ${id}`).toBe(true);
+});
+
+test("mantener pulsado un valor de la hoja ofrece «Aprende más» y lleva a su lección", async ({ page }) => {
+  await sinRecorrido(page);
+  await crearPersonaje(page, { nombre: "Pip", raza: "Mediano", clase: "Pícaro", habilidades: ["Sigilo", "Acrobacias", "Engaño", "Percepción"] }, "/rapido/nuevo");
+  await page.waitForURL(/\/rapido\/hoja$/);
+  // Mantener pulsado 0,5 s la CA abre su explicación.
+  const ca = principal(page).locator(".tarjeta").filter({ hasText: /^CA/ }).first();
+  await ca.dispatchEvent("pointerdown");
+  await page.waitForTimeout(700);
+  await ca.dispatchEvent("pointerup");
+  const dialogo = page.getByRole("dialog", { name: "Clase de armadura (CA)" });
+  await expect(dialogo).toBeVisible();
+  await dialogo.getByRole("link", { name: "Aprende más en la Senda ›" }).click();
+  await page.waitForURL(/\/aprender\/hoja-5$/);
+  await expect(principal(page).getByRole("heading", { name: "Vida, armadura y velocidad" })).toBeVisible();
+
+  // Accesos a la Senda en Cómo jugar y en Jugar rápido.
+  await page.goto("/como-jugar");
+  await expect(principal(page).getByRole("link", { name: /¿Prefieres aprender paso a paso\?/ })).toHaveAttribute("href", "/aprender");
+  await page.goto("/rapido");
+  await expect(principal(page).getByRole("link", { name: /Aprende a jugar paso a paso/ })).toHaveAttribute("href", "/aprender");
 });

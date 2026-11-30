@@ -3,6 +3,7 @@ import { Pulsable, type TextoAyuda } from "@/components/Ayuda";
 import Tarjeta from "@/components/Tarjeta";
 import { selloDeRaza } from "@/lib/razas/sellos";
 import SeparadorRuna from "./SeparadorRuna";
+import { aprende } from "@/lib/tutorial/enlaces";
 import { AYUDA, ajuste, ayudaAtributo, ayudaSalvacion, calculos, type PropsPestana } from "./hoja";
 
 // Posición de las 6 piedras alrededor de la vida (lienzo de 330 × 330).
@@ -27,7 +28,7 @@ export default function PestanaPrincipal({ pj, guardar, tirar, irA }: PropsPesta
     })),
     ...HABILIDADES.filter((h) => pj.proficiencies.skills.includes(h.clave)).map((h) => ({
       clave: `hab:${h.clave}`, runa: ATRIBUTOS.find((a) => a.clave === h.attr)?.runa ?? "", nombre: h.nombre, bono: c.habilidad(h),
-      ayuda: { titulo: h.nombre, texto: h.descripcion } as TextoAyuda,
+      ayuda: { titulo: h.nombre, texto: h.descripcion, aprende: aprende("habilidades") } as TextoAyuda,
     })),
   ].sort((x, y) => y.bono - x.bono);
 
@@ -140,7 +141,7 @@ export default function PestanaPrincipal({ pj, guardar, tirar, irA }: PropsPesta
                       <i />
                     </Pulsable>
                     <Pulsable onTocar={() => tirar(h.nombre, c.habilidad(h))} className="dado"
-                      ayuda={{ titulo: h.nombre, texto: h.descripcion, ajuste: ajuste(pj, guardar, `hab:${h.clave}`, c.habilidadAuto(h)) }}>
+                      ayuda={{ titulo: h.nombre, texto: h.descripcion, aprende: aprende("habilidades"), ajuste: ajuste(pj, guardar, `hab:${h.clave}`, c.habilidadAuto(h)) }}>
                       <span>{h.nombre}</span><b className={c.manual(`hab:${h.clave}`) ? "manual" : ""}>{texto(c.habilidad(h))}</b>
                     </Pulsable>
                   </div>

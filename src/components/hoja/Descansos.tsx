@@ -3,6 +3,7 @@ import { clase, modificador } from "@/lib/reglas";
 import { useAviso } from "@/components/Avisos";
 import Boton from "@/components/Boton";
 import Tarjeta from "@/components/Tarjeta";
+import AprendeMas from "@/components/tutorial/AprendeMas";
 import type { PropsPestana } from "./hoja";
 
 // Descanso corto (1 hora): gastar dados de golpe para curarse; el brujo recupera sus espacios de pacto.
@@ -61,6 +62,7 @@ export default function Descansos({ pj, guardar, tirarDados }: PropsPestana) {
           <Boton variante="piedra" className="text-sm!" onClick={() => setAbierto("largo")}>Descanso largo</Boton>
         </div>
       )}
+      {!abierto && <AprendeMas tema="descansos" className="-my-2" />}
 
       {abierto === "corto" && (
         <div className="flex flex-col gap-3">

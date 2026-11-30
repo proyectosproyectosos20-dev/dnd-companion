@@ -52,11 +52,13 @@ src/
                          cuenta con el tutorial sin empezar va a /bienvenida (pasa ?siguiente=)
     nueva-contrasena/page.tsx  destino del enlace de recuperación: pide la contraseña nueva
     rapido/              modo rápido SIN cuenta y sin internet (precargado en el SW):
-      page.tsx           hoja temporal (abrir / crear otra) + BandejaDados con historial
+      page.tsx           hoja temporal (abrir / crear otra) + BandejaDados con historial y
+                         enlace "¿Primera vez? Aprende a jugar paso a paso ›" a /aprender
       nuevo/page.tsx     <Asistente> que guarda en el dispositivo
       hoja/page.tsx      <HojaPersonaje> con datos de lib/hojaLocal y aviso "Guardar en mi cuenta"
     como-jugar/page.tsx  guía para principiantes (qué es, la hoja, cómo tirar, sala, combate,
-                         glosario) y al final <CreditoSrd>; pública y precargada en el SW
+                         glosario), tarjeta "¿Prefieres aprender paso a paso?" → /aprender y al
+                         final <CreditoSrd>; pública y precargada en el SW
     aprender/page.tsx    "La Senda del Aventurero" (pública, sin cuenta también): Encabezado,
                          <MapaSenda> y <CreditoSrd>. Precargada en el SW con todas sus lecciones
     aprender/[leccion]/page.tsx  lección (generateStaticParams: todas prerenderizadas); en
@@ -160,7 +162,10 @@ src/
                          bajo y con explicar() en vez de la fórmula
     Opcion.tsx           tarjeta elegible (radio o checkbox; props compacta e icono a la izquierda)
     Ayuda.tsx            ProveedorAyuda + Pulsable: tocar = acción; mantener 0,5 s = explicación;
-                         si la ayuda trae `ajuste`, muestra el panel para fijar el valor a mano
+                         si la ayuda trae `ajuste`, muestra el panel para fijar el valor a mano;
+                         si trae `aprende` (href), el enlace "Aprende más en la Senda ›". AYUDA,
+                         ayudaSalvacion y ayudaAtributo (hoja.ts), habilidades, condiciones y
+                         CD/ataque de conjuro ya lo llevan (aprende(tema) de lib/tutorial/enlaces)
     Recorrido.tsx        recorrido guiado: ilumina [data-recorrido="…"] paso a paso; se recuerda
                          en localStorage (dicehall:recorrido:<clave>); useRecorridoVisto(),
                          olvidarRecorrido(). La hoja lo muestra la primera vez (7 pasos);
@@ -214,6 +219,8 @@ src/
       TarjetaSenda.tsx   tarjeta de Perfil (T7.2): % y barra, en qué lección vas, botón Empezar /
                          Continuar (a siguienteLeccion) o Volver a verla si está completa, y
                          "Empezar de cero" con confirmación en la misma tarjeta (reiniciarProgreso)
+      AprendeMas.tsx     enlace pequeño "Aprende más en la Senda ›" a aprende(tema); en las
+                         tarjetas Descansos, Salvaciones contra muerte y Espacios de conjuro
       SincronizarTutorial.tsx  invisible, en (privado)/layout: sincroniza el progreso del
                          tutorial con la cuenta al entrar a cualquier página con sesión
   lib/
@@ -301,6 +308,10 @@ src/
                          turno, ronda, esquivando, muerte }; tirarIniciativa, atacar, esquivar,
                          turnoEnemigo, salvacionMuerte, levantar (1 PG), ganador. Cada una
                          devuelve { estado, texto, tiradas } (Tirada con dados y `de`)
+      enlaces.ts         TEMAS (atributos, competencia, habilidades, salvaciones, ca, vida,
+                         velocidad, iniciativa, muerte, condiciones, conjuros, cdConjuros,
+                         descansos) → id de lección; aprende(tema) = "/aprender/<id>". Solo ids
+                         (no importa el contenido); una prueba comprueba que existen
       creditos.ts        crédito del SRD 5.1: CREDITO_ES (frase corta), CREDITO_EN (texto de la
                          licencia, sin cambios), URL_SRD, URL_LICENCIA
 pruebas/                 pruebas automáticas con Playwright (ver pruebas/LEEME.md):
@@ -309,7 +320,7 @@ pruebas/                 pruebas automáticas con Playwright (ver pruebas/LEEME.
                          bienvenida con pasarBienvenida), entrar,
                          crearPersonaje, crearSala,
                          unirseASala, otroDispositivo, principal (main visible), tarjeta(título).
-                         24 pruebas: cuenta y hoja, sala con 2 dispositivos, modo rápido, seguridad,
+                         26 pruebas: cuenta y hoja, sala con 2 dispositivos, modo rápido, seguridad,
                          guía y recorrido, sellos y marcos de raza, cabecera de la hoja con
                          marco y sello + "Lo que se te da bien" + barra clara, progreso del
                          tutorial entre dos dispositivos y la bienvenida (07-tutorial), lógica del combate de
@@ -403,7 +414,7 @@ Referencias: **boceto A** (Hextech dorado con cian, esquinas HUD) y **boceto B**
 ## 8. Pendientes, en orden
 
 > El plan detallado de mejoras, con un prompt por paso, está en `docs/PLAN_MEJORAS.md`.
-> **Plan actual:** `docs/PLAN_TUTORIAL.md` — fase P (sellos y marcos por raza, cabecera tipo retrato, simplificar la hoja) **terminada**; sigue la fase T (tutorial "La Senda del Aventurero" en /aprender): T1–T6, T7.1 y T7.2 hechos (la Senda completa: 6 capítulos, 27 lecciones y el combate contra el orco); sigue T7.3. Se hace un subpaso a la vez; sus reglas generales están en ese archivo.
+> **Plan actual:** `docs/PLAN_TUTORIAL.md` — fase P (sellos y marcos por raza, cabecera tipo retrato, simplificar la hoja) **terminada**; sigue la fase T (tutorial "La Senda del Aventurero" en /aprender): T1–T7 hechos (la Senda completa: 6 capítulos, 27 lecciones y el combate contra el orco); sigue T8.1. Se hace un subpaso a la vez; sus reglas generales están en ese archivo.
 
 1. ~~Confirmar SQL de salas~~ (hecho). ~~Parte 2 de salas: pantallas~~ (hecho). SQL parte 2 ejecutado. Falta: probar con amigos.
 3. ~~Simplificar la hoja~~ (hecho en P4.4, 29-nov-2026: barra de tiradas compacta con la tirada explicada en palabras y botón de modo, y tarjeta "Lo que se te da bien"). Quedó sin hacer la propuesta 2 de P4.3: reducir los 5 cuadros de datos a 3 (Defensa, Iniciativa, Velocidad) y plegar Competencia y Percepción pasiva en "Más datos".
